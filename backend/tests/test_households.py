@@ -23,50 +23,65 @@ def auth_client(user):
     return client
 
 
-def test_register_and_login():
+def resident_client(token):
     client = APIClient()
-    res = client.post("/api/auth/register/", {"username": "ada", "password": "s3cure-Pass!9"})
-    assert res.status_code == 201 and res.data["token"]
-    res = client.post("/api/auth/login/", {"username": "ada", "password": "s3cure-Pass!9"})
-    assert res.status_code == 200
+    client.credentials(HTTP_X_HOUSEHOLD_TOKEN=str(token))
+    return client
 
 
-def test_survey_roundtrip():
-    client = auth_client(User.objects.create_user("ada", password="x"))
-    assert client.put("/api/households/me/", SURVEY, format="json").status_code == 200
-    data = client.get("/api/households/me/").data
-    assert data["members"][0]["name"] == "Ada"
-    assert data["safety_plan"]["muster_point"] == "High school"
+def create_household(data=SURVEY):
+    res = APIClient().post("/api/households/", data, format="json")
+    assert res.status_code == 201
+    return res.data
 
 
-def test_admin_list_requires_staff():
-    user = User.objects.create_user("ada", password="x")
-    assert auth_client(user).get("/api/admin/households/").status_code == 403
-    staff = User.objects.create_user("boss", password="x", is_staff=True)
-    assert auth_client(staff).get("/api/admin/households/").status_code == 200
+def test_staff_login():
+    User.objects.create_user("boss", password="s3cure-Pass!9", is_staff=True)
+    res = APIClient().post("/api/auth/login/", {"username": "boss", "password": "s3cure-Pass!9"})
+    assert res.status_code == 200 and res.data["user"]["is_staff"]
 
 
-def test_survey_persists_to_database_and_replaces_lists():
+def test_anonymous_survey_persists_to_database():
     from apps.evacuation.models import Household
 
-    user = User.objects.create_user("ada", password="x")
-    client = auth_client(user)
-    client.put("/api/households/me/", SURVEY, format="json")
-    h = Household.objects.get(owner=user)
-    assert h.street_address == "1 Main St" and h.survey_completed
+    created = create_household()
+    h = Household.objects.get(access_token=created["access_token"])
+    assert h.owner is None and h.survey_completed
+    assert h.street_address == "1 Main St"
     assert h.members.get().phone == "555-0101"
     assert h.dependents.get().category == "elderly"
     assert h.vehicles.get().status == "will_take"
     assert h.safety_plan.muster_point == "High school"
 
-    # editing later replaces the lists rather than duplicating them
-    client.put("/api/households/me/", {**SURVEY, "members": []}, format="json")
-    assert h.members.count() == 0
-    assert h.vehicles.count() == 1
+
+def test_resume_and_edit_with_token_replaces_lists():
+    from apps.evacuation.models import Household
+
+    created = create_household()
+    client = resident_client(created["access_token"])
+    assert client.get("/api/households/me/").data["members"][0]["name"] == "Ada"
+    res = client.put("/api/households/me/", {**SURVEY, "members": []}, format="json")
+    assert res.status_code == 200
+    h = Household.objects.get(pk=created["id"])
+    assert h.members.count() == 0 and h.vehicles.count() == 1
+    assert Household.objects.count() == 1
 
 
-def test_users_only_see_their_own_household():
-    a = auth_client(User.objects.create_user("a", password="x"))
-    b = auth_client(User.objects.create_user("b", password="x"))
-    a.put("/api/households/me/", SURVEY, format="json")
-    assert b.get("/api/households/me/").data["street_address"] == ""
+def test_missing_or_wrong_token_is_rejected():
+    create_household()
+    assert APIClient().get("/api/households/me/").status_code == 404
+    other = resident_client("00000000-0000-0000-0000-000000000000")
+    assert other.get("/api/households/me/").status_code == 404
+    assert resident_client("not-a-uuid").put("/api/households/me/", {}, format="json").status_code == 404
+
+
+def test_admin_list_requires_staff_and_hides_token():
+    created = create_household()
+    assert APIClient().get("/api/admin/households/").status_code in (401, 403)
+    user = User.objects.create_user("ada", password="x")
+    assert auth_client(user).get("/api/admin/households/").status_code == 403
+    staff = User.objects.create_user("boss", password="x", is_staff=True)
+    client = auth_client(staff)
+    assert len(client.get("/api/admin/households/").data) == 1
+    detail = client.get(f"/api/admin/households/{created['id']}/").data
+    assert detail["street_address"] == "1 Main St" and "access_token" not in detail

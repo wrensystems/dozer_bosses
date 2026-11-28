@@ -39,11 +39,15 @@ class HouseholdSerializer(serializers.ModelSerializer):
     class Meta:
         model = Household
         fields = [
-            "id", "contact_name", "phone", "alternate_phone", "email",
+            "id", "access_token", "contact_name", "phone", "alternate_phone", "email",
             "street_address", "city", "state", "postal_code", "survey_completed",
             "members", "dependents", "vehicles", "safety_plan", "updated_at",
         ]
-        read_only_fields = ["id", "updated_at"]
+        read_only_fields = ["id", "access_token", "updated_at"]
+
+    @transaction.atomic
+    def create(self, validated_data):
+        return self.update(Household.objects.create(), validated_data)
 
     @transaction.atomic
     def update(self, instance, validated_data):
@@ -69,14 +73,20 @@ class HouseholdSerializer(serializers.ModelSerializer):
         return instance
 
 
+class AdminHouseholdDetailSerializer(HouseholdSerializer):
+    """Admins can review households but never see the resident's access token."""
+
+    class Meta(HouseholdSerializer.Meta):
+        fields = [f for f in HouseholdSerializer.Meta.fields if f != "access_token"]
+
+
 class AdminHouseholdSummarySerializer(serializers.ModelSerializer):
-    username = serializers.CharField(source="owner.username")
     member_count = serializers.IntegerField(source="members.count")
     dependent_count = serializers.IntegerField(source="dependents.count")
 
     class Meta:
         model = Household
         fields = [
-            "id", "username", "contact_name", "phone", "street_address", "city",
+            "id", "contact_name", "phone", "street_address", "city",
             "survey_completed", "member_count", "dependent_count", "updated_at",
         ]

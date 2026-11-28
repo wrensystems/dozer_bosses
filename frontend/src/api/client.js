@@ -1,16 +1,22 @@
 const TOKEN_KEY = "evac_token";
+const HOUSEHOLD_KEY = "evac_household_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) =>
   t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
 
+export const getHouseholdToken = () => localStorage.getItem(HOUSEHOLD_KEY);
+export const setHouseholdToken = (t) => localStorage.setItem(HOUSEHOLD_KEY, t);
+
 export async function api(path, { method = "GET", body } = {}) {
   const token = getToken();
+  const householdToken = getHouseholdToken();
   const res = await fetch(`/api${path}`, {
     method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Token ${token}` } : {}),
+      ...(householdToken ? { "X-Household-Token": householdToken } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -21,9 +27,16 @@ export async function api(path, { method = "GET", body } = {}) {
 
 export const login = (username, password) =>
   api("/auth/login/", { method: "POST", body: { username, password } });
-export const register = (username, email, password) =>
-  api("/auth/register/", { method: "POST", body: { username, email, password } });
+
+// Residents are anonymous: the first save creates a household and we keep its token.
 export const getMyHousehold = () => api("/households/me/");
-export const saveMyHousehold = (data) => api("/households/me/", { method: "PUT", body: data });
+export async function saveMyHousehold(data) {
+  if (data.id && getHouseholdToken()) {
+    return api("/households/me/", { method: "PUT", body: data });
+  }
+  const created = await api("/households/", { method: "POST", body: data });
+  setHouseholdToken(created.access_token);
+  return created;
+}
 export const listHouseholds = () => api("/admin/households/");
 export const getHousehold = (id) => api(`/admin/households/${id}/`);

@@ -5,21 +5,22 @@ Mobile-friendly evacuee app plus an admin web area, React + Django REST.
 ```
 backend/    Django + DRF API
   config/           settings, root urls
-  apps/accounts/    register/login (token auth)
+  apps/accounts/    staff login (token auth)
   apps/evacuation/  Household, members, dependents, vehicles, safety plan; admin API
   tests/            pytest tests
 frontend/   React (Vite), PWA manifest
-  src/pages/        Login, Dashboard, onboarding/ (survey steps), admin/ (household review)
+  src/pages/        onboarding/ (questionnaire steps), Done, Login (admin only), admin/ (household review)
   src/api, auth/    API client and auth context
   tests/            vitest tests
 ```
 
 ## User flow
-After signing up or signing in, residents who haven't finished are sent straight to the pre-evacuation questionnaire: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and safety plan (muster point, evacuation routes). Each step is saved to the database as they continue; returning later reloads their saved answers for editing.
+There are no resident accounts for now: the app opens directly on the pre-evacuation questionnaire at `/`. Steps: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and safety plan (muster point, evacuation routes). The first save creates a household in the database and returns a private `access_token`, which the browser stores (localStorage) and sends as `X-Household-Token`; each later step updates that household, and returning on the same device reloads and edits it. Clearing browser storage loses access to the saved household (it stays in the database for admins). Staff sign in at `/admin/login` to review households.
 
 ## API
-- `POST /api/auth/register/`, `POST /api/auth/login/`, `GET /api/auth/me/`
-- `GET|PUT /api/households/me/` – the evacuee's full survey (nested lists are replaced on save)
+- `POST /api/auth/login/` (staff), `GET /api/auth/me/`
+- `POST /api/households/` – create a household (anonymous); returns `access_token`
+- `GET|PUT /api/households/me/` (header `X-Household-Token`) – the evacuee's full survey (nested lists are replaced on save)
 - `GET /api/admin/households/` and `/{id}/` – staff only
 
 ## Run with Docker (only Docker required)
@@ -62,7 +63,7 @@ cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173. Vite proxies `/api` to the backend on port 8000. Evacuees register on the login page; sign in with the superuser account to reach the admin area at http://localhost:5173/admin. On a phone on the same network, use `npm run dev -- --host` and open the printed network URL.
+Open http://localhost:5173. Vite proxies `/api` to the backend on port 8000. Residents land directly on the questionnaire; sign in with the superuser account at http://localhost:5173/admin/login to reach the admin area. On a phone on the same network, use `npm run dev -- --host` and open the printed network URL.
 
 ### Tests
 ```bash
