@@ -27,6 +27,8 @@ class HouseholdMember(models.Model):
     name = models.CharField(max_length=120)
     age = models.PositiveSmallIntegerField()
     relationship = models.CharField(max_length=64, blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    email = models.EmailField(blank=True)
 
 
 class Dependent(models.Model):

@@ -14,6 +14,9 @@ frontend/   React (Vite), PWA manifest
   tests/            vitest tests
 ```
 
+## User flow
+After signing up or signing in, residents who haven't finished are sent straight to the pre-evacuation questionnaire: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and safety plan (muster point, evacuation routes). Each step is saved to the database as they continue; returning later reloads their saved answers for editing.
+
 ## API
 - `POST /api/auth/register/`, `POST /api/auth/login/`, `GET /api/auth/me/`
 - `GET|PUT /api/households/me/` – the evacuee's full survey (nested lists are replaced on save)
