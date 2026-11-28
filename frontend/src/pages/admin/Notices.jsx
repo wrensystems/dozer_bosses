@@ -70,7 +70,7 @@ export default function Notices() {
         <>
           <h2>Responses ({responses.length})</h2>
           <div className="table-wrap"><table>
-            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Ate recently</th><th>Drank recently</th><th>Transport</th></tr></thead>
+            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Ate recently</th><th>Drank recently</th><th>Transport</th><th>Location</th></tr></thead>
             <tbody>
               {responses.map((r) => (
                 <tr key={r.id} className={r.needs_attention ? "flag" : ""}>
@@ -80,6 +80,7 @@ export default function Notices() {
                   <td>{r.has_food ? "Yes" : "No"}</td>
                   <td>{r.has_water ? "Yes" : "No"}</td>
                   <td>{r.has_transportation ? "Yes" : "NO"}</td>
+                  <td>{r.location ? `${r.location.latitude.toFixed(5)}, ${r.location.longitude.toFixed(5)}` : "Not shared"}</td>
                 </tr>
               ))}
             </tbody>

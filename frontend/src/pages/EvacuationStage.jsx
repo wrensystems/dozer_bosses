@@ -3,6 +3,7 @@ import {
   getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
 import BoxBreathing from "../components/BoxBreathing.jsx";
+import LocationShareDialog from "../components/LocationShareDialog.jsx";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
 const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
@@ -36,6 +37,7 @@ export default function EvacuationStage({ notice, preview = false }) {
   // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
   const [countdown, setCountdown] = useState(null);
   const [mockCalled, setMockCalled] = useState(false);
+  const [askLocation, setAskLocation] = useState(false);
 
   useEffect(() => {
     if (countdown === null) return undefined;
@@ -84,6 +86,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     try {
       setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, mock_911_requested: mockCalled }));
       setSubmitted(true);
+      setAskLocation(true);
     } catch {
       setError("We could not send your answers just yet. Please try again.");
     }
@@ -154,6 +157,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
         </fieldset>
       </form>
+    {askLocation && <LocationShareDialog onClose={() => setAskLocation(false)} />}
     </div>
   );
 }

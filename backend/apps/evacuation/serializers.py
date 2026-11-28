@@ -10,6 +10,7 @@ from .models import (
     Household,
     HouseholdMember,
     Pet,
+    SharedLocation,
     SafetyPlan,
     Vehicle,
 )
@@ -135,6 +136,28 @@ class EvacuationNoticeSerializer(serializers.ModelSerializer):
         extra_kwargs = {"reason": {"required": True, "allow_blank": False}}
 
 
+class SharedLocationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SharedLocation
+        fields = ["latitude", "longitude", "accuracy_m", "consent", "captured_at"]
+        read_only_fields = ["captured_at"]
+
+    def validate_consent(self, value):
+        if value is not True:
+            raise serializers.ValidationError("Location is only saved after you explicitly agree to share it.")
+        return value
+
+    def validate(self, attrs):
+        if "consent" not in attrs:
+            raise serializers.ValidationError({"consent": "Consent is required."})
+        return attrs
+
+
+def _location_for(obj):
+    loc = getattr(obj.household, "shared_location", None)
+    return SharedLocationSerializer(loc).data if loc else None
+
+
 class PublicNoticeSerializer(serializers.ModelSerializer):
     class Meta:
         model = EvacuationNotice
@@ -177,10 +200,14 @@ class AdminEvacuationResponseSerializer(EvacuationResponseSerializer):
     contact_name = serializers.CharField(source="household.contact_name", read_only=True)
     phone = serializers.CharField(source="household.phone", read_only=True)
     street_address = serializers.CharField(source="household.street_address", read_only=True)
+    location = serializers.SerializerMethodField()
+
+    def get_location(self, obj):
+        return _location_for(obj)
 
     class Meta(EvacuationResponseSerializer.Meta):
         fields = EvacuationResponseSerializer.Meta.fields + [
-            "needs_attention", "household_id", "contact_name", "phone", "street_address",
+            "needs_attention", "household_id", "contact_name", "phone", "street_address", "location",
         ]
 
 
@@ -201,8 +228,12 @@ class AdminDeviceCheckInSerializer(DeviceCheckInSerializer):
     contact_name = serializers.CharField(source="household.contact_name", read_only=True)
     phone = serializers.CharField(source="household.phone", read_only=True)
     street_address = serializers.CharField(source="household.street_address", read_only=True)
+    location = serializers.SerializerMethodField()
+
+    def get_location(self, obj):
+        return _location_for(obj)
 
     class Meta(DeviceCheckInSerializer.Meta):
         fields = DeviceCheckInSerializer.Meta.fields + [
-            "needs_attention", "household_id", "device_id", "contact_name", "phone", "street_address",
+            "needs_attention", "household_id", "device_id", "contact_name", "phone", "street_address", "location",
         ]

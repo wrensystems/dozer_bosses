@@ -10,6 +10,7 @@ from .views import (
     MyCheckInView,
     MyEvacuationResponseView,
     MyHouseholdView,
+    MyLocationView,
 )
 
 router = DefaultRouter()
@@ -22,6 +23,7 @@ urlpatterns = [
     path("households/me/", MyHouseholdView.as_view()),
     path("notices/active/", ActiveNoticeView.as_view()),
     path("households/me/checkin/", MyCheckInView.as_view()),
+    path("households/me/location/", MyLocationView.as_view()),
     path("notices/active/response/", MyEvacuationResponseView.as_view()),
     path("", include(router.urls)),
 ]

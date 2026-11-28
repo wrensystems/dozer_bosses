@@ -1,7 +1,9 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Household(models.Model):
@@ -162,6 +164,18 @@ class DeviceCheckIn(models.Model):
     @property
     def needs_attention(self):
         return self.needs_emergency_services or self.needs_medical or (not self.has_transportation)
+
+
+class SharedLocation(models.Model):
+    """A location the resident explicitly chose to share with local governments. Saved only after confirmation."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="shared_location")
+    latitude = models.FloatField(validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(validators=[MinValueValidator(-180), MaxValueValidator(180)])
+    accuracy_m = models.FloatField(null=True, blank=True)
+    consent = models.BooleanField(default=True)
+    captured_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
 
 
 class EvacuationResponse(models.Model):

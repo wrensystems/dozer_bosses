@@ -6,7 +6,9 @@ import { AuthProvider } from "../src/auth/AuthContext.jsx";
 
 // Fake API: active notice toggled by the test, household + response stored in memory.
 let notice, response, household, puts, checkins, checkin;
+let locations = [];
 function fakeServer() {
+  locations = [];
   notice = null; response = null; puts = []; checkins = []; checkin = null;
   household = { id: 1, access_token: "tok", safety_plan: { muster_point: "High school", safe_exits: "Back door" } };
   globalThis.fetch = vi.fn(async (url, opts = {}) => {
@@ -25,6 +27,10 @@ function fakeServer() {
         response = { ...body, id: 1 };
       }
       return ok(response);
+    }
+    if (url === "/api/households/me/location/") {
+      if (opts.method === "PUT") locations.push(body);
+      return ok(null);
     }
     if (url === "/api/households/me/") return opts.headers["X-Household-Token"] === "tok" ? ok(household) : nf;
     return nf;
@@ -204,4 +210,36 @@ test("the calm card has a box-breathing guide whose label cycles through the fou
   } finally {
     vi.useRealTimers();
   }
+});
+
+async function submitForm() {
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: /stay calm|evacuation|take a deep/i }).catch(() => {});
+  const group = (legend) => screen.getByText(legend).closest("fieldset");
+  fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
+  fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  return screen.findByRole("dialog");
+}
+
+test("after submit a dialog explains benefits and saves location only on confirm", async () => {
+  globalThis.navigator.geolocation = { getCurrentPosition: (ok) => ok({ coords: { latitude: 53.5, longitude: -113.4, accuracy: 12 } }) };
+  const dialog = await submitForm();
+  expect(dialog).toHaveTextContent(/faster/i);
+  expect(dialog).toHaveTextContent(/optional/i);
+  expect(locations).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Share my location" }));
+  await waitFor(() => expect(locations).toHaveLength(1));
+  expect(locations[0]).toEqual({ latitude: 53.5, longitude: -113.4, accuracy_m: 12, consent: true });
+});
+
+test("Not now saves no location and denied geolocation shows a calm message", async () => {
+  globalThis.navigator.geolocation = { getCurrentPosition: (ok, err) => err({ code: 1 }) };
+  await submitForm();
+  fireEvent.click(screen.getByRole("button", { name: "Share my location" }));
+  expect(await screen.findByText(/nothing was shared/i)).toBeInTheDocument();
+  expect(locations).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

@@ -74,6 +74,7 @@ export async function saveMyCheckIn(form) {
     return api("/households/me/checkin/", { method: "PUT", body: form });
   }
 }
+export const saveMyLocation = (location) => api("/households/me/location/", { method: "PUT", body: location });
 export const listCheckIns = () => api("/admin/checkins/");
 export const listNotices = () => api("/admin/notices/");
 export const createNotice = (title, reason, message) =>

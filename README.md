@@ -40,6 +40,9 @@ The status form asks "Do you need emergency services?" (`needs_emergency_service
 ### Box breathing
 The calm card on `/evacuation` has a small 4-4-4-4 box-breathing animation (a dot traces a square; the text label cycles Breathe in / Hold / Breathe out / Hold every 4 seconds). It is CSS only, the visual is `aria-hidden`, and with `prefers-reduced-motion` it is static and shows the full "Breathe in 4 · Hold 4 · Breathe out 4 · Hold 4 seconds" cue instead.
 
+### Sharing location
+After **Submit** on `/evacuation` a dialog asks (optionally) to share the device's location with local governments and emergency responders, explaining the benefits (faster response, resources routed to you, welfare checks) and what is shared. **Share my location** calls the browser Geolocation API and saves latitude, longitude, accuracy and time (`SharedLocation`, migration 0009, linked to the household UUID and contact info) via `PUT /api/households/me/location/`, which rejects anything without `consent: true`; **Not now** saves nothing and the answers stay submitted. Denied or unavailable geolocation shows a calm message. Admins see `location` on `GET /api/admin/checkins/` and in the notice responses table. `DELETE /api/households/me/location/` removes it.
+
 ### Pets
 The "Other family & pets" step also registers pets (name, type, breed, count, special needs/medication, carrier needed, vet contact). They are stored per household (`Pet`, migration 0004; replaced on save like other lists), shown in the review panel, the admin household page and the printable plan during an evacuation. The evacuation status form is unchanged.
 
