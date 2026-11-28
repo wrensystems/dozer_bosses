@@ -119,7 +119,7 @@ export default function App() {
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
       <Route path={EVACUATION_PATH} element={<EvacuationStage notice={EVACUATION_SCENARIO} preview />} />
       <Route path="/evacueeDashboard" element={<EvacueeDashboard />} />
-      <Route path="/done" element={<Navigate to="/evacueeDashboard" replace />} />
+      <Route path="/done" element={<Navigate to="/mutual-aid" replace />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
       <Route path="/admin/send-notice" element={<IncidentOnly><SendNotice /></IncidentOnly>} />
