@@ -55,7 +55,7 @@ test("the welcome link opens the current board with resident actions and public 
   expect(card.getByText("Household submission")).toBeVisible();
   expect(card.getByText("Approx. 53.5° N, 113.5° W")).toBeVisible();
   expect(card.getByText("Transportation")).toBeVisible();
-  expect(card.getByText("unclassified")).toBeVisible();
+  expect(card.getByText(/unclassified.*review history unknown/i)).toBeVisible();
   expect(card.getByRole("button", { name: "Give Aid" })).toBeEnabled();
   expect(card.getByRole("button", { name: "View details" })).toBeEnabled();
   expect(document.querySelector("time")).toHaveAttribute("datetime", "2026-11-28T12:00:00Z");
@@ -63,7 +63,7 @@ test("the welcome link opens the current board with resident actions and public 
 });
 
 test("historical data needs an explicit choice and each record stays identifiable when scrolled", async () => {
-  const fetch = serve({ archive: [past, resident(1)] });
+  const fetch = serve({ archive: [{ ...past, classification: { emergency_guidance: true } }, resident(1)] });
   visit();
   expect(await screen.findByText("No current requests")).toBeVisible();
   expect(fetch.mock.calls.some(([url]) => url.includes("is_demonstration=true"))).toBe(false);
@@ -72,6 +72,7 @@ test("historical data needs an explicit choice and each record stays identifiabl
   expect(screen.getByRole("note")).toHaveTextContent("read-only");
   const card = within(screen.getByRole("article"));
   expect(card.getByText("Historical demo")).toBeVisible();
+  expect(card.queryByText(/911|provisional|review history|staff-reviewed/i)).toBeNull();
   expect(card.getByText("Jasper, 2024")).toBeVisible();
   expect(card.getByText("Week 30, 2024")).toBeVisible();
   expect(card.getByText("Location unavailable")).toBeVisible();
@@ -161,4 +162,23 @@ test("an active evacuation notice still takes precedence on the dashboard route"
   visit();
   expect(await screen.findByRole("heading", { name: "Evacuation notice" })).toBeVisible();
   expect(screen.queryByRole("heading", { name: "Mutual aid dashboard" })).toBeNull();
+});
+
+test("live lanes display the effective priority and its source independently of the automatic assessment", async () => {
+  const classification = { suggested_priority: "high", inferred_aid_types: [], emergency_guidance: true };
+  serve({ current: [
+    resident(1, { priority: "high", priority_source: "automatic", classification }),
+    resident(2, { priority: "low", priority_source: "staff", classification }),
+    resident(3, { priority: "medium", priority_source: "legacy" }),
+  ] });
+  visit();
+  await screen.findByText("3 current requests");
+  const high = within(screen.getByRole("region", { name: "High priority" }));
+  const low = within(screen.getByRole("region", { name: "Low priority" }));
+  expect(high.getByText(/provisional priority.*high/i)).toBeVisible();
+  expect(low.getByText(/staff-reviewed priority.*low/i)).toBeVisible();
+  expect(low.getByText(/call 911 now/i)).toBeVisible();
+  const medium = within(screen.getByRole("region", { name: "Medium priority" }));
+  expect(medium.getByText(/medium.*review history unknown/i)).toBeVisible();
+  expect(medium.queryByText(/911/)).toBeNull();
 });

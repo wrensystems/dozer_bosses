@@ -161,7 +161,8 @@ class AidRequestDetailView(generics.RetrieveAPIView):
             serializer = PriorityOverrideSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             aid_request.priority = serializer.validated_data["priority"]
-            aid_request.save(update_fields=["priority", "updated_at"])
+            aid_request.priority_source = AidRequest.PrioritySource.STAFF
+            aid_request.save(update_fields=["priority", "priority_source", "updated_at"])
         else:
             if aid_request.household_id != household.pk:
                 raise PermissionDenied("Only the request's household can edit it.")

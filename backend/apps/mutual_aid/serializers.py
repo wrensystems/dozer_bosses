@@ -3,6 +3,7 @@ from collections.abc import Mapping
 from copy import copy
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db.models import Case, F, Value, When
 from rest_framework import serializers
 
 from .classification import classify_request
@@ -70,6 +71,7 @@ class AidRequestSerializer(PublicAidEntrySerializer):
     def to_representation(self, entry):
         data = super().to_representation(entry)
         if not entry.is_demonstration:
+            data["priority_source"] = entry.priority_source
             data["classification"] = classify_request(entry.description, data["aid_types"])
         return data
 
@@ -219,6 +221,26 @@ class AidRequestSubmissionSerializer(_AidSubmissionSerializer):
             else:
                 raise serializers.ValidationError({"primary_aid_type": "Choose a category or describe the help needed."})
         return super().validate(attrs)
+
+    def create(self, validated_data):
+        classification = classify_request(validated_data.get("description", ""), validated_data.get("aid_types", []))
+        return super().create({
+            **validated_data,
+            "priority": classification["suggested_priority"],
+            "priority_source": AidRequest.PrioritySource.AUTOMATIC,
+        })
+
+    def update(self, instance, validated_data):
+        if "description" in validated_data:
+            classification = classify_request(validated_data["description"], validated_data.get("aid_types", instance.aid_types))
+            # Check provenance at write time so an earlier read cannot overwrite a staff decision.
+            validated_data["priority"] = Case(
+                When(priority_source=AidRequest.PrioritySource.AUTOMATIC, then=Value(classification["suggested_priority"])),
+                default=F("priority"),
+            )
+        super().update(instance, validated_data)
+        instance.refresh_from_db(fields=["priority", "priority_source"])
+        return instance
 
 
 class _SubmittedRequestField(serializers.PrimaryKeyRelatedField):

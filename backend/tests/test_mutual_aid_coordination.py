@@ -22,7 +22,8 @@ def test_households_review_a_match_and_explicitly_exchange_interest():
     assert request["primary_aid_type"] == "other"
     assert request["classification"]["inferred_aid_types"] == ["water"]
     assert request["classification"]["suggested_priority"] == "medium"
-    assert request["priority"] == "unclassified"
+    assert request["priority"] == "medium"
+    assert request["priority_source"] == "automatic"
     offer = provider.post("/api/offers/", {
         "primary_aid_type": "food", "aid_types": ["food", "water"], "availability": "available_now",
         "provider_type": "business", "provider_name": "Valley Market", "limitations": "Pickup only", "capacity": 3,
@@ -62,21 +63,23 @@ def test_households_review_a_match_and_explicitly_exchange_interest():
     }, format="json")
     assert direct.status_code == 201 and direct.json()["aid_request"] == request["id"]
     assert requester.post(req_path + f'offers/{direct.json()["id"]}/interest/', {}, format="json").status_code == 400
-    assert AidRequest.objects.get().priority == "unclassified"
+    assert AidRequest.objects.get().priority == "medium"
     assert AidOffer.objects.get(pk=offer["id"]).capacity == 2
 
 
-def test_description_changes_update_inference_and_keep_assigned_priority():
+def test_description_changes_update_inference_and_automatic_priority():
     client = resident()
     request = client.post("/api/requests/", {
         "primary_aid_type": "food", "description": "Need food and a ride immediately."
     }, format="json").json()
     assert request["classification"]["suggested_priority"] == "high"
     assert request["classification"]["inferred_aid_types"] == ["transportation"]
-    AidRequest.objects.filter(pk=request["id"]).update(priority="medium")
+    assert request["priority"] == "high"
     path = f'/api/requests/{request["id"]}/'
     updated = client.patch(path, {"description": "Need food."}, format="json").json()
-    assert updated["priority"] == "medium"
+    assert updated["priority"] == "unclassified"
+    assert updated["priority_source"] == "automatic"
+    assert AidRequest.objects.get(pk=request["id"]).priority == "unclassified"
     assert updated["classification"]["suggested_priority"] == "unclassified"
     assert updated["classification"]["inferred_aid_types"] == []
     assert updated["aid_types"] == ["food"]

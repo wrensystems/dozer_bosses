@@ -29,8 +29,9 @@ Filters are combined with AND. An invalid value for a supported filter returns `
 | `primary_aid_type` | Primary category |
 | `aid_types` | Selected categories, falling back to the primary category. Historical entries retain their original classifications. |
 | `description` | Public text for the entry, including available resources on offers |
-| `classification` | Live requests only. Contains additional `inferred_aid_types`, `suggested_priority` and a short `priority_explanation`. These read-only results are derived from the current description. Staff control the stored priority. |
-| `priority` | `high`, `medium`, `low`, or `unclassified` |
+| `classification` | Live requests only. Read-only results for the current description include additional `inferred_aid_types`, `suggested_priority`, a brief `priority_explanation`, and boolean `emergency_guidance`. A true flag prompts the client to direct the resident to emergency services. It causes no dispatch. |
+| `priority` | Effective priority used by the board, API filters, and matching. Values are `high`, `medium`, `low`, and `unclassified`. |
+| `priority_source` | Live requests only. `automatic` indicates a provisional rule-based assessment, `staff` a staff decision, and `legacy` a pre-existing priority whose source was never recorded. |
 | `is_demonstration` | Whether the entry comes from the historical dataset |
 | `status` | `historical_demonstration` or `submitted`. These statuses describe the entry and imply no emergency dispatch. |
 | `location` | `null` or an object with only `latitude` and `longitude`, each rounded to 0.1 degrees |
@@ -39,6 +40,8 @@ Filters are combined with AND. An invalid value for a supported filter returns `
 | `aid_request` | Offers only. The linked request ID for a direct offer, or `null` for a general offer. |
 
 The `source` object preserves the historical classification. Public responses omit raw coordinates, free-text community, household IDs, source record IDs, credentials, and all source metadata outside the listed fields.
+
+The automatic assessment recognizes timing and concrete circumstances. For example, running out of insulin suggests medium priority, while having already run out suggests high. Being stranded during evacuation can suggest high without a deadline. Mixed urgent and flexible signals yield `unclassified`. An explicit current threat can still set `emergency_guidance` even if the stored priority is lower. Historical requests keep their imported priority and omit both live assessment fields.
 
 When a household or authorization header is present, the request detail GET also returns two booleans. `can_edit` indicates the household can edit the submitted request. `can_set_priority` indicates a staff user can change its priority. Historical requests return false for both. A stale staff token also yields false for both because PATCH rejects that token. Treat absent flags as false. The detail response uses private, no-store caching and varies on both credential headers.
 
@@ -70,7 +73,7 @@ Example historical request from `GET /api/requests/{id}/`.
 
 `POST /api/requests/` and `POST /api/offers/` require a JSON object and `X-Household-Token: <household-access-uuid>`. The evacuation household resolver verifies the token. A staff `Authorization` header alone yields the same missing-household response.
 
-The server assigns ownership to the resolved household, sets `priority` to `unclassified`, and creates a submitted entry with `is_demonstration` set to `false` and `source` set to `null`. Both endpoints accept only the fields listed below. Extra fields, including client-supplied ownership, priority, demonstration, or source fields, return `400`.
+The server assigns ownership to the resolved household, applies the suggested priority provisionally to a new request (offers start as `unclassified`), and creates a submitted entry with `is_demonstration` set to `false` and `source` set to `null`. Both endpoints accept only the fields listed below. Extra fields, including client-supplied ownership, priority, demonstration, or source fields, return `400`.
 
 | Field | Accepted values |
 | --- | --- |
@@ -124,7 +127,7 @@ Matches consider selected and detected categories, direct-offer targets, assigne
 
 ## Resident request updates
 
-`PATCH /api/requests/{id}/` with `X-Household-Token: <household-access-uuid>` lets a household update its own submitted request. The JSON body must contain at least one writable request field from the submissions table. Omitted fields keep their stored values. The server validates categories against the final primary category. Send both coordinates together to change the location, or send both as `null` to clear it. Ownership and priority stay as stored.
+`PATCH /api/requests/{id}/` with `X-Household-Token: <household-access-uuid>` lets a household update its own submitted request. The JSON body must contain at least one writable request field from the submissions table. Omitted fields keep their stored values. The server validates categories against the final primary category. Send both coordinates together to change the location, or send both as `null` to clear it. A description edit updates a provisional priority, including returning it to `unclassified` when evidence is insufficient or conflicting. Staff and legacy priorities retain their stored values. The latest suggestion and emergency guidance are still recomputed.
 
 Example body that updates the public description and clears the location.
 
@@ -147,7 +150,7 @@ Example body that updates the public description and clears the location.
 
 ## Staff priority updates
 
-Staff use `Authorization: Token <staff-token>` on `PATCH /api/requests/{id}/` with a JSON object containing only `priority`. The accepted values are `high`, `medium`, `low`, and `unclassified`. When both headers are present, a payload with `priority` uses staff authorization, and other edits use household ownership.
+Staff use `Authorization: Token <staff-token>` on `PATCH /api/requests/{id}/` with a JSON object containing only `priority`. Saving any value, including the current value or `unclassified`, records a staff decision and protects it from subsequent automatic changes. The accepted values are `high`, `medium`, `low`, and `unclassified`. When both headers are present, a payload with `priority` uses staff authorization, and other edits use household ownership.
 
 ```json
 {"priority": "medium"}

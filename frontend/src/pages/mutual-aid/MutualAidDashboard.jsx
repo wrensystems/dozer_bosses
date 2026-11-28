@@ -6,12 +6,13 @@ import AidForm from "./AidForm.jsx";
 import CurrentOffers from "./CurrentOffers.jsx";
 import RequestDetails from "./RequestDetails.jsx";
 import OfferDetails from "./OfferDetails.jsx";
+import { emergencyMessage, needsEmergencyGuidance, priorityLabel } from "./requests.js";
 import "./dashboard.css";
 
 export default function MutualAidDashboard() {
   const [historical, setHistorical] = useState(false);
   const [panel, setPanel] = useState(null);
-  const [confirmation, setConfirmation] = useState("");
+  const [confirmation, setConfirmation] = useState(null);
   const [revision, setRevision] = useState(0);
   const [showOffers, setShowOffers] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -31,7 +32,7 @@ export default function MutualAidDashboard() {
 
   function openPanel(next) {
     if (!panel) opener.current = document.activeElement;
-    setConfirmation("");
+    setConfirmation(null);
     setPanel(next);
   }
   const openDetails = (id) => openPanel({ kind: "details", id });
@@ -39,20 +40,21 @@ export default function MutualAidDashboard() {
   const giveAid = (target, sourceOffer) => {
     if (!historical && target.status === "submitted" && !target.is_demonstration) openPanel({ kind: "offer", target, sourceOffer });
   };
-  function saved(message) {
+  function saved(message, request) {
     setSaving(false);
     setShowOffers(panel.kind === "offer" || panel.kind === "offerDetails");
     setRevision((previous) => previous + 1);
     setHistorical(false);
-    setConfirmation(message);
+    setConfirmation({ message, request });
     setPanel(null);
   }
   function switchMode(value) {
-    setConfirmation("");
+    setConfirmation(null);
     setShowOffers(false);
     setHistorical(value);
   }
 
+  const emergency = needsEmergencyGuidance(confirmation?.request);
   return (
     <div className="ma-dashboard">
       <nav className="ma-crumb" aria-label="Breadcrumb"><Link to="/welcomeScreen">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Mutual aid</span></nav>
@@ -87,8 +89,12 @@ export default function MutualAidDashboard() {
             <Icon name="archive" />
             <div><strong>Historical demonstration</strong><p>These read-only requests describe past wildfires. Priorities reflect conditions at the time.</p></div>
           </div>}
-          {confirmation && <p role="status" ref={result} tabIndex={-1} className="ma-confirmation">{confirmation}
-            {showOffers && <> <a href="#ma-offers">View offers</a></>}</p>}
+          {confirmation && <div role={emergency ? "alert" : "status"} ref={result} tabIndex={-1}
+            className={emergency ? "ma-emergency" : "ma-confirmation"}>
+            {emergency && <strong>{emergencyMessage}</strong>}
+            <p>{confirmation.message}{showOffers && <> <a href="#ma-offers">View offers</a></>}</p>
+            {confirmation.request?.priority && <p>{priorityLabel(confirmation.request)}</p>}
+          </div>}
           <RequestBoard key={`${historical}-${revision}`} historical={historical} onDetails={openDetails} onGiveAid={giveAid} />
         </section>
         {!historical && <CurrentOffers key={revision} initiallyOpen={showOffers} onDetails={openDetails} onOffer={openOffer} />}

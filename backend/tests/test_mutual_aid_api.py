@@ -8,12 +8,14 @@ from rest_framework.test import APIClient
 
 from apps.evacuation.models import Household
 from apps.mutual_aid.models import AidOffer, AidRequest, SocialMediaRecord
+from apps.mutual_aid.serializers import AidRequestSubmissionSerializer
 
 pytestmark = pytest.mark.django_db
 
 NO_TIMING_SIGNAL = {
     "inferred_aid_types": [], "suggested_priority": "unclassified",
     "priority_explanation": "The description gives no clear timeframe for assistance.",
+    "emergency_guidance": False,
 }
 DEFAULT_PROVIDER = {
     "provider_type": "individual", "provider_name": "", "availability": "by_arrangement",
@@ -217,6 +219,7 @@ def test_submitted_request_dto_exposes_only_rounded_location(submitted_request):
         "description": "Drinking water requested at a reception centre.",
         "classification": NO_TIMING_SIGNAL,
         "priority": "low",
+        "priority_source": "legacy",
         "is_demonstration": False,
         "status": "submitted",
         "location": {"latitude": 53.5, "longitude": -113.5},
@@ -377,6 +380,7 @@ def test_resident_creates_unclassified_request_with_public_response(resident_cli
         "description": "Drinking water requested at a reception centre.",
         "classification": NO_TIMING_SIGNAL,
         "priority": "unclassified",
+        "priority_source": "automatic",
         "is_demonstration": False,
         "status": "submitted",
         "location": {"latitude": 53.5, "longitude": -113.5},
@@ -412,6 +416,9 @@ def test_submission_rejects_client_owned_and_unrecognized_fields(route, househol
         ("household_id", other_household.pk),
         ("access_token", str(household.access_token)),
         ("priority", "high"),
+        ("priority_source", "staff"),
+        ("classification", {"suggested_priority": "high"}),
+        ("emergency_guidance", True),
         ("source_record", 1),
         ("is_demonstration", True),
         ("unrelated", "value"),
@@ -432,7 +439,7 @@ def test_resident_creates_general_or_direct_offer(household, resident_client, su
     submitted_request.save(update_fields=["household"])
     payload = {
         "primary_aid_type": "food_water",
-        "description": "Water available at a reception centre.",
+        "description": "Water available immediately at a reception centre.",
         "community": "Private pickup location",
         "latitude": 53.546128392,
         "longitude": -113.493822642,
@@ -458,7 +465,7 @@ def test_resident_creates_general_or_direct_offer(household, resident_client, su
         "aid_request": linked_request_id,
         "primary_aid_type": "food_water",
         "aid_types": ["food_water"],
-        "description": "Water available at a reception centre.",
+        "description": "Water available immediately at a reception centre.",
         "priority": "unclassified",
         "is_demonstration": False,
         "status": "submitted",
@@ -576,6 +583,7 @@ def test_request_owner_updates_resident_fields_with_public_response(resident_cli
         "description": "Need a ride to the reception centre.",
         "classification": NO_TIMING_SIGNAL,
         "priority": "low",
+        "priority_source": "legacy",
         "is_demonstration": False,
         "status": "submitted",
         "location": {"latitude": 51.0, "longitude": -114.1},
@@ -660,6 +668,8 @@ def test_request_owner_cannot_update_priority_or_unrecognized_fields(resident_cl
         ({"priority": "high", "description": "Changed description."}, 403),
         ({}, 400),
         ({"household_id": submitted_request.household_id}, 400),
+        ({"priority_source": "automatic"}, 400),
+        ({"classification": {"emergency_guidance": False}}, 400),
         ({"primary_aid_type": "accommodation"}, 400),
         ({"description": "Email me at resident@example.test."}, 400),
     ):
@@ -679,7 +689,7 @@ def test_staff_can_update_only_submitted_request_priority(staff_client, submitte
     assert response.json()["priority"] == "unclassified"
     after = AidRequest.objects.values().get(pk=submitted_request.pk)
     assert after.pop("updated_at") >= before.pop("updated_at")
-    assert after == {**before, "priority": "unclassified"}
+    assert after == {**before, "priority": "unclassified", "priority_source": "staff"}
 
 
 def test_both_credentials_keep_owner_and_staff_permissions_separate(
@@ -707,7 +717,11 @@ def test_both_credentials_keep_owner_and_staff_permissions_separate(
 
 
 @pytest.mark.parametrize(
-    "payload", [{}, {"priority": "urgent"}, {"priority": "high", "description": "Modified"}]
+    "payload",
+    [
+        {}, {"priority": "urgent"}, {"priority": "low", "priority_source": "automatic"},
+        {"priority": "high", "description": "Modified"},
+    ],
 )
 def test_staff_priority_update_rejects_invalid_or_additional_fields(
     staff_client, submitted_request, payload
@@ -727,3 +741,67 @@ def test_staff_cannot_change_historical_request_priority(staff_client, historica
 
     historical_request.refresh_from_db()
     assert historical_request.priority == "high"
+
+
+@pytest.mark.parametrize("override", ["high", "unclassified"])
+def test_staff_override_survives_owner_edits_even_when_confirming_automatic_priority(
+    override, resident_client, staff_client
+):
+    creation = resident_client.post("/api/requests/", {
+        "primary_aid_type": "water", "description": "Need water immediately."
+    }, format="json")
+    assert creation.status_code == 201
+    created = creation.json()
+    assert (created["priority"], created["priority_source"]) == ("high", "automatic")
+    path = f'/api/requests/{created["id"]}/'
+
+    override_response = staff_client.patch(path, {"priority": override}, format="json")
+    assert override_response.status_code == 200
+    assert override_response.json()["priority_source"] == "staff"
+
+    updated = resident_client.patch(path, {"description": "Need water next week."}, format="json")
+    assert updated.status_code == 200
+    data = updated.json()
+    assert data["classification"]["suggested_priority"] == "low"
+    assert (data["priority"], data["priority_source"]) == (override, "staff")
+    assert APIClient().get("/api/requests/", {"priority": override}).json() == [data]
+    assert APIClient().get("/api/requests/", {"priority": "low"}).json() == []
+
+
+def test_emergency_guidance_tracks_description_after_staff_downgrade(resident_client, staff_client):
+    created = resident_client.post("/api/requests/", {
+        "description": "We are in immediate danger."
+    }, format="json")
+    assert created.status_code == 201
+    data = created.json()
+    assert data["classification"]["emergency_guidance"] is True
+    path = f'/api/requests/{data["id"]}/'
+    reviewed = staff_client.patch(path, {"priority": "low"}, format="json")
+    assert reviewed.status_code == 200
+    assert reviewed.json()["classification"]["emergency_guidance"] is True
+
+    updated = resident_client.patch(path, {"description": "Need water immediately."}, format="json")
+    assert updated.status_code == 200
+    assert updated.json()["classification"]["emergency_guidance"] is False
+    assert updated.json()["priority"] == "low"
+
+
+def test_staff_decision_survives_an_owner_edit_already_in_progress(
+    household, resident_client, staff_client
+):
+    created = resident_client.post("/api/requests/", {"description": "Need water now."}, format="json")
+    assert created.status_code == 201
+    entry = AidRequest.objects.get(pk=created.json()["id"])
+    owner_edit = AidRequestSubmissionSerializer(
+        entry, data={"description": "Need water next week."},
+        partial=True, context={"household": household},
+    )
+    assert owner_edit.is_valid(), owner_edit.errors
+    path = f"/api/requests/{entry.pk}/"
+    assert staff_client.patch(path, {"priority": "high"}, format="json").status_code == 200
+
+    owner_edit.save()
+    result = APIClient().get(path).json()
+    assert result["description"] == "Need water next week."
+    assert result["classification"]["suggested_priority"] == "low"
+    assert (result["priority"], result["priority_source"]) == ("high", "staff")

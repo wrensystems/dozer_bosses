@@ -12,7 +12,7 @@ const stored = (payload, id) => ({
   aid_types: payload.aid_types || [payload.primary_aid_type],
 });
 
-function start({ requests = [], rejectOnce } = {}) {
+function start({ requests = [], requestResult = {}, rejectOnce } = {}) {
   const offers = [];
   const writes = [];
   const fetch = vi.fn(async (url, options) => {
@@ -31,6 +31,7 @@ function start({ requests = [], rejectOnce } = {}) {
     }
     const list = url === "/api/requests/" ? requests : offers;
     const record = stored(body, list.length + 1);
+    if (url === "/api/requests/") Object.assign(record, { priority_source: "automatic" }, requestResult);
     list.push(record);
     return reply(record, 201);
   });
@@ -58,9 +59,9 @@ test("a first-time resident submits all nine distinct categories and sees the re
   expect(writes).toHaveLength(0);
   fireEvent.change(screen.getByLabelText(/Public description/), { target: { value: "Need supplies at the reception centre." } });
   fireEvent.click(submit);
-  await screen.findByText("Your request was submitted for assessment.");
+  await screen.findByText("Your request was submitted.");
   const card = within(await screen.findByRole("article", { name: "Water" }));
-  expect(card.getByText("unclassified")).toBeVisible();
+  expect(card.getByText(/provisional priority.*unclassified/i)).toBeVisible();
   expect(writes.map(write => write.url)).toEqual(["/api/households/", "/api/requests/"]);
   expect(writes[1].body).toEqual({ primary_aid_type: "water",
     aid_types: ["water", "food", "bathroom_access", "internet_access", "accommodation", "gas", "transportation", "medication", "other"],
@@ -107,7 +108,7 @@ test("a rejected description can be corrected without losing selected categories
   expect(screen.getByRole("checkbox", { name: "Food" })).toBeChecked();
   fireEvent.change(description, { target: { value: "Canned food would help." } });
   fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
-  await screen.findByText("Your request was submitted for assessment.");
+  await screen.findByText("Your request was submitted.");
   expect(await screen.findByText("Canned food would help.")).toBeVisible();
 });
 
@@ -139,6 +140,26 @@ test("a resident can describe a need before choosing any categories", async () =
   fireEvent.click(await screen.findByRole("button", { name: "Make a Request" }));
   fireEvent.change(screen.getByLabelText(/Public description/), { target: { value: "Need drinking water tonight." } });
   fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
-  await screen.findByText("Your request was submitted for assessment.");
+  await screen.findByText("Your request was submitted.");
   expect(writes[0].body).toEqual({ primary_aid_type: "other", aid_types: [], description: "Need drinking water tonight." });
+});
+
+test("the submission receipt gives emergency guidance even when the new request is in a collapsed lane", async () => {
+  const prior = [1, 2].map(id => ({ ...stored({ primary_aid_type: "water", description: "Water for delivery." }, id),
+    priority: "high", priority_source: "automatic" }));
+  start({ requests: prior, requestResult: { priority: "high", classification: {
+    inferred_aid_types: [], suggested_priority: "high", emergency_guidance: true,
+  } } });
+  fireEvent.click(await screen.findByRole("button", { name: "Make a Request" }));
+  expect(screen.getByText(/call 911 now/i)).toBeVisible();
+  const description = "A person is trapped in the building.";
+  fireEvent.change(screen.getByLabelText(/Public description/), { target: { value: description } });
+  fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
+  const confirmation = await screen.findByRole("alert");
+  expect(confirmation).toHaveFocus();
+  expect(confirmation).toHaveTextContent(/call 911 now/i);
+  expect(confirmation).toHaveTextContent(/your request was submitted/i);
+  expect(confirmation).toHaveTextContent(/provisional priority.*high/i);
+  await screen.findByText("3 current requests");
+  expect(screen.queryByText(description)).toBeNull();
 });

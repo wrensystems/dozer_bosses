@@ -135,7 +135,7 @@ def test_migration_backfills_request_categories_without_replacing_phase03_rows()
             primary_aid_type="accommodation",
             priority="high",
         )
-        application = old_request.objects.create(primary_aid_type="transportation")
+        application = old_request.objects.create(primary_aid_type="transportation", priority="medium")
         direct = old_offer.objects.create(primary_aid_type="accommodation", aid_request=historical)
 
         MigrationExecutor(connection).migrate(latest)
@@ -147,7 +147,9 @@ def test_migration_backfills_request_categories_without_replacing_phase03_rows()
         assert upgraded.priority == "high"
         assert upgraded.is_demonstration
         assert upgraded.public_location is None
-        assert AidRequest.objects.get(pk=application.pk).aid_types == ["transportation"]
+        upgraded_live = AidRequest.objects.get(pk=application.pk)
+        assert upgraded_live.aid_types == ["transportation"]
+        assert (upgraded_live.priority, upgraded_live.priority_source) == ("medium", "legacy")
         assert AidOffer.objects.get(pk=direct.pk).aid_request_id == historical.pk
     finally:
         MigrationExecutor(connection).migrate(latest)

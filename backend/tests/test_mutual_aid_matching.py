@@ -153,3 +153,27 @@ def test_matches_return_public_entries_and_leave_the_underlying_records_untouche
 @pytest.mark.parametrize("kind", ["requests", "offers"])
 def test_unknown_match_source_returns_404(kind):
     assert APIClient().get(f"/api/{kind}/12345/matches/").status_code == 404
+
+
+def test_automatic_priority_edits_reorder_reverse_matches_and_change_public_filters():
+    household = Household.objects.create()
+    resident = APIClient(HTTP_X_HOUSEHOLD_TOKEN=str(household.access_token))
+    public = APIClient()
+    offer = AidOffer.objects.create(primary_aid_type="gas")
+    steady = AidRequest.objects.create(primary_aid_type="gas", priority="medium")
+    created = resident.post("/api/requests/", {
+        "primary_aid_type": "gas", "description": "We need gas immediately."
+    }, format="json")
+    assert created.status_code == 201
+    changing_id = created.json()["id"]
+    assert match_ids("offers", offer) == [changing_id, steady.pk]
+    assert public.get("/api/requests/", {"priority": "high"}).json() == [created.json()]
+
+    updated = resident.patch(
+        f"/api/requests/{changing_id}/", {"description": "We need gas next week."}, format="json"
+    )
+    assert updated.status_code == 200
+    assert updated.json()["priority"] == "low"
+    assert match_ids("offers", offer) == [steady.pk, changing_id]
+    assert public.get("/api/requests/", {"priority": "high"}).json() == []
+    assert public.get("/api/requests/", {"priority": "low"}).json() == [updated.json()]

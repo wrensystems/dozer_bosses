@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import Icon from "./Icon.jsx";
-import { categoryName, locationLabel, requestCategories, sourceName, timestampLabel } from "./requests.js";
+import { categoryName, emergencyMessage, locationLabel, needsEmergencyGuidance, priorityLabel, requestCategories, sourceName, timestampLabel } from "./requests.js";
 
 export default function RequestCard({ request, onDetails, onGiveAid }) {
   const [primary, ...additional] = requestCategories(request);
@@ -9,15 +9,16 @@ export default function RequestCard({ request, onDetails, onGiveAid }) {
   return (
     <article className="ma-card" aria-labelledby={headingId}>
       <div className="ma-card-top">
-        <span className="ma-priority-label">{request.priority}</span>
+        <span className="ma-priority-label">{priorityLabel(request)}</span>
         {historical && <span className="ma-demo-label"><Icon name="archive" /> Historical demo</span>}
       </div>
       <h4 id={headingId}>{categoryName(primary)}</h4>
+      {needsEmergencyGuidance(request) && <p className="ma-emergency"><strong>{emergencyMessage}</strong></p>}
       <p className="ma-description">{request.description || "No description provided."}</p>
       {additional.length > 0 && (
         <ul className="ma-categories" aria-label="Additional aid categories">
           {additional.map((code) => <li key={code}>{categoryName(code)}
-            {!historical && request.classification?.inferred_aid_types.includes(code) && " · detected"}</li>)}
+            {!historical && request.classification?.inferred_aid_types?.includes(code) && " · detected"}</li>)}
         </ul>
       )}
       <dl className="ma-meta">

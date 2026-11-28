@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LocationFields from "./LocationFields.jsx";
 import ProviderFields from "./ProviderFields.jsx";
-import { categoryName, requestCategories, submissionCategories, submitAid } from "./requests.js";
+import { categoryName, emergencyMessage, requestCategories, submissionCategories, submitAid } from "./requests.js";
 
 export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }) {
   const isRequest = kind === "request";
@@ -67,8 +67,9 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
     setSaving(true);
     onSaving(true);
     setError("");
+    let record;
     try {
-      await submitAid(kind, body);
+      record = await submitAid(kind, body);
     } catch (failure) {
       if (!mounted.current) return;
       const missing = failure.status === 404 && failure.data?.detail === "Household not found.";
@@ -83,12 +84,14 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
       onSaving(false);
       return;
     }
-    if (mounted.current) onSaved(isRequest ? "Your request was submitted for assessment." :
-      target ? `Your offer was linked to request #${target.id}.` : "Your general offer was submitted.");
+    if (!mounted.current) return;
+    if (isRequest) onSaved("Your request was submitted.", record);
+    else onSaved(target ? `Your offer was linked to request #${target.id}.` : "Your general offer was submitted.");
   }
 
   return (
     <form className="ma-form" onSubmit={submit}>
+      {isRequest && <p>{emergencyMessage}</p>}
       {target && <div className="ma-target"><strong>For request #{target.id} · {categoryName(target.primary_aid_type)}</strong>
         {target.description && <p>{target.description}</p>}</div>}
       {!target && !isRequest && <p>This offer will be available to households browsing the board.</p>}

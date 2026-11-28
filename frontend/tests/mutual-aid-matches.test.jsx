@@ -6,7 +6,7 @@ import { setHouseholdToken } from "../src/api/client.js";
 
 const request = {
   id: 17, primary_aid_type: "other", aid_types: ["other"], description: "We need water tonight.",
-  status: "submitted", is_demonstration: false, priority: "unclassified", location: null,
+  status: "submitted", is_demonstration: false, priority: "low", priority_source: "staff", location: null,
   classification: { inferred_aid_types: ["water"], suggested_priority: "medium", priority_explanation: "The request mentions tonight." },
 };
 const offer = {
@@ -53,7 +53,7 @@ test("a request owner filters by a detected need and explicitly asks a business 
   fireEvent.change(screen.getByRole("combobox", { name: "Aid category" }), { target: { value: "water" } });
   expect(screen.getByText("Water · detected")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "View details" }));
-  expect(await screen.findByText(/Suggested priority · medium/)).toBeVisible();
+  expect(await screen.findByText(/automatic assessment.*medium/i)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Matching offers" }));
   expect(await screen.findByText("Valley Market")).toBeVisible();
   expect(screen.getByText("Local business")).toBeVisible();
@@ -69,7 +69,8 @@ test("a provider reviews an interested household and confirms a direct offer wit
   fireEvent.click(await screen.findByRole("button", { name: /Current offers/ }));
   fireEvent.click(await screen.findByRole("button", { name: "View offer" }));
   fireEvent.click(await screen.findByRole("button", { name: "Matching requests" }));
-  expect(await screen.findByText("This household asked about your offer")).toBeVisible();
+  const interest = await screen.findByText("This household asked about your offer");
+  expect(within(interest.closest("li")).getByText(/staff-reviewed priority.*low/i)).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Give Aid to this request" }));
   const form = within(screen.getByRole("button", { name: "Submit offer" }).closest("form"));
   expect(form.getByRole("checkbox", { name: "Water" })).toBeChecked();

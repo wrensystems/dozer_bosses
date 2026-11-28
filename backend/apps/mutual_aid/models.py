@@ -162,6 +162,13 @@ class AidEntry(models.Model):
 class AidRequest(AidEntry):
     """A request for assistance."""
 
+    class PrioritySource(models.TextChoices):
+        LEGACY = "legacy", "Prior assessment source unknown"
+        AUTOMATIC = "automatic", "Provisional automatic assignment"
+        STAFF = "staff", "Staff reviewed"
+
+    priority_source = models.CharField(max_length=12, choices=PrioritySource.choices, default=PrioritySource.LEGACY)
+
 
 class AidOffer(AidEntry):
     """A general offer or a direct offer associated with an aid request."""

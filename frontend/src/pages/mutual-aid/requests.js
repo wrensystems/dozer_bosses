@@ -26,6 +26,19 @@ export async function submitAid(kind, body) {
   return record;
 }
 
+export function priorityLabel(request) {
+  if (request.is_demonstration) return request.priority;
+  if (request.priority_source === "staff") return `Staff-reviewed priority · ${request.priority}`;
+  if (request.priority_source === "automatic") return `Provisional priority · ${request.priority}`;
+  return `Priority · ${request.priority} (review history unknown)`;
+}
+
+export const emergencyMessage = "If anyone is in immediate danger, call 911 now. This board does not contact emergency services.";
+
+export function needsEmergencyGuidance(request) {
+  return request?.is_demonstration === false && request.classification?.emergency_guidance === true;
+}
+
 // Reuse matching historical codes. The API accepts separate codes for more specific needs.
 export const submissionCategories = [
   ["food", "Food"], ["water", "Water"], ["bathroom_access", "Bathroom access"],

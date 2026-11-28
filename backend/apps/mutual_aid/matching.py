@@ -78,7 +78,12 @@ def match_offer_to_request(offer, request, *, needs=None):
     if offer.aid_request_id is not None:
         reasons.append("Offered directly to this request.")
     if request.priority in _PRIORITY_ORDER:
-        reasons.append(f"The request has {request.priority} priority.")
+        if request.priority_source == AidRequest.PrioritySource.AUTOMATIC:
+            reasons.append(f"The request has provisional {request.priority} priority.")
+        elif request.priority_source == AidRequest.PrioritySource.STAFF:
+            reasons.append(f"Staff assigned {request.priority} priority.")
+        else:
+            reasons.append(f"The request has {request.priority} priority.")
 
     available_now = offer.availability == AidOffer.Availability.AVAILABLE_NOW
     reasons.append("Available now." if available_now else "Available by arrangement.")

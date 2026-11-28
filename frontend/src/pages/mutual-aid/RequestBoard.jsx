@@ -22,7 +22,7 @@ function PrioritySection({ priority, title, requests, historical, showEmptyLanes
         <span className="ma-count" aria-label={`${requests.length} requests`}>{requests.length}</span>
       </header>
       {priority === "unclassified" && (
-        <p className="ma-unclassified-note">{historical ? "Historical records without a priority classification." : "Submitted requests awaiting a priority assessment."}</p>
+        <p className="ma-unclassified-note">{historical ? "Historical records without a priority classification." : "Requests without a high, medium or low priority."}</p>
       )}
       <div className="ma-lane-body">
         {visible.map((request) => <RequestCard key={request.id} request={request} onDetails={onDetails} onGiveAid={onGiveAid} />)}

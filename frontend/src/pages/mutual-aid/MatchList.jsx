@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from "react";
 import { api } from "../../api/client.js";
-import { categoryName } from "./requests.js";
+import { categoryName, emergencyMessage, needsEmergencyGuidance, priorityLabel } from "./requests.js";
 import OfferSummary from "./OfferSummary.jsx";
 
 function AskAboutOffer({ requestId, offerId, alreadyAsked }) {
@@ -54,6 +54,8 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
           <li key={entry.id}>
             {forward ? <OfferSummary offer={entry} /> : <>
               <strong>Request #{entry.id} · {categoryName(entry.primary_aid_type)}</strong>
+              <p className={`ma-priority-label ma-${entry.priority}`}>{priorityLabel(entry)}</p>
+              {needsEmergencyGuidance(entry) && <p className="ma-emergency"><strong>{emergencyMessage}</strong></p>}
               <p>{entry.description}</p>
               {source.interested_request_ids?.includes(entry.id) && <strong className="ma-interest">This household asked about your offer</strong>}
             </>}

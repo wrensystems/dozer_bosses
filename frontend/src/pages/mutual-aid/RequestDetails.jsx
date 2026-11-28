@@ -59,11 +59,12 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
     try {
       const updated = await api(path, { method: "PATCH", body: { [field]: value } });
       if (!mounted.current) return;
-      if (!matchesSelection(updated, id, historical) || updated[field] !== value) {
+      if (!matchesSelection(updated, id, historical) || updated[field] !== value
+          || (field === "priority" && updated.priority_source !== "staff")) {
         setSaveError("The server could not confirm the change. Reopen this request to check its details.");
         return;
       }
-      onSaved(`Request ${field} updated.`);
+      onSaved(`Request ${field} updated.`, updated);
     } catch (error) {
       if (!mounted.current) return;
       if ([401, 403, 404].includes(error.status)) {
@@ -92,6 +93,7 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
     </div>
   );
   if (!record) return <p role="status">Loading request details…</p>;
+  const samePriority = priority === record.priority;
 
   return (
     <div className={`ma-detail ma-${record.priority}`}>
@@ -99,9 +101,9 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
       <dl className="ma-meta">
         <div><dt>Status</dt><dd>{historical ? "Historical demonstration" : "Submitted"}</dd></div>
       </dl>
-      {!historical && record.classification && <aside className="ma-assessment">
-        <strong>Suggested priority · {record.classification.suggested_priority}</strong>
-        <p>{record.classification.priority_explanation} Staff set the board priority.</p>
+      {!historical && record.classification?.suggested_priority && <aside className="ma-assessment">
+        <strong>Automatic assessment · {record.classification.suggested_priority}</strong>
+        <p>{record.classification.priority_explanation}</p>
       </aside>}
       {!historical && <fieldset className="ma-form-fields" disabled={Boolean(saving)}>
         <MatchList kind="request" source={record} onOffer={onOffer} />
@@ -128,8 +130,8 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
               {priorities.map(value => <option key={value} value={value}>{value.charAt(0).toUpperCase() + value.slice(1)}</option>)}
             </select>
           </label>
-          <button type="submit" className="btn-secondary" disabled={Boolean(saving) || priority === record.priority}>
-            {saving === "priority" ? "Saving priority…" : "Save priority"}
+          <button type="submit" className="btn-secondary" disabled={Boolean(saving) || (samePriority && record.priority_source === "staff")}>
+            {saving === "priority" ? "Saving priority…" : samePriority && record.priority_source !== "staff" ? "Confirm priority" : "Save priority"}
           </button>
         </form>
       )}

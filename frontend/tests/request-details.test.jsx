@@ -66,7 +66,7 @@ test("the owner can save just a description and retry a rejected change", async 
 
 test("staff can save a priority override without changing resident fields", async () => {
   const fetch = vi.fn().mockResolvedValueOnce(reply({ ...request, can_set_priority: true }))
-    .mockResolvedValueOnce(reply({ ...request, priority: "high" }));
+    .mockResolvedValueOnce(reply({ ...request, priority: "high", priority_source: "staff" }));
   vi.stubGlobal("fetch", fetch);
   setToken("staff-test");
   const saved = vi.fn();
@@ -148,4 +148,31 @@ test("a late previous detail response cannot replace the current selection", asy
   expect(await screen.findByText(request.description)).toBeVisible();
   await act(() => finish(reply(historical)));
   expect(screen.queryByText(historical.description)).toBeNull();
+});
+
+test.each(["medium", "unclassified"])("staff can confirm an automatic %s priority at its current level", async priority => {
+  const pending = { ...request, can_set_priority: true, priority, priority_source: "automatic",
+    classification: { inferred_aid_types: [], suggested_priority: priority, emergency_guidance: false } };
+  const fetch = vi.fn().mockResolvedValueOnce(reply(pending))
+    .mockResolvedValueOnce(reply({ ...pending, priority_source: "staff" }));
+  vi.stubGlobal("fetch", fetch);
+  const saved = vi.fn();
+  render(<RequestDetails id={41} historical={false} onSaved={saved} />);
+  const confirm = await screen.findByRole("button", { name: "Confirm priority" });
+  expect(confirm).toBeEnabled();
+  fireEvent.click(confirm);
+  await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+  expect(fetch).toHaveBeenLastCalledWith("/api/requests/41/", expect.objectContaining({
+    method: "PATCH", body: JSON.stringify({ priority }),
+  }));
+});
+
+test("staff confirmation requires a staff-reviewed response", async () => {
+  const pending = { ...request, can_set_priority: true, priority_source: "legacy" };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(pending)));
+  const saved = vi.fn();
+  render(<RequestDetails id={41} historical={false} onSaved={saved} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Confirm priority" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
+  expect(saved).not.toHaveBeenCalled();
 });
