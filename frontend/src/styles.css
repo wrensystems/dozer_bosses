@@ -133,7 +133,7 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .card { padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 16px rgba(38, 59, 56, 0.08); }
 .card h2:first-child { margin-top: 0; }
 .muted { color: var(--muted); }
-.review-bar { display: flex; justify-content: flex-end; }
+.review-bar { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0.5rem; }
 .review-bar .btn { min-height: 2.5rem; margin-right: 0; }
 
 .stepper { margin-bottom: 1.25rem; }
