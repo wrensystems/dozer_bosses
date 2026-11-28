@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Link, MemoryRouter, useLocation } from "react-router-dom";
 import App from "../src/App.jsx";
 import { setHouseholdToken } from "../src/api/client.js";
@@ -62,12 +62,31 @@ afterEach(() => {
 const enter = () => screen.queryByRole("button", { name: "Open mutual aid" });
 
 function fillCheckIn() {
-  for (const group of screen.getAllByRole("group")) {
-    const no = within(group).queryByRole("radio", { name: "No" });
-    if (no) fireEvent.click(no);
-  }
+  for (const answer of screen.getAllByRole("radio", { name: "No" })) fireEvent.click(answer);
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
 }
+
+test("the evacuation preview waits for an all-clear and yields to a real notice without granting board access", async () => {
+  const pending = deferred();
+  const server = serve({ notice: pending.promise });
+  visit("/Evacuation/");
+  expect(screen.queryByText(/no active evacuation notice/i)).toBeNull();
+  await act(async () => { pending.resolve(null); });
+  expect(await screen.findByText(/no active evacuation notice/i)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
+  expect(enter()).toBeNull();
+  expect(fetch.mock.calls.map(([url]) => url)).toContain("/api/households/me/");
+  expect(fetch.mock.calls.every(([url, options]) =>
+    options.method === "GET" && ["/api/notices/active/", "/api/households/me/"].includes(url))).toBe(true);
+
+  server.notice = wildfire;
+  await act(async () => { vi.advanceTimersByTime(POLL_MS); });
+  expect(await screen.findByRole("heading", { name: wildfire.title })).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent(wildfire.reason);
+  expect(screen.getByLabelText("Food")).toBeEnabled();
+  expect(screen.queryByText(/no active evacuation notice/i)).toBeNull();
+  expect(enter()).toBeNull();
+});
 
 test("a direct visit waits for the notice and presents check-in even with an existing response", async () => {
   const active = deferred();

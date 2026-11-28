@@ -128,14 +128,15 @@ class EvacuationNoticeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EvacuationNotice
-        fields = ["id", "title", "message", "is_active", "created_at", "ended_at", "response_count"]
+        fields = ["id", "title", "reason", "message", "is_active", "created_at", "ended_at", "response_count"]
         read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count"]
+        extra_kwargs = {"reason": {"required": True, "allow_blank": False}}
 
 
 class PublicNoticeSerializer(serializers.ModelSerializer):
     class Meta:
         model = EvacuationNotice
-        fields = ["id", "title", "message", "created_at"]
+        fields = ["id", "title", "reason", "message", "created_at"]
 
 
 class EvacuationResponseSerializer(serializers.ModelSerializer):

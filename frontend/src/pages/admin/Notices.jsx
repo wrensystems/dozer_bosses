@@ -8,6 +8,7 @@ export default function Notices() {
   const [notices, setNotices] = useState([]);
   const [responses, setResponses] = useState([]);
   const [title, setTitle] = useState("");
+  const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const active = notices.find((n) => n.is_active);
@@ -29,8 +30,9 @@ export default function Notices() {
     e.preventDefault();
     if (!window.confirm("Send this evacuation alert to every resident now?")) return;
     try {
-      await createNotice(title, message);
+      await createNotice(title, reason, message);
       setTitle("");
+      setReason("");
       setMessage("");
       refresh();
     } catch {
@@ -52,13 +54,15 @@ export default function Notices() {
         <div className="alert">
           <span className="eyebrow">Active evacuation</span>
           <h2>{active.title}</h2>
-          <p>{active.message}</p>
+          <p><strong>Why:</strong> {active.reason}</p>
+          {active.message && <p>{active.message}</p>}
           <button className="btn btn-danger" onClick={end}>End evacuation</button>
         </div>
       ) : (
         <form onSubmit={issue}>
           <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} required /></label>
-          <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} /></label>
+          <label>Why are residents being evacuated?<textarea value={reason} onChange={(e) => setReason(e.target.value)} required /></label>
+          <label>Additional instructions (optional)<textarea value={message} onChange={(e) => setMessage(e.target.value)} /></label>
           <button className="btn btn-danger" type="submit">Issue evacuation notice</button>
         </form>
       )}

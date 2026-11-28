@@ -22,7 +22,7 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
-export default function EvacuationStage({ notice, household, onHouseholdChange, onOpenMutualAid }) {
+export default function EvacuationStage({ notice, preview = false, household, onHouseholdChange, onOpenMutualAid }) {
   const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [plan, setPlan] = useState(null);
@@ -34,19 +34,23 @@ export default function EvacuationStage({ notice, household, onHouseholdChange, 
   useEffect(() => {
     let live = true;
     const initialRevision = revision.current;
-    getMyEvacuationResponse()
-      .then((r) => {
-        if (live && r?.notice === notice.id && revision.current === initialRevision) {
-          setForm(r);
-          setSubmitted(true);
-        }
-      })
-      .catch(() => {});
-    getMyHousehold().then((h) => {
-      if (live) { setPlan(h.safety_plan); setPets(h.pets ?? []); }
-    }).catch(() => {});
+    if (!preview) {
+      getMyEvacuationResponse()
+        .then((r) => {
+          if (live && r?.notice === notice.id && revision.current === initialRevision) {
+            setForm(r);
+            setSubmitted(true);
+          }
+        })
+        .catch(() => {});
+    }
+    if (getHouseholdToken()) {
+      getMyHousehold().then((h) => {
+        if (live) { setPlan(h.safety_plan); setPets(h.pets ?? []); }
+      }).catch(() => {});
+    }
     return () => { live = false; };
-  }, [notice.id]);
+  }, [notice.id, preview]);
 
   const none = !form.has_food && !form.has_water;
   const set = (changes) => {
@@ -58,6 +62,7 @@ export default function EvacuationStage({ notice, household, onHouseholdChange, 
 
   const submit = async (e) => {
     e.preventDefault();
+    if (preview) return;
     const submittedRevision = ++revision.current;
     setSaving(true);
     setSubmitted(false);
@@ -84,29 +89,39 @@ export default function EvacuationStage({ notice, household, onHouseholdChange, 
 
   return (
     <div className="page">
+      {preview && (
+        <p className="preview-banner" role="status">
+          <strong>No active evacuation notice.</strong> This is a read-only preview of what you will see if one is issued.
+        </p>
+      )}
       <EvacuationNotice notice={notice} />
+      <details className="plan-toggle">
+        <summary>View my safety plan</summary>
+        <SafetyPlanView plan={plan} pets={pets} />
+      </details>
       <h2>Check in</h2>
       <form onSubmit={submit}>
-        <YesNo legend="Are you safe?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
-        <fieldset>
-          <legend>What do you have?</legend>
-          <label><input type="checkbox" checked={form.has_food} onChange={(e) => set({ has_food: e.target.checked })} />Food</label>
-          <label><input type="checkbox" checked={form.has_water} onChange={(e) => set({ has_water: e.target.checked })} />Water</label>
-          <label>
-            <input type="checkbox" checked={none} onChange={() => set({ has_food: false, has_water: false })} />
-            None of the above
-          </label>
+        <fieldset className="plain" disabled={preview}>
+          <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
+          <fieldset>
+            <legend>What do you have?</legend>
+            <label><input type="checkbox" checked={form.has_food} onChange={(e) => set({ has_food: e.target.checked })} />Food</label>
+            <label><input type="checkbox" checked={form.has_water} onChange={(e) => set({ has_water: e.target.checked })} />Water</label>
+            <label>
+              <input type="checkbox" checked={none} onChange={() => set({ has_food: false, has_water: false })} />
+              None of the above
+            </label>
+          </fieldset>
+          <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
+          <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
+          {error && <p className="error" role="alert">{error}</p>}
+          {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
+          <button className="btn btn-primary" type="submit" disabled={preview || !complete || saving}>Submit</button>
         </fieldset>
-        <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
-        <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
-        {error && <p className="error" role="alert">{error}</p>}
-        {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={!complete || saving}>Submit</button>
       </form>
-      {submitted && complete && household && form.notice === notice.id && (
+      {!preview && submitted && complete && household && form.notice === notice.id && (
         <button type="button" className="btn btn-secondary" onClick={onOpenMutualAid}>Open mutual aid</button>
       )}
-      <SafetyPlanView plan={plan} pets={pets} />
     </div>
   );
 }

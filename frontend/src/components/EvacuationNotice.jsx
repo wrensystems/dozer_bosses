@@ -6,7 +6,7 @@ export default function EvacuationNotice({ notice, children }) {
     <div className="alert" role="alert">
       <span className="eyebrow">Evacuation alert</span>
       <Heading>{notice.title}</Heading>
-      {notice.reason && <p><strong>Why you are being evacuated</strong><br />{notice.reason}</p>}
+      {notice.reason && <p className="alert-reason"><strong>Why you are being evacuated:</strong> {notice.reason}</p>}
       {notice.message && <p>{notice.message}</p>}
       {children}
     </div>

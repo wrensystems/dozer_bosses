@@ -90,6 +90,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .notice { padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line-strong); border-left: 4px solid var(--ink); border-radius: var(--radius); }
 .alert { margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: var(--accent-soft); border: 2px solid var(--accent); border-radius: var(--radius); }
 .alert h1, .alert h2 { margin: 0.25rem 0; color: var(--accent-dark); }
+.preview-banner { margin: 0 0 1rem; padding: 0.75rem 1rem; background: #f3f4f6; border: 1px dashed var(--muted); border-radius: var(--radius); }
+.plan-toggle { margin: 0 0 1.5rem; border: 2px solid var(--accent); border-radius: var(--radius); background: #fff; }
+.plan-toggle summary { padding: 0.9rem 1.1rem; font-weight: 700; font-size: 1.05rem; color: var(--accent-dark); cursor: pointer; }
+.plan-toggle[open] summary { border-bottom: 1px solid var(--accent); }
+.plan-toggle .safety-plan { padding: 0 1.1rem 1rem; }
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.alert .alert-reason { font-size: 1.05rem; }
 .alert p { margin: 0.25rem 0 0.75rem; }
 .urgent .entry-header { border-bottom: 4px solid var(--accent); }
 

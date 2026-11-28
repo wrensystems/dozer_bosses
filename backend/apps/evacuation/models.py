@@ -131,6 +131,7 @@ class EvacuationNotice(models.Model):
     """An alert an admin issues; while is_active, residents' apps enter the evacuation stage."""
 
     title = models.CharField(max_length=160)
+    reason = models.TextField(blank=True, default="", help_text="Why residents are being evacuated.")
     message = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     created_by = models.ForeignKey(

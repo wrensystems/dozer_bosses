@@ -27,8 +27,8 @@ function fakeServer() {
   });
 }
 
-const renderApp = () =>
-  render(<MemoryRouter><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const renderApp = (path = "/") =>
+  render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
 beforeEach(() => {
   localStorage.clear();
@@ -37,11 +37,12 @@ beforeEach(() => {
 });
 
 test("an active notice switches the resident app into the evacuation stage with the form and plan", async () => {
-  notice = { id: 5, title: "Wildfire", message: "Leave via Route 9" };
+  notice = { id: 5, title: "Wildfire", reason: "Fire moving toward Elm Rd", message: "Leave via Route 9" };
   renderApp();
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(/evacuation alert/i);
-  expect(screen.getByText("Are you safe?")).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("Fire moving toward Elm Rd");
+  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
 });
@@ -59,7 +60,7 @@ test("submitting the status form saves answers for the notice", async () => {
   expect(submit).toBeDisabled();
   const group = (legend) => screen.getByText(legend).closest("fieldset");
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
-  pick("Are you safe?", "No");
+  pick("Are you in a safe location?", "No");
   fireEvent.click(screen.getByLabelText("Water"));
   pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "No");
@@ -67,4 +68,34 @@ test("submitting the status form saves answers for the notice", async () => {
   await waitFor(() => expect(puts).toHaveLength(1));
   expect(puts[0]).toMatchObject({ is_safe: false, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
+});
+
+test("a direct load of /evacuation with an active notice shows the evacuation page", async () => {
+  notice = { id: 5, title: "Wildfire", reason: "Fire near Elm Rd", message: "" };
+  renderApp("/evacuation");
+  expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
+});
+
+test("/evacuation without an active notice shows a read-only preview instead of redirecting", async () => {
+  renderApp("/evacuation");
+  expect(await screen.findByText(/no active evacuation notice/i)).toBeInTheDocument();
+  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
+  expect(screen.getByLabelText("Food")).toBeDisabled();
+  expect(puts).toHaveLength(0);
+});
+
+test("the safety plan can be opened on /evacuation without losing check-in answers, with or without a notice", async () => {
+  notice = { id: 5, title: "Wildfire", reason: "Fire", message: "" };
+  const { unmount } = renderApp("/evacuation");
+  await screen.findByRole("heading", { name: "Wildfire" });
+  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByText("View my safety plan"));
+  expect(screen.getByText("High school")).toBeVisible();
+  expect(screen.getByLabelText("Food")).toBeChecked();
+  unmount();
+  notice = null;
+  renderApp("/evacuation");
+  expect(await screen.findByText("View my safety plan")).toBeInTheDocument();
+  expect(await screen.findByText("High school")).toBeInTheDocument();
 });

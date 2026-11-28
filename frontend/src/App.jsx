@@ -21,6 +21,12 @@ const SURVEY_PATH = "/initalSurvey";
 const WELCOME_PATH = "/welcomeScreen";
 const EVACUATION_PATH = "/evacuation";
 const MUTUAL_AID_PATH = "/mutual-aid";
+const SAMPLE_NOTICE = {
+  id: 0,
+  title: "Evacuation order (sample)",
+  reason: "Example: a wildfire is moving toward your neighbourhood and leaving now is the safest option.",
+  message: "Example: follow your evacuation route to your muster point.",
+};
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -79,9 +85,10 @@ export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
   const dashboardRoute = Boolean(useMatch(MUTUAL_AID_PATH));
+  const evacuationRoute = Boolean(useMatch(EVACUATION_PATH));
   const { notice, checkFailed } = useActiveNotice(!isAdmin);
   if (notice && !isAdmin) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
-  if (notice === undefined && (dashboardRoute || pathname === EVACUATION_PATH)) {
+  if (notice === undefined && (dashboardRoute || evacuationRoute)) {
     return (
       <Shell>
         {checkFailed
@@ -99,6 +106,7 @@ export default function App() {
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
+      <Route path={EVACUATION_PATH} element={<EvacuationStage notice={SAMPLE_NOTICE} preview />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
