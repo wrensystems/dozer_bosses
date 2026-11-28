@@ -27,8 +27,8 @@ function fakeServer() {
   });
 }
 
-const renderApp = () =>
-  render(<MemoryRouter><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const renderApp = (path = "/") =>
+  render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
 beforeEach(() => {
   localStorage.clear();
@@ -68,4 +68,15 @@ test("submitting the status form saves answers for the notice", async () => {
   await waitFor(() => expect(puts).toHaveLength(1));
   expect(puts[0]).toMatchObject({ is_safe: false, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
+});
+
+test("a direct load of /evacuation with an active notice shows the evacuation page", async () => {
+  notice = { id: 5, title: "Wildfire", reason: "Fire near Elm Rd", message: "" };
+  renderApp("/evacuation");
+  expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
+});
+
+test("/evacuation without an active notice redirects to the welcome screen", async () => {
+  renderApp("/evacuation");
+  expect(await screen.findByRole("link", { name: /get started/i })).toBeInTheDocument();
 });
