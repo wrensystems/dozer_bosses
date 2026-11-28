@@ -19,7 +19,13 @@ frontend/   React (Vite), PWA manifest
 - `GET|PUT /api/households/me/` – the evacuee's full survey (nested lists are replaced on save)
 - `GET /api/admin/households/` and `/{id}/` – staff only
 
-## Run on localhost
+## Run with Docker (only Docker required)
+```bash
+docker compose up --build
+```
+Open http://localhost:3000. Migrations run on startup and an admin user is created from the `DJANGO_SUPERUSER_*` values in `docker-compose.yml` (default `admin` / `admin12345` — change before any real use, along with `DJANGO_SECRET_KEY`). Admin area: http://localhost:3000/admin; Django admin: http://localhost:3000/django-admin/. Data persists in the `db-data` volume; `docker compose down -v` resets it.
+
+## Run on localhost (without Docker)
 
 Requires Python 3.10+ and Node 18+. Use two terminals.
 
