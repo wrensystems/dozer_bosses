@@ -140,6 +140,8 @@ test("answering Yes to emergency services runs a labelled mock 911 countdown tha
     const yes = () => screen.getByText("Do you need emergency services?").closest("fieldset").querySelectorAll("input[type=radio]")[0];
     fireEvent.click(yes());
     expect(screen.getByText(/this is a mock call/i)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\\u[0-9a-f]{4}/i);
+    expect(screen.getByText(/DEMO – this is a mock call/)).toBeInTheDocument();
     expect(document.querySelector('a[href^="tel:"]')).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /cancel mock call/i }));
     expect(screen.queryByText(/simulating a call/i)).toBeNull();

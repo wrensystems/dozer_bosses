@@ -116,14 +116,14 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you need emergency services?" name="emergency" value={form.needs_emergency_services} onChange={answerEmergency} />
         {countdown !== null && (
           <div className="mock-call" role="alert">
-            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one is being called.</strong></p>
-            <p>Simulating a call to 911 in <strong>{countdown}</strong> second{countdown === 1 ? "" : "s"}\u2026</p>
+            <p className="mock-call-demo"><strong>DEMO – this is a mock call. No one is being called.</strong></p>
+            <p>Simulating a call to 911 in <strong>{countdown}</strong> second{countdown === 1 ? "" : "s"}…</p>
             <button type="button" className="btn btn-secondary" onClick={() => setCountdown(null)}>Cancel mock call</button>
           </div>
         )}
         {mockCalled && form.needs_emergency_services && (
           <div className="mock-call mock-call-done">
-            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one was called.</strong></p>
+            <p className="mock-call-demo"><strong>DEMO – this is a mock call. No one was called.</strong></p>
             <p>Simulated 911 call connected. In a real emergency, call 911 yourself.</p>
           </div>
         )}
