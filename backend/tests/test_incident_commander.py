@@ -116,3 +116,12 @@ def test_end_notices_command_clears_live_notice():
     EvacuationNotice.objects.create(title="Stale", reason="x", is_active=True)
     call_command("end_notices")
     assert not EvacuationNotice.objects.filter(is_active=True).exists()
+
+
+def test_create_incident_commander_reactivates_retired_account():
+    user = get_user_model().objects.create_user("commander", password="old", is_staff=True, is_active=False)
+    call_command("create_incident_commander", username="commander", password="commander12345")
+    user.refresh_from_db()
+    assert user.is_active and user.check_password("commander12345")
+    res = APIClient().post("/api/auth/login/", {"username": "commander", "password": "commander12345"})
+    assert res.data["user"]["is_incident_commander"] is True

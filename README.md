@@ -19,24 +19,16 @@ There are no resident accounts for now: the app opens on a welcome screen at `/w
 
 ### Demo scripts
 
-Two scripts use `curl` and `python3` to publish and clear evacuation notices in the isolated Jasper exercise. They sign in as the seeded Incident Commander (`jasper-commander` / `jasper-exercise`).
+Two scripts use `curl` and `python3` to publish and clear evacuation notices **in the live app, the same scope the evacuee app reads** (no `?scenario=` query). They sign in as the Incident Commander `commander` / `commander12345`, which Docker creates on start (`INCIDENT_COMMANDER_USERNAME` / `INCIDENT_COMMANDER_PASSWORD`, override in `.env`; the `create_incident_commander` command makes or reactivates one).
 
 ```bash
-scripts/send-notice.sh    # sends the notice to every evacuee in the exercise
-scripts/reset-notice.sh   # ends every active notice in the exercise
+scripts/send-notice.sh    # sends the notice to every evacuee
+scripts/reset-notice.sh   # ends every active notice
 ```
 
-The scripts use `/api/demo/jasper` on the local Docker stack by default. To use the dev stack, set `API_BASE=http://localhost:5173/api` or `API_BASE=http://localhost:8000/api`. Set `NOTICE_TITLE`, `NOTICE_REASON`, or `NOTICE_MESSAGE` to customize the notice. Each script prints the HTTP result and exits non-zero if login or a request fails.
+Default API is `http://localhost:3000/api` (Docker). For the dev stack use `API_BASE=http://localhost:5173/api scripts/send-notice.sh`. Set `NOTICE_TITLE`, `NOTICE_REASON` or `NOTICE_MESSAGE` to customize. For non-localhost hosts set `API_BASE`, `IC_USERNAME`, `IC_PASSWORD`. To act on the isolated Jasper exercise instead (`?scenario=jasper-2024`, `jasper-commander` / `jasper-exercise`), set `NOTICE_SCOPE=jasper`.
 
-**Stuck on `/evacuation` (evacuee app without `?scenario=jasper-2024`)?** A *live* notice is still active, and the script above only touches the Jasper exercise. The old live `commander` account is retired, so clear live and exercise notices without a login:
-
-```bash
-docker compose exec backend python manage.py end_notices        # dev stack: docker compose -f docker-compose.dev.yml exec backend ...
-```
-
-Then reload the app; if the page still shows the old notice, clear the site's localStorage once.
-
-To operate on live notices, explicitly set `NOTICE_SCOPE=live`, `API_BASE` to the deployment's live API root, and `IC_USERNAME` and `IC_PASSWORD` to a provisioned Incident Commander account.
+The `/admin/send-notice` page, the scripts and the evacuee app all use the live scope when you sign in at `/admin/login` (no scenario query) as `commander`. Stuck on `/evacuation`? Run `docker compose exec backend python manage.py end_notices` (clears live and exercise notices, no login). Rebuild with `docker compose up --build` after pulling.
 
 ### Run the Jasper 2024 demonstration
 

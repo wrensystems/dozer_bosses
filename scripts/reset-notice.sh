@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Ends every active notice in the Jasper exercise by default.
+# Ends every active notice in the live app by default.
 # Usage: scripts/reset-notice.sh
-# Env: API_BASE (default http://localhost:3000/api), NOTICE_SCOPE (jasper or live),
-#      IC_USERNAME / IC_PASSWORD (default jasper-commander / jasper-exercise in Jasper).
+# Env: API_BASE (default http://localhost:3000/api), NOTICE_SCOPE (live by default; jasper for the ?scenario=jasper-2024 exercise),
+#      IC_USERNAME / IC_PASSWORD (default commander / commander12345 on localhost).
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
