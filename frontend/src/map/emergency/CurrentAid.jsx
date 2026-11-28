@@ -31,6 +31,20 @@ const tones = {
   offer: "Assistance offer",
 };
 
+export function ContactLink({ p }) {
+  if (!p.contact_phone) return null;
+  const digits = p.contact_phone.replace(/[^+\d]/g, "");
+  return (
+    <span className="em-contact">
+      {p.contact_name && <span className="em-contact-name">{p.contact_name}</span>}
+      <a className="em-contact-call" href={`tel:${digits}`} >
+        <span aria-hidden="true">📞 </span>{p.contact_phone}
+      </a>
+      <small>Simulated contact (fictional number)</small>
+    </span>
+  );
+}
+
 function Tone({ value }) {
   return <i className={`em-aid-dot em-aid-${value}`} aria-hidden="true" />;
 }
@@ -125,6 +139,7 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
                   </span>
                   <Icon name="more" size={14} />
                 </button>
+                <ContactLink p={p} />
               </li>
             );
           })}
@@ -159,6 +174,7 @@ export function CurrentAidDetails({ feature, km, back, focus, refresh, scenarioQ
         <dt>Categories</dt><dd>{p.aid_types.map(categoryName).join(" · ")}</dd>
         {priority && <><dt>Priority</dt><dd>{priority}</dd></>}
         {!isRequest && <><dt>Availability</dt><dd>{availabilityLabels[p.availability]}</dd></>}
+        {p.contact_phone && <><dt>Contact</dt><dd><ContactLink p={p} /></dd></>}
         <dt>Source</dt><dd>{scenarioQuery ? "Jasper demonstration Mutual Aid board" : "Mutual Aid board submission"}</dd>
         <dt>Location</dt>
         <dd>{!locatable ? "Approximate point is outside the map’s supported latitude."

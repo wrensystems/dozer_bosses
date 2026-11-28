@@ -6,6 +6,8 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from config.scenario_db import in_jasper
+
 from .matching import remaining_categories
 from .classification import classify_request
 from .models import AidOffer, AidRequest
@@ -20,6 +22,14 @@ class GeoJSONRenderer(JSONRenderer):
 def _map_feature(entry, kind, *, provider_type, provider_name="", availability=None,
                  priority_source=None, inferred_categories=(), remaining=None):
     location = entry.public_location
+    contact = {}
+    if in_jasper():
+        # Fictional exercise contact; 555-01xx numbers are reserved for fiction.
+        number = (entry.replay_number or entry.pk) % 50 + (0 if kind == "request" else 50)
+        contact = {
+            "contact_name": provider_name or f"Simulated {kind} contact {entry.replay_number or entry.pk}",
+            "contact_phone": f"780-555-01{number:02d}",
+        }
     return {
         "type": "Feature",
         "id": f"{kind}-{entry.pk}",
@@ -34,6 +44,7 @@ def _map_feature(entry, kind, *, provider_type, provider_name="", availability=N
             "priority": entry.priority,
             "priority_source": priority_source,
             "availability": availability,
+            **contact,
         },
     }
 
