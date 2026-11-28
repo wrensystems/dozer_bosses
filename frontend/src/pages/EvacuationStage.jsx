@@ -92,6 +92,16 @@ export default function EvacuationStage({ notice, preview = false }) {
         <h1>{notice.title}</h1>
         {notice.reason && <p className="alert-reason"><strong>Why you are being asked to leave:</strong> {notice.reason}</p>}
         {notice.message && <p>{notice.message}</p>}
+        {[["orders", "Evacuation order area"], ["road_closures", "Road closures"], ["reception_centres", "Where to register"]].map(([key, label]) =>
+          notice[key]?.length ? (
+            <div className="alert-details" key={key}>
+              <h2>{label}</h2>
+              <ul>{notice[key].map((line) => <li key={line}>{line}</li>)}</ul>
+            </div>
+          ) : null)}
+        {notice.source && (
+          <p className="alert-source"><small>Source: <a href={notice.source.url} target="_blank" rel="noreferrer">{notice.source.label}</a>. Last updated: {notice.source.as_of}.</small></p>
+        )}
       </div>
       <section className="calm-card" aria-label="A moment to breathe">
         <h2>Stay calm. Take a deep breath.</h2>
@@ -101,9 +111,7 @@ export default function EvacuationStage({ notice, preview = false }) {
           <SafetyPlanView plan={plan} pets={pets} checklist />
         </details>
       </section>
-      <h2>Let us know how you are</h2>
-      <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-label="Check-in questions">
         <fieldset className="plain">
         <YesNo legend="Do you need emergency services?" name="emergency" value={form.needs_emergency_services} onChange={answerEmergency} />
         {countdown !== null && (
