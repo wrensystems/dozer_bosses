@@ -65,4 +65,4 @@ class SharedLocationAdmin(admin.ModelAdmin):
 
 @admin.register(DeviceCheckIn)
 class DeviceCheckInAdmin(admin.ModelAdmin):
-    list_display = ("household", "needs_emergency_services", "mock_911_at", "needs_medical", "has_transportation", "updated_at")
+    list_display = ("household", "needs_emergency_services", "mock_911_at", "needs_medical", "has_transportation", "using_evacuation_route", "updated_at")

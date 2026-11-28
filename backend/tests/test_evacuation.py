@@ -129,6 +129,28 @@ def test_location_is_saved_only_with_explicit_consent_and_exposed_to_admins(admi
     assert client.get("/api/households/me/location/").data is None
 
 
+def test_using_evacuation_route_is_stored_and_old_rows_stay_unanswered(admin):
+    token = create_household({})["access_token"]
+    client = resident_client(token)
+    assert client.put("/api/households/me/checkin/", FORM, format="json").data["using_evacuation_route"] is None
+    assert client.put("/api/households/me/checkin/", {**FORM, "using_evacuation_route": True}, format="json").data["using_evacuation_route"] is True
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["using_evacuation_route"] is True
+
+
+def test_family_accounted_summary_and_missing_names_for_admins(admin):
+    client = resident_client(create_household({"contact_name": "Dana"})["access_token"])
+    old = client.put("/api/households/me/checkin/", FORM, format="json").data
+    assert old["family_roster"] == [] and old["accounted_summary"] == ""
+    body = {**FORM, "family_roster": ["Dana", "Rose", "Biscuit (dog)"], "family_accounted": ["Dana", "Biscuit (dog)"]}
+    saved = client.put("/api/households/me/checkin/", body, format="json").data
+    assert saved["family_accounted"] == ["Dana", "Biscuit (dog)"]
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["accounted_summary"] == "2 of 3 accounted" and rows[0]["not_accounted"] == ["Rose"]
+
+
 UI_CHECKIN = {
     "needs_emergency_services": False, "has_food": False, "has_water": True,
     "needs_medical": False, "has_transportation": True, "mock_911_requested": False,

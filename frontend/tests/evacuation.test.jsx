@@ -75,9 +75,10 @@ test("submitting the status form saves answers for the notice", async () => {
   pick("Do you need emergency services?", "Yes");
   fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   pick("Do you have transportation?", "No");
+  pick("Are you using your evacuation route?", "Yes");
   fireEvent.click(submit);
   await waitFor(() => expect(puts).toHaveLength(1));
-  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false });
+  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false, using_evacuation_route: true });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
 });
 
@@ -95,6 +96,7 @@ test("/evacuation without an active notice lets the user answer the sample quest
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
   pick("Do you have transportation?", "Yes");
+  pick("Are you using your evacuation route?", "Yes");
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   await waitFor(() => expect(checkins).toHaveLength(1));
   expect(checkins[0]).toMatchObject({ needs_emergency_services: true, has_transportation: true });
@@ -194,6 +196,7 @@ test("the check-in form no longer asks about medical attention and submits witho
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "No");
   pick("Do you have transportation?", "Yes");
+  pick("Are you using your evacuation route?", "Yes");
   expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
 
@@ -221,6 +224,7 @@ async function submitForm() {
   fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
   fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(group("Are you using your evacuation route?").querySelectorAll("input[type=radio]")[0]);
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   return screen.findByRole("dialog");
 }
@@ -244,4 +248,27 @@ test("Not now saves no location and denied geolocation shows a calm message", as
   expect(locations).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the check-in lists household members, dependents and pets as a checklist and sends who is accounted for", async () => {
+  notice = { id: 5, title: "Wildfire", message: "" };
+  household.members = [{ name: "Dana" }];
+  household.dependents = [{ name: "Grandma Rose" }];
+  household.pets = [{ name: "Biscuit", species: "dog" }];
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: "Wildfire" });
+  const fieldset = (await screen.findByLabelText("Biscuit (dog)")).closest("fieldset");
+  const legends = [...document.querySelectorAll("form legend")].map((l) => l.textContent);
+  expect(legends.slice(-2)).toEqual(["Is your family and pets accounted for?", "Are you using your evacuation route?"]);
+  fireEvent.click(screen.getByLabelText("Dana"));
+  fireEvent.click(screen.getByLabelText("Biscuit (dog)"));
+  expect(fieldset).toHaveTextContent("Grandma Rose");
+  const group = (legend) => screen.getByText(legend).closest("fieldset");
+  fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
+  fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(group("Are you using your evacuation route?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(puts).toHaveLength(1));
+  expect(puts[0].family_roster).toEqual(["Dana", "Grandma Rose", "Biscuit (dog)"]);
+  expect(puts[0].family_accounted).toEqual(["Dana", "Biscuit (dog)"]);
 });
