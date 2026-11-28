@@ -35,6 +35,21 @@ test("admin area requires staff sign in", () => {
   expect(document.querySelector(".entry-page")).not.toBeNull();
 });
 
+test("admin role determines the identification fields", () => {
+  renderAt("/admin/login");
+  const role = screen.getByRole("combobox", { name: "Role" });
+  fireEvent.change(role, { target: { value: "government" } });
+  fireEvent.change(screen.getByLabelText("ID"), { target: { value: "123" } });
+  fireEvent.change(role, { target: { value: "incident" } });
+  expect(screen.getByLabelText("Employee/unit ID")).toHaveValue("");
+  expect(screen.queryByLabelText("ID")).toBeNull();
+  fireEvent.change(role, { target: { value: "community" } });
+  expect(screen.getByLabelText("Name")).toBeInTheDocument();
+  expect(screen.getByLabelText("Identification Card")).toHaveAttribute("type", "file");
+  fireEvent.change(role, { target: { value: "government" } });
+  expect(screen.queryByLabelText("Identification Card")).toBeNull();
+});
+
 test.each(["/initalSurvey", "/initialSurvey"])("%s shows the questionnaire", async (path) => {
   renderAt(path);
   expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
