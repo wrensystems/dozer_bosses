@@ -1,15 +1,9 @@
 import { api, getHouseholdToken, saveMyHousehold } from "../../api/client.js";
 
-export const demoQuery = "scenario=jasper-2024";
+import { inDemo, demoQuery, demoTokenKey } from "../../utils/scenario.js";
+export { inDemo, demoQuery, demoTokenKey };
 export const demoBoard = "/mutual-aid?" + demoQuery;
 export const demoMap = "/map/?" + demoQuery;
-export const demoTokenKey = "jasper_demo_household";
-
-export function inDemo() {
-  return ["/mutual-aid", "/mutual-aid/", "/map", "/map/"].includes(window.location.pathname) &&
-    new URLSearchParams(window.location.search).get("scenario") === "jasper-2024";
-}
-
 export async function aidApi(path, options = {}) {
   if (!inDemo()) return api(path, options);
   const token = localStorage.getItem(demoTokenKey);
@@ -33,7 +27,7 @@ export async function ensureAidHousehold() {
   }
 }
 
-// Poll only shared exercises. Schedule after completion so a slow reply cannot overtake a newer one.
+// Schedule after completion so a slow reply cannot overtake a newer one.
 export function observeAid(read, receive, fail) {
   let active = true;
   let timer;
@@ -44,7 +38,7 @@ export function observeAid(read, receive, fail) {
     } catch (error) {
       if (active) fail(error);
     } finally {
-      if (active && inDemo()) timer = setTimeout(refresh, 3000);
+      if (active) timer = setTimeout(refresh, inDemo() ? 3000 : 10000);
     }
   }
   refresh();

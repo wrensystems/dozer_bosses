@@ -1,18 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../utils/scenarioRouter.jsx";
 import { inDemo } from "./scenario.js";
 import LocationFields from "./LocationFields.jsx";
 import ProviderFields from "./ProviderFields.jsx";
 import { categoryName, emergencyMessage, requestCategories, submissionCategories, submitAid } from "./requests.js";
 
-export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }) {
+export default function AidForm({ kind, prefill, target, sourceOffer, onSaved, onSaving }) {
   const isRequest = kind === "request";
   const providerOffer = !isRequest && target && sourceOffer?.can_edit === true ? sourceOffer : null;
   const targetCategories = target ? requestCategories(target) : [];
   const targetResource = targetCategories.find(code => code !== "other") ?? target?.primary_aid_type;
   const offeredCategories = providerOffer
     ? [...new Set([providerOffer.primary_aid_type, ...(providerOffer.aid_types ?? [])])] : [];
-  const [categories, setCategories] = useState(providerOffer ? offeredCategories : targetResource ? [targetResource] : []);
+  const [categories, setCategories] = useState(providerOffer ? offeredCategories : targetResource ? [targetResource] : prefill || []);
   const [description, setDescription] = useState(providerOffer?.description ?? "");
   const [location, setLocation] = useState({});
   const [locating, setLocating] = useState(false);
@@ -57,6 +57,7 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
     if (!isRequest) {
       const fields = new FormData(event.currentTarget);
       body.aid_request = target?.id ?? null;
+      if (providerOffer) body.source_offer = providerOffer.id;
       body.provider_type = fields.get("provider_type");
       body.availability = fields.get("availability");
       if (body.provider_type !== "individual") body.provider_name = fields.get("provider_name").trim();
@@ -93,6 +94,7 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
 
   return (
     <form className="ma-form" onSubmit={submit}>
+      {prefill && <p>These categories come from your check-in. Review them and choose Submit request to publish. Household details stay private.</p>}
       {isRequest && <p>{emergencyMessage}</p>}
       {target && <div className="ma-target"><strong>For request #{target.id} · {categoryName(target.primary_aid_type)}</strong>
         {target.description && <p>{target.description}</p>}</div>}

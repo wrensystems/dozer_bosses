@@ -21,6 +21,10 @@ export default function AidHeader({ current }) {
         <a aria-current={current === "dashboard" ? "page" : undefined} href={demo ? demoBoard : "/mutual-aid"}>Dashboard</a>
         <a aria-current={current === "map" ? "page" : undefined} href={demo ? demoMap : "/map/"}>Map</a>
       </nav>
+      {demo && <details className="aid-exercise-menu"><summary>Exercise menu</summary>
+        <div>{[["/initalSurvey","Register household"],["/safetyPlan","Safety plan"],["/evacuation","Evacuation check-in"],["/admin/login","Staff sign-in"]].map(([url,label]) =>
+          <a key={url} href={url+"?scenario=jasper-2024"}>{label}</a>)}<a href="/welcomeScreen">Exit exercise</a></div>
+      </details>}
     </div>
   </header>;
 }

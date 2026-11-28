@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../utils/scenarioRouter.jsx";
 
 export const BENEFITS = [
   ["Get your family ready", "Answer a few short questions about who lives in your home, where you live, and the people and pets who depend on you."],

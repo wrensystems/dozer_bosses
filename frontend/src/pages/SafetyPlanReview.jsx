@@ -1,5 +1,6 @@
+import { storageKey } from "../utils/scenario.js";
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "../utils/scenarioRouter.jsx";
 import { getHouseholdToken, getMyHousehold } from "../api/client.js";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 import { BASE_STEP_COUNT } from "./onboarding/surveyModel.js";
@@ -16,7 +17,7 @@ export default function SafetyPlanReview() {
     getMyHousehold().then(setH).catch(() => setError("Could not load your safety plan."));
   }, []);
   const edit = (sectionIndex) => {
-    localStorage.setItem(STEP_KEY, String(BASE_STEP_COUNT + sectionIndex));
+    localStorage.setItem(storageKey(STEP_KEY), String(BASE_STEP_COUNT + sectionIndex));
     navigate("/initalSurvey");
   };
   return (

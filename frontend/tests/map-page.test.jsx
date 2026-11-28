@@ -33,7 +33,7 @@ it("keeps the map and searchable resources visible during an active notice", asy
 it("requests device location only after the user asks and handles denial", async () => {
   connect();
   const locate = vi.fn((ok, fail) => fail({ code: 1 }));
-  vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { geolocation: { getCurrentPosition: locate } }));
+  vi.stubGlobal("navigator", { onLine: true, geolocation: { getCurrentPosition: locate } });
   render(<MapPage />);
   const button = await screen.findByRole("button", { name: "Use my location" });
   expect(locate).not.toHaveBeenCalled();

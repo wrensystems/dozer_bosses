@@ -1,21 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import MutualAidDashboard from "./MutualAidDashboard.jsx";
-import { aidApi, demoBoard, demoTokenKey, observeAid } from "./scenario.js";
+import { JasperContext } from "../../components/JasperSession.jsx";
+import { aidApi, demoBoard } from "./scenario.js";
 
 export default function JasperDashboard() {
-  const [scenario, setScenario] = useState(null);
+  const scenario = useContext(JasperContext);
   const [error, setError] = useState("");
   const [resetting, setResetting] = useState(false);
-  useEffect(() => observeAid(() => aidApi("/scenario/"), next => {
-    const generation = String(next.generation);
-    if (localStorage.getItem("jasper_demo_generation") !== generation) {
-      localStorage.removeItem(demoTokenKey);
-      localStorage.setItem("jasper_demo_generation", generation);
-    }
-    setScenario(next);
-    setError("");
-  }, () => setError("The shared exercise is unavailable. Reconnecting…")), []);
-
   async function reset() {
     if (!window.confirm("Reset Jasper for every participant? This removes exercise submissions and restores the starting scenario.")) return;
     setResetting(true);

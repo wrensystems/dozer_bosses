@@ -82,7 +82,7 @@ test("a provider reviews an interested household and confirms a direct offer wit
   expect(await screen.findByText("Your offer was linked to request #17.")).toBeVisible();
   expect(writes).toEqual([{ url: "/api/offers/", token: "provider", body: {
     primary_aid_type: "food", aid_types: ["food", "water"], provider_name: "Valley Market", provider_type: "business",
-    aid_request: 17, description: offer.description, availability: "available_now", capacity: 3, limitations: "Pickup only",
+    aid_request: 17, source_offer: 25, description: offer.description, availability: "available_now", capacity: 3, limitations: "Pickup only",
   } }]);
 });
 
@@ -106,7 +106,7 @@ test.each(["requester", "provider"])("keeps linked details in place during a %s 
     fireEvent.change(await screen.findByLabelText("Households you can help"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Save availability" }));
     expect(screen.getByRole("button", { name: "View linked request" })).toBeDisabled();
-    expect(writes).toEqual([{ url: "/api/offers/25/", body: { capacity: 4 } }]);
+    expect(writes).toEqual([{ url: "/api/offers/25/", body: { capacity: 4, expected_capacity: offer.capacity } }]);
     // A second tab has already withdrawn the offer.
     finish(reply({ ...sourceOffer, availability: "unavailable", capacity: 4 }));
     await screen.findByText("Your offer availability was updated.");

@@ -38,7 +38,7 @@ function PrioritySection({ priority, title, requests, historical, showEmptyLanes
 }
 
 function matches(request, category, words) {
-  const codes = requestCategories(request);
+  const codes = request.remaining_categories ?? requestCategories(request);
   if (category && !codes.includes(category)) return false;
   const searchable = [request.description, ...codes, ...codes.map(categoryName), sourceName(request), locationLabel(request.location)]
     .join(" ").toLowerCase();
@@ -71,7 +71,7 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
 
   if (historical && records.length === 0) return <HistoricalArchive />;
 
-  const categories = [...new Set(records.flatMap(requestCategories))]
+  const categories = [...new Set(records.flatMap(record => record.remaining_categories ?? requestCategories(record)))]
     .sort((a, b) => categoryName(a).localeCompare(categoryName(b)));
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtering = words.length > 0 || Boolean(category) || Boolean(priorityFilter);

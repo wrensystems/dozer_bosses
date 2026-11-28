@@ -1,19 +1,22 @@
+import { inDemo, storageKey, demoTokenKey } from "../utils/scenario.js";
+
 const TOKEN_KEY = "evac_token";
 const HOUSEHOLD_KEY = "evac_household_token";
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const getToken = () => localStorage.getItem(storageKey(TOKEN_KEY));
 export const setToken = (t) =>
-  t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+  t ? localStorage.setItem(storageKey(TOKEN_KEY), t) : localStorage.removeItem(storageKey(TOKEN_KEY));
 
-export const getHouseholdToken = () => localStorage.getItem(HOUSEHOLD_KEY);
+export const getHouseholdToken = () => localStorage.getItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY);
 export const setHouseholdToken = (t) =>
-  t ? localStorage.setItem(HOUSEHOLD_KEY, t) : localStorage.removeItem(HOUSEHOLD_KEY);
+  t ? localStorage.setItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY, t) : localStorage.removeItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY);
 
 export async function api(path, { method = "GET", body } = {}) {
   const token = getToken();
   const householdToken = getHouseholdToken();
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`/api${inDemo() ? "/demo/jasper" : ""}${path}`, {
     method,
+    credentials: "omit", cache: "no-store", redirect: "error",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Token ${token}` } : {}),

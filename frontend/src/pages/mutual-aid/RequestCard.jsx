@@ -22,6 +22,10 @@ export default function RequestCard({ request, onDetails, onGiveAid }) {
             {!historical && request.classification?.inferred_aid_types?.includes(code) && " · detected"}</li>)}
         </ul>
       )}
+      {request.confirmed_categories?.length > 0 && <p className="ma-receipt-summary">
+        <strong>Confirmed received:</strong> {request.confirmed_categories.map(categoryName).join(", ")}<br />
+        <strong>Outstanding:</strong> {request.remaining_categories.map(categoryName).join(", ") || "None"}
+      </p>}
       <dl className="ma-meta">
         <div><dt><Icon name="pin" /><span className="ma-sr">Public location</span></dt><dd>{locationLabel(request.location)}</dd></div>
         <div><dt><Icon name="clock" /><span className="ma-sr">{historical ? "Source week" : "Submitted"}</span></dt>

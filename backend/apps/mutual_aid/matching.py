@@ -8,7 +8,7 @@ from django.db.models import Q
 from config.scenario_db import in_jasper
 
 from .classification import CATEGORY_GROUPS, classify_request
-from .models import AidOffer, AidRequest, Priority
+from .models import AidFulfillment, AidOffer, AidRequest, Priority
 
 
 _PRIORITY_ORDER = {Priority.HIGH: 0, Priority.MEDIUM: 1, Priority.LOW: 2}
@@ -31,7 +31,21 @@ def _specific_categories(categories):
 def _request_needs(request):
     selected = [request.primary_aid_type, *request.aid_types]
     inferred = classify_request(request.description, selected)["inferred_aid_types"]
-    return _specific_categories(selected), _specific_categories(inferred)
+    received = {receipt.category for receipt in request.fulfillments.all()}
+    return _specific_categories(selected) - received, _specific_categories(inferred) - received
+
+
+def remaining_categories(request):
+    selected, inferred = _request_needs(request)
+    needs = selected | inferred
+    if "other" in request.aid_types or (request.primary_aid_type == "other" and
+            not classify_request(request.description, request.aid_types)["inferred_aid_types"]):
+        needs.add("other")
+    return needs
+
+
+def offer_categories(offer):
+    return _specific_categories([offer.primary_aid_type, *offer.aid_types])
 
 
 def _distance_km(first, second):
@@ -44,12 +58,18 @@ def _distance_km(first, second):
     return 2 * 6371 * asin(min(1, sqrt(haversine)))
 
 
-def _available(offer):
-    return (
-        not offer.is_demonstration
-        and offer.availability in (AidOffer.Availability.AVAILABLE_NOW, AidOffer.Availability.BY_ARRANGEMENT)
-        and (offer.capacity is None or offer.capacity > 0)
-    )
+def already_serves(offer, household_id):
+    return AidFulfillment.objects.filter(
+        Q(offer=offer) | Q(offer__source_offer=offer), request__household_id=household_id,
+    ).exists()
+
+
+def _available(offer, request=None):
+    if offer.is_demonstration or offer.availability == AidOffer.Availability.UNAVAILABLE:
+        return False
+    if offer.capacity == 0 and not (request and request.household_id and already_serves(offer, request.household_id)):
+        return False
+    return not offer.source_offer_id or _available(offer.source_offer, request)
 
 
 def _names(categories):
@@ -58,7 +78,7 @@ def _names(categories):
 
 def match_offer_to_request(offer, request, *, needs=None):
     """Return the pair's ordering and display reasons, or None if ineligible."""
-    if request.is_demonstration or not _available(offer):
+    if request.is_demonstration or request.resolved_at or not _available(offer, request):
         return None
     if offer.aid_request_id is not None and offer.aid_request_id != request.pk:
         return None
@@ -66,7 +86,7 @@ def match_offer_to_request(offer, request, *, needs=None):
         return None
 
     selected, inferred = needs if needs is not None else _request_needs(request)
-    offered = _specific_categories([offer.primary_aid_type, *offer.aid_types])
+    offered = offer_categories(offer)
     explicit_matches = offered & selected
     inferred_matches = (offered & inferred) - explicit_matches
     if not explicit_matches and not inferred_matches:
@@ -111,7 +131,7 @@ def _ranked(pairs):
 
 
 def offers_for_request(request):
-    if request.is_demonstration:
+    if request.is_demonstration or request.resolved_at:
         return []
     needs = _request_needs(request)
     offers = AidOffer.objects.filter(is_demonstration=False).filter(
@@ -121,19 +141,14 @@ def offers_for_request(request):
 
 
 def requests_for_offer(offer):
-    if not _available(offer):
-        return []
-    requests = AidRequest.objects.filter(is_demonstration=False)
+    requests = AidRequest.objects.filter(is_demonstration=False, resolved_at__isnull=True).prefetch_related("fulfillments")
     if offer.aid_request_id is not None:
         requests = requests.filter(pk=offer.aid_request_id)
     return _ranked((request, match_offer_to_request(offer, request)) for request in requests)
 
 
 def potential_coverage(request, matches):
-    selected, inferred = _request_needs(request)
-    needs = selected | inferred
-    if "other" in request.aid_types or (not needs and request.primary_aid_type == "other"):
-        needs.add("other")
+    needs = remaining_categories(request)
     covered = set()
     for offer, _ in matches:
         covered.update(needs & _specific_categories([offer.primary_aid_type, *offer.aid_types]))

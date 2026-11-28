@@ -12,3 +12,7 @@
   .aid-masthead nav a { padding-inline: .42rem; font-size: .85rem; }
   .aid-mode { padding-inline: .3rem; font-size: .69rem; }
 }
+.aid-exercise-menu { position:relative; font-size:.86rem; }
+.aid-exercise-menu summary { cursor:pointer; padding:.4rem; }
+.aid-exercise-menu div { position:absolute; right:0; min-width:11rem; padding:.4rem; background:#203e35; border-radius:.25rem; }
+.aid-exercise-menu a { display:block; padding:.45rem; color:white; }

@@ -173,6 +173,7 @@ class AidRequest(AidEntry):
         AUTOMATIC = "automatic", "Provisional automatic assignment"
         STAFF = "staff", "Staff reviewed"
 
+    resolved_at = models.DateTimeField(null=True, blank=True, db_index=True)
     priority_source = models.CharField(max_length=12, choices=PrioritySource.choices, default=PrioritySource.LEGACY)
 
 
@@ -204,6 +205,7 @@ class AidOffer(AidEntry):
     aid_request = models.ForeignKey(
         AidRequest, null=True, blank=True, on_delete=models.SET_NULL, related_name="offers"
     )
+    source_offer = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="direct_offers")
     interested_requests = models.ManyToManyField(AidRequest, blank=True, related_name="+")
 
     def clean(self):
@@ -215,3 +217,15 @@ class AidOffer(AidEntry):
         is_named_provider = self.provider_type in (self.ProviderType.BUSINESS, self.ProviderType.ORGANIZATION)
         if is_named_provider and not (self.provider_name or "").strip():
             raise ValidationError({"provider_name": "Enter the public name of the business or organization."})
+
+
+class AidFulfillment(models.Model):
+    request = models.ForeignKey(AidRequest, on_delete=models.CASCADE, related_name="fulfillments")
+    offer = models.ForeignKey(AidOffer, on_delete=models.CASCADE, related_name="fulfillments")
+    category = models.CharField(max_length=32)
+    confirmed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("request", "category"), name="unique_received_request_category"),
+        ]

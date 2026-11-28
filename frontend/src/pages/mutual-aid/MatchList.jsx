@@ -20,7 +20,33 @@ function AskAboutOffer({ requestId, offerId, alreadyAsked }) {
   </>;
 }
 
-export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid }) {
+function ConfirmReceipt({ requestId, offerId, categories, onReceipt }) {
+  const [selected, setSelected] = useState([]);
+  const [state, setState] = useState("idle");
+  const checked = selected.filter(category => categories.includes(category));
+  async function confirm(event) {
+    event.preventDefault();
+    if (!checked.length || state === "sending") return;
+    setState("sending");
+    try {
+      await api(`/requests/${requestId}/fulfill/`, { method: "POST", body: { offer_id: offerId, categories: checked } });
+      setSelected([]);
+      setState("saved");
+      onReceipt();
+    } catch { setState("error"); }
+  }
+  return <form onSubmit={confirm}><fieldset disabled={state === "sending"}>
+    <legend>Assistance received from this offer</legend>
+    {categories.map(category => <label key={category}><input type="checkbox" checked={checked.includes(category)}
+      onChange={event => setSelected(event.target.checked ? [...checked, category] : checked.filter(c => c !== category))} />
+      {categoryName(category)}</label>)}
+    <button type="submit" disabled={!checked.length}>Confirm assistance received</button>
+  </fieldset>
+    {state === "error" && <p role="alert">Receipt could not be confirmed. Review the available matches.</p>}
+  </form>;
+}
+
+export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid, onReceipt }) {
   const forward = kind === "request";
   const noun = forward ? "offers" : "requests";
   const [open, setOpen] = useState(inDemo());
@@ -32,7 +58,7 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
   const path = `/${forward ? "requests" : "offers"}/${source.id}/matches/`;
   useEffect(() => {
     if (!open) return;
-    const summary = forward && inDemo();
+    const summary = forward && (inDemo() || Array.isArray(source.confirmed_categories));
     return observeAid(() => api(path + (summary ? "?coverage=1" : "")), data => {
       const entries = summary ? data.matches : data;
       if (!Array.isArray(entries)) throw new Error();
@@ -41,7 +67,7 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
       setMatches(entries.filter(({ entry, reasons }) =>
         entry?.is_demonstration === false && entry.status === "submitted" && Array.isArray(reasons)));
     }, () => setError(true));
-  }, [path, open, attempt]);
+  }, [path, open, attempt, source.confirmed_categories?.join(",")]);
 
   return <section className="ma-match-section">
     <h2><button className="ma-match-toggle" type="button" aria-expanded={open} aria-controls={listId}
@@ -51,13 +77,13 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
         <strong>Potential coverage</strong>
         <p>Compatible offers: {coverage.covered.map(categoryName).join(", ") || "None yet"}</p>
         <p>Still unmatched: {coverage.unmatched.map(categoryName).join(", ") || "None"}</p>
-        <small>Availability and fulfillment require provider confirmation.</small>
+        <small>Matches indicate potential coverage. Your household can confirm what it receives.</small>
       </div>}
       {error ? <div role="alert">Matches could not be loaded. <button type="button" className="btn-secondary"
         onClick={() => setAttempt(n => n + 1)}>Try again</button></div> :
         matches === null ? <p role="status">Checking current {noun}…</p> :
         matches.length === 0 ? <p>No available matches right now.</p> :
-        <ol className="ma-matches">{matches.map(({ entry, reasons }) =>
+        <ol className="ma-matches">{matches.map(({ entry, reasons, compatible_categories }) =>
           <li key={entry.id}>
             {forward ? <OfferSummary offer={entry} /> : <>
               <strong>Request #{entry.id} · {categoryName(entry.primary_aid_type)}</strong>
@@ -78,6 +104,9 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
                   <button type="button" onClick={() => onGiveAid(entry, source)}>Give Aid to this request</button>}
               </>}
             </div>
+            {forward && source.can_edit && compatible_categories?.length > 0 && <ConfirmReceipt
+              requestId={source.id} offerId={entry.id} categories={compatible_categories}
+              onReceipt={() => { setAttempt(n => n + 1); onReceipt?.(); }} />}
           </li>
         )}</ol>}
     </div>

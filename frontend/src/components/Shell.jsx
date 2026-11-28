@@ -1,4 +1,5 @@
 import React from "react";
+import { inDemo } from "../utils/scenario.js";
 import AidHeader from "./AidHeader.jsx";
 import HelpButton from "./HelpButton.jsx";
 
@@ -6,7 +7,7 @@ import HelpButton from "./HelpButton.jsx";
 export default function Shell({ wide = false, urgent = false, workspace, children }) {
   return (
     <div className={`entry-page${urgent ? " urgent" : ""}`}>
-      {workspace ? <AidHeader current={workspace} /> : <header className="entry-header">
+      {workspace || inDemo() ? <AidHeader current={workspace} /> : <header className="entry-header">
         <div className="entry-brand">
           <span className="entry-brand-mark" aria-hidden="true">+</span>
           <span>IAPGo</span>

@@ -17,7 +17,7 @@ from apps.evacuation.views import TOKEN_HEADER, household_from_request
 from config.scenario_db import atomic_for_resident_data
 
 from .classification import classify_request
-from .matching import match_offer_to_request
+from .matching import match_offer_to_request, remaining_categories
 from .models import AidOffer, AidRequest
 from .serializers import (
     AidListFilterSerializer,
@@ -60,6 +60,8 @@ class _AidListView(generics.ListAPIView):
         values = filters.validated_data
         historical = values["is_demonstration"] == "true"
         queryset = super().get_queryset().filter(is_demonstration=historical).order_by("-created_at", "-pk")
+        if queryset.model is AidRequest and not historical:
+            queryset = queryset.filter(resolved_at__isnull=True)
         if "priority" in values:
             queryset = queryset.filter(priority=values["priority"])
         if "category" in values:
@@ -67,10 +69,11 @@ class _AidListView(generics.ListAPIView):
             if not historical and queryset.model is AidRequest:
                 return [
                     entry for entry in queryset
-                    if category == entry.primary_aid_type or category in entry.aid_types
-                    or category in classify_request(
+                    if (category in remaining_categories(entry) if entry.fulfillments.all() else
+                        category == entry.primary_aid_type or category in entry.aid_types
+                        or category in classify_request(
                         entry.description, entry.aid_types or [entry.primary_aid_type]
-                    )["inferred_aid_types"]
+                    )["inferred_aid_types"])
                 ]
             field = "source_record__aid_types" if historical and queryset.model is AidOffer else self.category_field
             queryset = queryset.filter(
@@ -92,7 +95,7 @@ class _AidListView(generics.ListAPIView):
 
 
 class AidRequestListView(_AidListView):
-    queryset = AidRequest.objects.select_related("source_record")
+    queryset = AidRequest.objects.select_related("source_record").prefetch_related("fulfillments")
     serializer_class = AidRequestSerializer
     submission_serializer_class = AidRequestSubmissionSerializer
     category_field = "aid_types"
@@ -108,7 +111,7 @@ class AidOfferListView(_AidListView):
 class AidRequestDetailView(generics.RetrieveAPIView):
     parser_classes = [JSONParser]
     permission_classes = [AllowAny]
-    queryset = AidRequest.objects.select_related("source_record")
+    queryset = AidRequest.objects.select_related("source_record").prefetch_related("fulfillments")
     serializer_class = AidRequestSerializer
 
     def get_authenticators(self):
@@ -143,6 +146,7 @@ class AidRequestDetailView(generics.RetrieveAPIView):
         if request.headers.get(TOKEN_HEADER) or request.headers.get("Authorization"):
             data.update(self._edit_permissions(request, entry))
             if data["can_edit"]:
+                data.setdefault("confirmed_categories", [])
                 data["asked_offer_ids"] = list(AidOffer.objects.filter(interested_requests=entry).values_list("pk", flat=True))
         return Response(data)
 
@@ -157,6 +161,8 @@ class AidRequestDetailView(generics.RetrieveAPIView):
         staff_override = self.may_override_priority(request)
         household = None if staff_override else household_from_request(request)
         aid_request = self.get_object()
+        if aid_request.resolved_at:
+            raise ValidationError("This request is resolved.")
         if aid_request.is_demonstration:
             raise PermissionDenied("Historical demonstration requests are read-only.")
 
@@ -206,6 +212,7 @@ class AidOfferDetailView(generics.RetrieveAPIView):
 
     @atomic_for_resident_data
     def patch(self, request, *args, **kwargs):
+        AidOffer.objects.filter(pk=-1).update(capacity=F("capacity"))
         household = household_from_request(request)
         offer = self.get_object()
         if offer.is_demonstration or household.pk != offer.household_id:

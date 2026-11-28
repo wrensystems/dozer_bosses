@@ -1,5 +1,6 @@
+import { inDemo, storageKey } from "../../utils/scenario.js";
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "../../utils/scenarioRouter.jsx";
 import { getHouseholdToken, getMyHousehold, saveMyHousehold, setHouseholdToken } from "../../api/client.js";
 import { buildPayload } from "./payload.js";
 import {
@@ -18,7 +19,7 @@ const STEP_KEY = "evac_survey_step";
 const EMPTY = () => ({ members: [], dependents: [], pets: [], vehicles: [], safety_plan: {} });
 
 const savedStep = () => {
-  const n = parseInt(localStorage.getItem(STEP_KEY), 10);
+  const n = parseInt(localStorage.getItem(storageKey(STEP_KEY)), 10);
   return n >= 0 && n < STEP_COUNT ? n : 0;
 };
 
@@ -41,14 +42,14 @@ export default function Survey() {
   const [step, setStepState] = useState(savedStep);
   const [notice, setNotice] = useState("");
 
-  const [reached, setReached] = useState(() => Math.max(savedStep(), parseInt(localStorage.getItem(REACHED_KEY), 10) || 0));
+  const [reached, setReached] = useState(() => Math.max(savedStep(), parseInt(localStorage.getItem(storageKey(REACHED_KEY)), 10) || 0));
   const [reviewing, setReviewing] = useState(false);
 
   const setStep = (n) => {
-    localStorage.setItem(STEP_KEY, String(n));
+    localStorage.setItem(storageKey(STEP_KEY), String(n));
     setStepState(n);
     if (n > reached) {
-      localStorage.setItem(REACHED_KEY, String(n));
+      localStorage.setItem(storageKey(REACHED_KEY), String(n));
       setReached(n);
     }
   };
@@ -66,8 +67,8 @@ export default function Survey() {
           // The stored token no longer matches a household (e.g. the database was reset).
           setHouseholdToken(null);
           setStepState(0);
-          localStorage.removeItem(STEP_KEY);
-          localStorage.removeItem(REACHED_KEY);
+          localStorage.removeItem(storageKey(STEP_KEY));
+          localStorage.removeItem(storageKey(REACHED_KEY));
           setReached(0);
           setNotice("We couldn't find your previously saved plan, so you're starting a new one.");
           setData(EMPTY());
@@ -101,8 +102,8 @@ export default function Survey() {
 
   const finish = async () => {
     if (!(await save(true))) return;
-    localStorage.removeItem(STEP_KEY);
-    localStorage.removeItem(REACHED_KEY);
+    localStorage.removeItem(storageKey(STEP_KEY));
+    localStorage.removeItem(storageKey(REACHED_KEY));
     navigate("/done");
   };
   const canFinish = STEPS.every((_, i) => stepStatus(i, data, reached) !== "todo");
@@ -110,8 +111,8 @@ export default function Survey() {
   const next = async () => {
     if (!(await save(step === STEP_COUNT - 1))) return;
     if (step === STEP_COUNT - 1) {
-      localStorage.removeItem(STEP_KEY);
-      localStorage.removeItem(REACHED_KEY);
+      localStorage.removeItem(storageKey(STEP_KEY));
+      localStorage.removeItem(storageKey(REACHED_KEY));
       navigate("/done");
     }
     else setStep(step + 1);
@@ -140,6 +141,7 @@ export default function Survey() {
   return (
     <div className="page">
       {notice && <p className="notice" role="status">{notice}</p>}
+      {inDemo() && step === 0 && <p>Use fictional details. Your exercise household receives a simulated map point near Jasper for notice targeting.</p>}
       {step === 0 && !data.survey_completed && (
         <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
       )}

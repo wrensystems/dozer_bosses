@@ -6,6 +6,7 @@ export function aidMapHref(kind, record) {
   if (record.is_demonstration !== false || record.status !== "submitted"
       || !Number.isFinite(latitude) || Math.abs(latitude) > 90
       || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return null;
+  if (kind === "request" && record.remaining_categories?.length === 0) return null;
   if (kind === "offer" && (record.aid_request !== null
       || !["available_now", "by_arrangement"].includes(record.availability)
       || (record.capacity != null && (!Number.isSafeInteger(record.capacity) || record.capacity <= 0)))) return null;

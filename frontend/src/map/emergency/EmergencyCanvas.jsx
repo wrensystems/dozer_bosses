@@ -786,6 +786,7 @@ function addBasemap(map, signal, report) {
 }
 
 export default function EmergencyCanvas({
+  noticeBoundary,
   communities = EMPTY,
   historicalPlaces = EMPTY,
   scenarioBounds,
@@ -946,6 +947,16 @@ export default function EmergencyCanvas({
   }, [currentAid, focus]);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !Array.isArray(noticeBoundary) || noticeBoundary.length < 3) return;
+    const area = L.polygon(noticeBoundary, {
+      pane: "areas", color: "#a52658", fillColor: "#bb3063", fillOpacity: 0.14,
+      weight: 3, dashArray: "9 4", interactive: false,
+    }).addTo(map);
+    return () => { area.remove(); };
+  }, [noticeBoundary]);
+
+  useEffect(() => {
     const map = mapRef.current,
       f = focus?.feature;
     if (!map || !focus) return;
@@ -978,7 +989,7 @@ export default function EmergencyCanvas({
       }).addTo(map);
       return () => ring.remove();
     }
-    if (f.geometry && f.bbox) {
+    if (f.bbox) {
       const [w, s, e, n] = f.bbox;
       map.fitBounds(
         [

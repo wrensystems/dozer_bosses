@@ -22,6 +22,9 @@ function connect() {
     if (url === "/api/demo/jasper/mutual-aid/map/") {
       return Response.json({ type: "FeatureCollection", features });
     }
+    if (url === "/api/demo/jasper/notices/public/") return Response.json({
+      id: 1, title: "Exercise notice", area_polygon: [[52.8, -118], [52.9, -118], [52.8, -118.2]],
+    });
     if (url === "/api/demo/jasper/scenario/") return Response.json({
       title: "Jasper 2024 demonstration",
       incident: { title: "Jasper wildfire exercise", status: "Evacuation exercise", simulated: true },
@@ -47,7 +50,7 @@ it("deep-links to a simulated listing with archived Jasper geography, without qu
   const { fetch } = connect();
   render(<AtlasWorkspace />);
 
-  expect(await screen.findByText("Exercise notice")).toBeVisible();
+  expect(await screen.findByText("Exercise evacuation notice · Exercise notice")).toBeVisible();
   expect(await screen.findByRole("link", { name: "Open on Mutual Aid" })).toHaveAttribute(
     "href", "/mutual-aid?scenario=jasper-2024&aid=request-1",
   );

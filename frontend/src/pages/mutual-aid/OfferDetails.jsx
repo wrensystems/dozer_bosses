@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { aidApi as api, observeAid } from "./scenario.js";
 import MatchList from "./MatchList.jsx";
 import OfferSummary, { availabilityLabels } from "./OfferSummary.jsx";
@@ -9,6 +9,7 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [availability, setAvailability] = useState("");
+  const editBase = useRef(undefined);
   const [capacity, setCapacity] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -52,10 +53,13 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
     onSaving(true);
     setSaveError(false);
     try {
-      const updated = await api(path, { method: "PATCH", body: changes });
+      const body = "capacity" in changes ? { ...changes, expected_capacity: editBase.current } : changes;
+      const updated = await api(path, { method: "PATCH", body });
       if (updated?.id !== id || Object.entries(changes).some(([field, value]) => updated[field] !== value)) throw new Error();
       onSaved("Your offer availability was updated.");
     } catch {
+      editBase.current = undefined;
+      setAttempt(n => n + 1);
       setSaveError(true);
     } finally {
       onSaving(false);
@@ -86,7 +90,10 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
           </select>
         </label>
         <label>Households you can help
-          <input type="number" min="0" max="2147483647" step="1" value={capacity} onChange={event => setCapacity(event.target.value)} />
+          <input type="number" min="0" max="2147483647" step="1" value={capacity} onChange={event => {
+            if (editBase.current === undefined || capacity === String(offer.capacity ?? "")) editBase.current = offer.capacity;
+            setCapacity(event.target.value);
+          }} />
         </label>
       </fieldset>
       <button type="submit" disabled={saving || !hasChanges}>{saving ? "Saving…" : "Save availability"}</button>

@@ -1,3 +1,4 @@
+import { storageKey } from "../utils/scenario.js";
 import React, { createContext, useContext, useState } from "react";
 import * as client from "../api/client.js";
 
@@ -7,7 +8,7 @@ export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem("evac_user");
+    const raw = localStorage.getItem(storageKey("evac_user"));
     return raw ? JSON.parse(raw) : null;
   });
 
@@ -17,13 +18,13 @@ export function AuthProvider({ children }) {
       const { token, user: u } = await client.login(username, password);
       const signedInUser = { ...u, role };
       client.setToken(token);
-      localStorage.setItem("evac_user", JSON.stringify(signedInUser));
+      localStorage.setItem(storageKey("evac_user"), JSON.stringify(signedInUser));
       setUser(signedInUser);
       return signedInUser;
     },
     logout: () => {
       client.setToken(null);
-      localStorage.removeItem("evac_user");
+      localStorage.removeItem(storageKey("evac_user"));
       setUser(null);
     },
   };

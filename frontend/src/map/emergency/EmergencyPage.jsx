@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import NoticeBanner from "../NoticeBanner.jsx";
+import { PublishedNotice, usePublishedNotice } from "../NoticeBanner.jsx";
 import { EMPTY, distanceKm } from "../province/data.js";
 import {
   ASSISTANCE_CATEGORIES,
@@ -268,6 +268,7 @@ export function EmergencyWorkspace({ switcher, assistanceSnapshot = null, aidId 
   const hospitals = useHospitals(hospitalEnabled, revision);
   const assistance = useConfirmedLocations(assistanceSnapshot);
   const aidEnabled = filters.includes(CURRENT_AID);
+  const publishedNotice = usePublishedNotice(Boolean(scenario));
   const aid = useCurrentAid(aidEnabled, Boolean(scenario));
   const matchingAid = useMemo(() => {
     if (!aidEnabled) return EMPTY;
@@ -455,7 +456,11 @@ export function EmergencyWorkspace({ switcher, assistanceSnapshot = null, aidId 
         </div>
         {switcher}
       </header>
-      {!scenario && <NoticeBanner />}
+      <PublishedNotice result={publishedNotice} simulated={Boolean(scenario)} onLocate={polygon => {
+        const xs = polygon.map(p => p[1]), ys = polygon.map(p => p[0]);
+        setItem(null);
+        focusOn({ bbox: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+      }} />
       {!online && (
         <p className="em-warning" role="status">
           {scenario ? "Offline · downloaded geography only" : "Device offline. Official reports may be out of date."}
@@ -474,7 +479,7 @@ export function EmergencyWorkspace({ switcher, assistanceSnapshot = null, aidId 
         </div>
         <div className="em-report-foot" aria-label="Jasper exercise notice">
           <strong>{scenario.metadata?.incident?.status || "Jasper wildfire exercise"}</strong>
-          <span>{scenario.metadata?.notice?.title || "Simulated assistance · historical geography"}</span>
+          <span>Simulated assistance · historical geography</span>
         </div>
       </section> : <Reports feeds={feeds} refresh={requestOfficialSync} select={select} />}
       <div
@@ -528,6 +533,7 @@ export function EmergencyWorkspace({ switcher, assistanceSnapshot = null, aidId 
           <div className="em-map-wrap">
             <MapBoundary>
               <EmergencyCanvas
+                noticeBoundary={online ? publishedNotice.notice?.area_polygon : null}
                 communities={places.value || EMPTY}
                 scenarioBounds={scenario?.bounds}
                 historicalPlaces={scenario?.communities}

@@ -6,6 +6,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .matching import remaining_categories
 from .classification import classify_request
 from .models import AidOffer, AidRequest
 from .serializers import public_map_provider_name
@@ -17,7 +18,7 @@ class GeoJSONRenderer(JSONRenderer):
 
 
 def _map_feature(entry, kind, *, provider_type, provider_name="", availability=None,
-                 priority_source=None, inferred_categories=()):
+                 priority_source=None, inferred_categories=(), remaining=None):
     location = entry.public_location
     return {
         "type": "Feature",
@@ -29,7 +30,7 @@ def _map_feature(entry, kind, *, provider_type, provider_name="", availability=N
             "id": entry.pk,
             "provider_type": provider_type,
             "provider_name": provider_name,
-            "aid_types": list(dict.fromkeys((entry.primary_aid_type, *entry.aid_types, *inferred_categories))),
+            "aid_types": remaining if remaining is not None else list(dict.fromkeys((entry.primary_aid_type, *entry.aid_types, *inferred_categories))),
             "priority": entry.priority,
             "priority_source": priority_source,
             "availability": availability,
@@ -45,7 +46,7 @@ class MutualAidMapView(APIView):
 
     def get(self, request):
         located_current = {"is_demonstration": False, "latitude__isnull": False, "longitude__isnull": False}
-        requests = AidRequest.objects.filter(**located_current).order_by("pk")
+        requests = AidRequest.objects.filter(resolved_at__isnull=True, **located_current).prefetch_related("fulfillments").order_by("pk")
         offers = AidOffer.objects.filter(
             Q(capacity__isnull=True) | Q(capacity__gt=0),
             **located_current,
@@ -56,8 +57,11 @@ class MutualAidMapView(APIView):
         features = []
         for entry in requests:
             classification = classify_request(entry.description, entry.aid_types or [entry.primary_aid_type])
+            remaining = sorted(remaining_categories(entry)) if entry.fulfillments.all() else None
+            if remaining == []:
+                continue
             features.append(_map_feature(
-                entry, "request", provider_type=AidOffer.ProviderType.INDIVIDUAL,
+                entry, "request", remaining=remaining, provider_type=AidOffer.ProviderType.INDIVIDUAL,
                 priority_source=entry.priority_source, inferred_categories=classification["inferred_aid_types"],
             ))
         for entry in offers:

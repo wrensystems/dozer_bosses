@@ -1,3 +1,4 @@
+import { inDemo } from "../utils/scenario.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
   getHouseholdToken, getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
@@ -130,7 +131,8 @@ export default function EvacuationStage({ notice, preview = false, household, on
       }
       setForm({ ...response, family_accounted: response.family_accounted ?? [] });
       setSubmitted(true);
-      setAskLocation(true);
+      if (inDemo() && !preview && getHouseholdToken() !== household) onHouseholdChange?.();
+      setAskLocation(!inDemo());
     } catch (cause) {
       setError(cause.status === 409 ? noticeChanged : "We could not send your answers just yet. Please try again.");
     } finally {
@@ -138,6 +140,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
     }
   };
 
+  const suggested = [...(none ? ["food", "water"] : []), ...(form.has_transportation === false ? ["transportation"] : [])];
   return (
     <div className="page">
       {preview && (
@@ -212,7 +215,10 @@ export default function EvacuationStage({ notice, preview = false, household, on
         </fieldset>
       </form>
       {!preview && submitted && complete && household && form.notice === notice.id && (
-        <button type="button" className="btn btn-secondary" onClick={onOpenMutualAid}>Open mutual aid</button>
+        <div className="actions">
+          <button type="button" className="btn btn-secondary" onClick={() => onOpenMutualAid()}>Open mutual aid</button>
+          {suggested.length > 0 && <button type="button" onClick={() => onOpenMutualAid(suggested)}>Review suggested aid request</button>}
+        </div>
       )}
       {askLocation && <LocationShareDialog onClose={() => {
         setAskLocation(false);

@@ -6,7 +6,16 @@ from django.db import models
 from django.utils import timezone
 
 
+class CurrentHouseholdManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(retired_fixture=False)
+
+
 class Household(models.Model):
+    # Preserve old demo installation rows and their history outside operational queries.
+    retired_fixture = models.BooleanField(default=False, editable=False)
+    objects = CurrentHouseholdManager()
+
     # Residents are anonymous for now: they are identified by access_token, which the
     # client stores. owner stays optional for a future account system.
     owner = models.OneToOneField(

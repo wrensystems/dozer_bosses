@@ -13,10 +13,13 @@ import "./dashboard.css";
 
 export default function MutualAidDashboard({ scenario, reset, resetting }) {
   const demo = inDemo();
-  const { key, search } = useLocation();
+  const { key, search, state } = useLocation();
   const [, setSearchParams] = useSearchParams();
   const [historical, setHistorical] = useState(false);
-  const [panelOverride, setPanelOverride] = useState(null);
+  const [panelOverride, setPanelOverride] = useState(() => {
+    const categories = ["food", "water", "transportation"].filter(value => state?.checkInCategories?.includes(value));
+    return categories.length ? { locationKey: key, panel: { kind: "request", categories } } : null;
+  });
   const [confirmation, setConfirmation] = useState(null);
   const [revision, setRevision] = useState(0);
   const [showOffers, setShowOffers] = useState(false);
@@ -87,12 +90,12 @@ export default function MutualAidDashboard({ scenario, reset, resetting }) {
           panel.kind === "details" ? "Request details" : panel.kind === "offerDetails" ? "Offer details" : panel.target ? "Give Aid" : "Offer Aid"}</h1>
         {panel.kind === "details" ? <RequestDetails id={panel.id} historical={panelHistorical} onGiveAid={giveAid} onOffer={openOffer} onSaved={saved} onSaving={setSaving} /> :
           panel.kind === "offerDetails" ? <OfferDetails key={panel.id} id={panel.id} onDetails={openDetails} onGiveAid={giveAid} onSaved={saved} onSaving={setSaving} /> :
-          <AidForm key={panel.kind} kind={panel.kind} target={panel.target} sourceOffer={panel.sourceOffer} onSaved={saved} onSaving={setSaving} />}
+          <AidForm key={panel.kind} kind={panel.kind} prefill={panel.categories} target={panel.target} sourceOffer={panel.sourceOffer} onSaved={saved} onSaving={setSaving} />}
       </section>}
       <div hidden={Boolean(panel)}>
         <header className="ma-hero">
           <div className="ma-hero-copy">
-            {scenario && <p className="ma-incident-line"><span aria-hidden="true" />Jasper wildfire evacuation exercise</p>}
+            {scenario && <p className="ma-incident-line"><span aria-hidden="true" />{scenario.incident.status}</p>}
             <h1 ref={boardTitle} tabIndex={-1}>Mutual aid dashboard</h1>
             <p className="ma-hero-lede">Request help or share resources with nearby households.</p>
             <div className="ma-request-action">
@@ -109,8 +112,8 @@ export default function MutualAidDashboard({ scenario, reset, resetting }) {
             <span><b>{scenario.counts.offers}</b> exercise offers</span>
           </div>
           <details><summary>Incident details</summary>
-            <div className="ma-incident-details"><strong>{scenario.notice.title}</strong>
-              <p>{scenario.notice.message || scenario.notice.reason}</p>
+            <div className="ma-incident-details"><strong>{scenario.notice?.title || "No active evacuation notice"}</strong>
+              <p>{scenario.notice?.message || scenario.notice?.reason}</p>
               <p>Interactive listings, locations and availability are simulated. Changes are shared with everyone in this exercise.</p>
               {scenario.historical_mutual_aid && <p>{scenario.historical_mutual_aid.source} · Jasper 2024 · {scenario.historical_mutual_aid.sampled_records} sampled records, including {scenario.historical_mutual_aid.directions.request} requests and {scenario.historical_mutual_aid.directions.offer} offers.</p>}
               <a href="/mutual-aid">Exit to live dashboard</a>
