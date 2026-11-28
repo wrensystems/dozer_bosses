@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 import App from "../src/App.jsx";
+import * as client from "../src/api/client.js";
 
 function renderAt(path) {
   return render(
@@ -33,6 +34,40 @@ test("admin area requires staff sign in", () => {
   renderAt("/admin");
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
   expect(document.querySelector(".entry-page")).not.toBeNull();
+});
+
+test.each([
+  ["incident", "Employee/unit ID", true],
+  ["government", "ID", false],
+  ["community", "Name", false],
+])("staff sign in with %s controls send notice visibility across reloads", async (role, idLabel, showsNotice) => {
+  const login = vi.spyOn(client, "login").mockResolvedValue({
+    token: "test-token",
+    user: { username: "admin", is_staff: true },
+  });
+  try {
+    const { unmount } = renderAt("/admin/login");
+    fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: role } });
+    fireEvent.change(screen.getByLabelText(idLabel), { target: { value: "admin" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
+    expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
+    for (const name of ["Requests", "Users", "Announcements", "Documentation"]) {
+      expect(screen.getByRole("link", { name })).toBeInTheDocument();
+    }
+    unmount();
+    renderAt("/admin/dashboard");
+    expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
+  } finally {
+    login.mockRestore();
+  }
+});
+
+test("existing staff session without a selected role does not show send notice", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/dashboard");
+  expect(screen.queryByRole("link", { name: "Send Notice" })).not.toBeInTheDocument();
 });
 
 test("admin role determines the identification fields", () => {

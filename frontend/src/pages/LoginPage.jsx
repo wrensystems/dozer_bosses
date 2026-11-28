@@ -16,8 +16,8 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     try {
-      const user = await login(form.username, form.password);
-      if (user.is_staff) navigate("/admin");
+      const user = await login(form.username, form.password, role);
+      if (user.is_staff) navigate("/admin/dashboard");
       else setError("This account is not an administrator.");
     } catch {
       setError("Could not sign in. Check your details and try again.");

@@ -13,12 +13,13 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
-    login: async (username, password) => {
+    login: async (username, password, role) => {
       const { token, user: u } = await client.login(username, password);
+      const signedInUser = { ...u, role };
       client.setToken(token);
-      localStorage.setItem("evac_user", JSON.stringify(u));
-      setUser(u);
-      return u;
+      localStorage.setItem("evac_user", JSON.stringify(signedInUser));
+      setUser(signedInUser);
+      return signedInUser;
     },
     logout: () => {
       client.setToken(null);
