@@ -14,7 +14,7 @@ export default function Welcome() {
       <span className="eyebrow">Welcome</span>
       <h1>Be ready to leave a wildfire safely</h1>
       <p className="lead">
-        Evacuation Planner helps you and your family prepare before a wildfire, so you know where to go and what to bring if you are told to leave. It takes about 20 minutes and your answers are saved as you go.
+        IAPGo helps you and your family prepare before a wildfire, so you know where to go and what to bring if you are told to leave. It takes about 20 minutes and your answers are saved as you go.
       </p>
       <ol className="benefits">
         {BENEFITS.map(([title, text], i) => (
