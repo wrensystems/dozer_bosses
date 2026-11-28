@@ -84,3 +84,18 @@ test("/evacuation without an active notice shows a read-only preview instead of 
   expect(screen.getByLabelText("Food")).toBeDisabled();
   expect(puts).toHaveLength(0);
 });
+
+test("the safety plan can be opened on /evacuation without losing check-in answers, with or without a notice", async () => {
+  notice = { id: 5, title: "Wildfire", reason: "Fire", message: "" };
+  const { unmount } = renderApp("/evacuation");
+  await screen.findByRole("heading", { name: "Wildfire" });
+  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByText("View my safety plan"));
+  expect(screen.getByText("High school")).toBeVisible();
+  expect(screen.getByLabelText("Food")).toBeChecked();
+  unmount();
+  notice = null;
+  renderApp("/evacuation");
+  expect(await screen.findByText("View my safety plan")).toBeInTheDocument();
+  expect(await screen.findByText("High school")).toBeInTheDocument();
+});

@@ -28,15 +28,16 @@ export default function EvacuationStage({ notice, preview = false }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (preview) return;
-    getMyEvacuationResponse()
-      .then((r) => {
-        if (r) {
-          setForm(r);
-          setSubmitted(true);
-        }
-      })
-      .catch(() => {});
+    if (!preview) {
+      getMyEvacuationResponse()
+        .then((r) => {
+          if (r) {
+            setForm(r);
+            setSubmitted(true);
+          }
+        })
+        .catch(() => {});
+    }
     getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
   }, [notice.id, preview]);
 
@@ -72,6 +73,10 @@ export default function EvacuationStage({ notice, preview = false }) {
         {notice.reason && <p className="alert-reason"><strong>Why you are being evacuated:</strong> {notice.reason}</p>}
         {notice.message && <p>{notice.message}</p>}
       </div>
+      <details className="plan-toggle">
+        <summary>View my safety plan</summary>
+        <SafetyPlanView plan={plan} pets={pets} />
+      </details>
       <h2>Check in</h2>
       <form onSubmit={submit}>
         <fieldset className="plain" disabled={preview}>
@@ -92,7 +97,6 @@ export default function EvacuationStage({ notice, preview = false }) {
         <button className="btn btn-primary" type="submit" disabled={preview || !complete}>Submit</button>
         </fieldset>
       </form>
-      {!preview && <SafetyPlanView plan={plan} pets={pets} />}
     </div>
   );
 }
