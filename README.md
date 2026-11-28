@@ -32,7 +32,7 @@ docker compose -f docker-compose.dev.yml down           # stop (add -v to wipe t
 - Frontend (Vite): http://localhost:5173 — backend API: http://localhost:8000/api/ — Django admin: http://localhost:8000/django-admin/
 - `./backend` and `./frontend` are mounted into the containers: Django `runserver` and Vite reload automatically when you edit code.
 - Admin login: `admin` / `admin12345`. The dev database lives in its own volume, separate from the production-style stack.
-- Rebuild (`up --build`) only when dependencies change (`requirements.txt`, `package.json`) or a Dockerfile changes. After model changes, restart the backend (`docker compose -f docker-compose.dev.yml restart backend`) so migrations are generated and applied.
+- Rebuild (`up --build`) only when dependencies change (`requirements.txt`, `package.json`) or a Dockerfile changes. After model changes, create a migration (`docker compose -f docker-compose.dev.yml exec backend python manage.py makemigrations`), commit it, and restart the backend so it is applied.
 
 ## Run with Docker (only Docker required)
 
@@ -51,7 +51,8 @@ Production-style: no source mounts, code is baked into the images, so rebuild af
 - Admin area: http://localhost:3000/admin
 - Django admin: http://localhost:3000/django-admin/
 - Admin login: `admin` / `admin12345` (set by `DJANGO_SUPERUSER_*` in `docker-compose.yml`; change it and `DJANGO_SECRET_KEY` before any real use)
-- Migrations run automatically on startup; data persists in the `db-data` volume.
+- If saving fails with a 500 after pulling updates, your Docker volume may hold an old database schema: run `docker compose down -v` and start again (this wipes saved data).
+- Migrations are committed in the repo and applied automatically on startup; data persists in the `db-data` volume.
 
 ## Run on localhost (without Docker)
 
@@ -63,7 +64,6 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python manage.py makemigrations accounts evacuation
 python manage.py migrate
 python manage.py createsuperuser   # staff account = admin user
 python manage.py runserver

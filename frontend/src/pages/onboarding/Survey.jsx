@@ -9,6 +9,19 @@ import {
 
 const STEP_COUNT = 6;
 
+export function describeError(e) {
+  const base = "Could not save. Please try again.";
+  if (!e?.status) return `${base} (cannot reach the server)`;
+  const data = e.data;
+  if (data && typeof data === "object") {
+    const detail = Object.entries(data)
+      .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+      .join("; ");
+    return `${base} (${e.status}: ${detail})`;
+  }
+  return `${base} (server error ${e.status})`;
+}
+
 export default function Survey() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -38,8 +51,8 @@ export default function Survey() {
       const saved = await saveMyHousehold(buildPayload(data, done));
       setData(saved);
       return true;
-    } catch {
-      setError("Could not save. Please try again.");
+    } catch (e) {
+      setError(describeError(e));
       return false;
     }
   };
