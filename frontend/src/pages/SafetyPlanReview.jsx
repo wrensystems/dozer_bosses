@@ -25,7 +25,7 @@ export default function SafetyPlanReview() {
       <h1>Review my safety plan</h1>
       <p className="no-print"><Link className="btn btn-secondary" to="/initalSurvey">Back to questionnaire</Link></p>
       {error && <p className="error" role="alert">{error}</p>}
-      {h && <SafetyPlanView plan={h.safety_plan} pets={h.pets} onEdit={edit} />}
+      {h && <SafetyPlanView plan={h.safety_plan} pets={h.pets} onEdit={edit} checklist />}
       <p className="no-print"><Link className="btn btn-secondary" to="/initalSurvey">Back to questionnaire</Link></p>
     </div>
   );
