@@ -159,9 +159,9 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .mock-call { margin: 0.75rem 0; padding: 0.9rem 1rem; background: #fff8e6; border: 2px dashed #b7791f; border-radius: var(--radius); }
 .mock-call p { margin: 0 0 0.5rem; }
 .mock-call .btn { margin: 0; }
-.stepper-label.sticky-title, .review-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
+.stepper-label.sticky-title, .review-view .plan-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
 .stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
-.review-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
+.review-view .plan-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }
 
 label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
@@ -171,15 +171,9 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 }
 .field-error { margin: -0.5rem 0 0.9rem; color: #9b2c1a; font-size: 0.875rem; font-weight: 700; }
 
-.review-section { padding: 0.75rem 0; border-top: 1px solid var(--line); }
-.review-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.review-head h3 { flex: 1 1 10rem; margin: 0; }
-.review-head .btn { min-height: 2.25rem; margin: 0; padding: 0.3rem 1rem; }
-.review dl { display: grid; grid-template-columns: minmax(9rem, 30%) 1fr; gap: 0.4rem 1.25rem; margin: 0.6rem 0 0; }
-.review dt { font-weight: 700; font-size: 0.85rem; color: var(--muted); }
-.review dd { margin: 0; white-space: pre-wrap; }
-.review-section { padding: 1.1rem 0; }
-@media (max-width: 480px) { .review dl { grid-template-columns: 1fr; gap: 0.1rem; } .review dd { margin-bottom: 0.5rem; } }
+.review-view .plan-head { flex-wrap: wrap; }
+.review-view .plan-head h3 { flex: 1 1 10rem; }
+@media (max-width: 480px) { .safety-plan dl { grid-template-columns: 1fr; gap: 0.1rem; } .safety-plan dd { margin-bottom: 0.5rem; } }
 .badge { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--line-strong); }
 .badge-done { color: #1f5e3b; border-color: #2e7d4f; }
 .badge-todo { color: var(--accent-dark); border-color: var(--accent); background: var(--accent-soft); }
