@@ -111,9 +111,7 @@ export default function EvacuationStage({ notice, preview = false }) {
           <SafetyPlanView plan={plan} pets={pets} checklist />
         </details>
       </section>
-      <h2>Let us know how you are</h2>
-      <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-label="Check-in questions">
         <fieldset className="plain">
         <YesNo legend="Do you need emergency services?" name="emergency" value={form.needs_emergency_services} onChange={answerEmergency} />
         {countdown !== null && (

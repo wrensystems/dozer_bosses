@@ -166,3 +166,11 @@ test("the Redwater scenario lists orders, road closures, reception centres and a
   expect(screen.getByText(/Morinville Leisure Centre/)).toBeInTheDocument();
   expect(screen.getByText(/Last updated/)).toHaveTextContent(/2025/);
 });
+
+test("the check-in section has no extra heading or subtitle above the questions", async () => {
+  renderApp("/evacuation");
+  await screen.findByText(/no active evacuation notice/i);
+  expect(screen.queryByText("Let us know how you are")).toBeNull();
+  expect(screen.queryByText(/Answer what you can/)).toBeNull();
+  expect(screen.getByRole("form", { name: "Check-in questions" })).toBeInTheDocument();
+});
