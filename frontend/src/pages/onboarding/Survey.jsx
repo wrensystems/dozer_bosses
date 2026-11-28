@@ -7,9 +7,13 @@ import {
   SafetyPlanSectionStep, VEHICLE_FIELDS,
 } from "./steps.jsx";
 import { PLAN_SOURCE, SAFETY_SECTIONS } from "./safetyPlanSections.js";
+import { BASE_STEP_COUNT, STEPS, stepStatus } from "./surveyModel.js";
+import Stepper from "../../components/Stepper.jsx";
+import ReviewPanel from "../../components/ReviewPanel.jsx";
 
-const BASE_STEPS = 5;
-const STEP_COUNT = BASE_STEPS + SAFETY_SECTIONS.length;
+const BASE_STEPS = BASE_STEP_COUNT;
+const STEP_COUNT = STEPS.length;
+const REACHED_KEY = "evac_survey_reached";
 const STEP_KEY = "evac_survey_step";
 const EMPTY = () => ({ members: [], dependents: [], vehicles: [], safety_plan: {} });
 
@@ -37,9 +41,16 @@ export default function Survey() {
   const [step, setStepState] = useState(savedStep);
   const [notice, setNotice] = useState("");
 
+  const [reached, setReached] = useState(() => Math.max(savedStep(), parseInt(localStorage.getItem(REACHED_KEY), 10) || 0));
+  const [reviewing, setReviewing] = useState(false);
+
   const setStep = (n) => {
     localStorage.setItem(STEP_KEY, String(n));
     setStepState(n);
+    if (n > reached) {
+      localStorage.setItem(REACHED_KEY, String(n));
+      setReached(n);
+    }
   };
   const [error, setError] = useState("");
 
@@ -56,6 +67,8 @@ export default function Survey() {
           setHouseholdToken(null);
           setStepState(0);
           localStorage.removeItem(STEP_KEY);
+          localStorage.removeItem(REACHED_KEY);
+          setReached(0);
           setNotice("We couldn't find your previously saved plan, so you're starting a new one.");
           setData(EMPTY());
         } else {
@@ -79,10 +92,26 @@ export default function Survey() {
     }
   };
 
+  // Jump anywhere (stepper or review). Unsaved edits stay in memory and are saved if a household already exists.
+  const goTo = async (i) => {
+    if (data.id) await save(false);
+    setReviewing(false);
+    setStep(i);
+  };
+
+  const finish = async () => {
+    if (!(await save(true))) return;
+    localStorage.removeItem(STEP_KEY);
+    localStorage.removeItem(REACHED_KEY);
+    navigate("/done");
+  };
+  const canFinish = STEPS.every((_, i) => stepStatus(i, data, reached) !== "todo");
+
   const next = async () => {
     if (!(await save(step === STEP_COUNT - 1))) return;
     if (step === STEP_COUNT - 1) {
       localStorage.removeItem(STEP_KEY);
+      localStorage.removeItem(REACHED_KEY);
       navigate("/done");
     }
     else setStep(step + 1);
@@ -111,12 +140,19 @@ export default function Survey() {
       {step === 0 && !data.survey_completed && (
         <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
       )}
-      <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={STEP_COUNT} aria-valuenow={step + 1}>
-        <span className="eyebrow">Step {step + 1} of {STEP_COUNT}</span>
-        <div className="progress-track"><div className="progress-fill" style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} /></div>
+      <div className="review-bar">
+        <button type="button" className="btn btn-secondary" aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)}>
+          {reviewing ? "Close review" : "Review my information"}
+        </button>
       </div>
+      <Stepper current={step} data={data} reached={reached} onSelect={goTo} />
+      {reviewing ? (
+        <ReviewPanel data={data} reached={reached} onEdit={goTo} onBack={() => setReviewing(false)}
+          onFinish={finish} canFinish={canFinish} error={error} />
+      ) : (
+      <div className="card">
       {steps[step]}
-      {step >= BASE_STEPS && (
+      {!reviewing && step >= BASE_STEPS && (
         <p><small>Safety plan structure adapted from <a href={PLAN_SOURCE.url} target="_blank" rel="noreferrer">{PLAN_SOURCE.label}</a>.</small></p>
       )}
       {error && <p className="error" role="alert">{error}</p>}
@@ -124,6 +160,8 @@ export default function Survey() {
         {step > 0 && <button className="btn btn-secondary" onClick={() => setStep(step - 1)}>Back</button>}
         <button className="btn btn-primary" onClick={next}>{step === STEP_COUNT - 1 ? "Finish" : "Save & continue"}</button>
       </div>
+      </div>
+      )}
     </div>
   );
 }

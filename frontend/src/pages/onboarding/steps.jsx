@@ -1,10 +1,26 @@
 import React from "react";
+import { validateValue } from "./surveyModel.js";
+
+// Wraps an input with inline validation: a green check when valid, a message when not.
+function Field({ label, type = "text", value, onChange, help, children }) {
+  const msg = validateValue(type, value);
+  const valid = !msg && String(value ?? "").trim() !== "";
+  return (
+    <>
+      <label className={valid ? "valid" : ""}>
+        {label}
+        {help && <small> {help}</small>}
+        {children || (
+          <input type={type} value={value ?? ""} aria-invalid={msg ? "true" : undefined} onChange={(e) => onChange(e.target.value)} />
+        )}
+      </label>
+      {msg && <p className="field-error" role="alert">{msg}</p>}
+    </>
+  );
+}
 
 const field = (data, onChange, key, label, props = {}) => (
-  <label key={key}>
-    {label}
-    <input value={data[key] ?? ""} onChange={(e) => onChange({ ...data, [key]: e.target.value })} {...props} />
-  </label>
+  <Field key={key} label={label} type={props.type} value={data[key]} onChange={(v) => onChange({ ...data, [key]: v })} />
 );
 
 export function ContactStep({ data, onChange }) {
@@ -41,21 +57,18 @@ export function ListStep({ title, items, onChange, blank, fields }) {
       {items.map((item, i) => (
         <fieldset key={i}>
           {fields.map(({ key, label, type = "text", options }) => (
-            <label key={key}>
-              {label}
-              {options ? (
+            <Field key={key} label={label} type={type} value={item[key]} onChange={(v) => update(i, key, v)}>
+              {options && (
                 <select value={item[key] ?? ""} onChange={(e) => update(i, key, e.target.value)}>
                   {options.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
-              ) : (
-                <input type={type} value={item[key] ?? ""} onChange={(e) => update(i, key, e.target.value)} />
               )}
-            </label>
+            </Field>
           ))}
-          <button type="button" onClick={() => onChange(items.filter((_, idx) => idx !== i))}>Remove</button>
+          <button type="button" className="btn btn-secondary" onClick={() => onChange(items.filter((_, idx) => idx !== i))}>Remove</button>
         </fieldset>
       ))}
-      <button type="button" onClick={() => onChange([...items, { ...blank }])}>Add</button>
+      <button type="button" className="btn btn-secondary" onClick={() => onChange([...items, { ...blank }])}>Add</button>
     </>
   );
 }
@@ -93,15 +106,10 @@ export function SafetyPlanSectionStep({ section, number, total, data, onChange }
             <input type="checkbox" checked={Boolean(data[f.key])} onChange={(e) => set(f.key, e.target.checked)} /> {f.label}
           </label>
         ) : (
-          <label key={f.key}>
-            {f.label}
-            {f.help && <small> {f.help}</small>}
-            {f.kind === "textarea" ? (
-              <textarea value={data[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
-            ) : (
-              <input type={f.kind === "tel" ? "tel" : "text"} value={data[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
-            )}
-          </label>
+          <Field key={f.key} label={f.label} help={f.help} type={f.kind === "tel" ? "tel" : "text"}
+            value={data[f.key]} onChange={(v) => set(f.key, v)}>
+            {f.kind === "textarea" && <textarea value={data[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />}
+          </Field>
         )
       )}
     </>
