@@ -117,4 +117,6 @@ cd frontend && npm test
 
 ### Safety plan checklist
 
+While the `/evacuation` plan dropdown is open, its "Open my safety plan" header stays pinned to the top of the screen as you scroll, so you can close it from anywhere.
+
 On `/safetyPlan` and in the `/evacuation` plan dropdown, every item in the safety plan (and each pet) has a real checkbox. Ticks are stored in the browser (localStorage) per household, so they persist on that device; the boxes also show when printing. The admin household view stays read-only.
