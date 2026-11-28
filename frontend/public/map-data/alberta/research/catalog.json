@@ -1,0 +1,333 @@
+{
+  "version": "2026-11-28.4",
+  "researchRelease": "2026-11-24",
+  "contextGeneratedAt": "2026-11-22T02:24:50+00:00",
+  "receivedOn": "2026-11-28",
+  "retrievalTimestamp": null,
+  "crs": "OGC:CRS84",
+  "bounds": [
+    -120.0014,
+    48.9967,
+    -110.0051,
+    60.0005
+  ],
+  "boundarySha256": "3a04f8d65cb02aaa4a7db032c6f4315aab0e091f1d0e04ad168dd94e94eac244",
+  "assets": [
+    {
+      "file": "communities.geojson",
+      "kind": "researchPlaces",
+      "count": 43,
+      "bytes": 17464,
+      "gzipBytes": 2167,
+      "sha256": "964c93d1fb0bf3874bcbe242e5724db7cfe6ba13f9b6f31894bee830c7392b0b",
+      "bounds": [
+        -119.40028,
+        51.04583,
+        -110.16667,
+        58.71444
+      ]
+    },
+    {
+      "file": "context.json",
+      "kind": "historicalResearch",
+      "count": 4,
+      "bytes": 11234,
+      "gzipBytes": 2433,
+      "sha256": "4daa9fcd072ac133f42bc3d7478fc3be67ed110a57f8bfedfb9e9dbb8594382f"
+    },
+    {
+      "file": "fires-2021.geojson",
+      "kind": "historicalFires",
+      "count": 1342,
+      "bytes": 403426,
+      "gzipBytes": 31691,
+      "sha256": "6119011c940e43db28eecd16a58cac9e20eb5d5103605932d8527cf95716a67b",
+      "bounds": [
+        -119.997799,
+        49.358783,
+        -110.156217,
+        59.9874
+      ],
+      "year": 2021
+    },
+    {
+      "file": "fires-2022.geojson",
+      "kind": "historicalFires",
+      "count": 1276,
+      "bytes": 383171,
+      "gzipBytes": 29959,
+      "sha256": "70c98454790e81acb06c033f0eccdeb67f3470557346f931cd2631736a3da569",
+      "bounds": [
+        -119.999983,
+        49.474917,
+        -110.019883,
+        59.978167
+      ],
+      "year": 2022
+    },
+    {
+      "file": "fires-2023.geojson",
+      "kind": "historicalFires",
+      "count": 1132,
+      "bytes": 340510,
+      "gzipBytes": 27409,
+      "sha256": "c75c81663dd5f1b706535233bc4a9be328328e0e8beff06a7d787132b57e54f0",
+      "bounds": [
+        -119.999617,
+        49.428233,
+        -110.114417,
+        59.993917
+      ],
+      "year": 2023
+    },
+    {
+      "file": "fires-2024.geojson",
+      "kind": "historicalFires",
+      "count": 1230,
+      "bytes": 369779,
+      "gzipBytes": 29358,
+      "sha256": "61dbe63dd5d6181fcb9df5b8e44893da26f43b19a4a0bb6abe2c3533d08933e0",
+      "bounds": [
+        -119.999983,
+        49.389743,
+        -110.083083,
+        59.979362
+      ],
+      "year": 2024
+    },
+    {
+      "file": "fires-2025.geojson",
+      "kind": "historicalFires",
+      "count": 1277,
+      "bytes": 384358,
+      "gzipBytes": 31036,
+      "sha256": "358945eff8b54ff9664c192b497943589334e7fcb8ea5445d97516464fa5cc43",
+      "bounds": [
+        -119.946717,
+        49.486683,
+        -110.08455,
+        59.969783
+      ],
+      "year": 2025
+    },
+    {
+      "file": "perimeters-2023.geojson",
+      "kind": "historicalPerimeters",
+      "count": 263,
+      "bytes": 4274695,
+      "gzipBytes": 1148452,
+      "sha256": "a71d67e8b25114e252c5cf7445e02a7e0ff94fbaee1aca985a60e5b11e0ad0c8",
+      "bounds": [
+        -120.0014,
+        51.30892,
+        -110.00583,
+        60.00015
+      ],
+      "year": 2023
+    },
+    {
+      "file": "perimeters-2024.geojson",
+      "kind": "historicalPerimeters",
+      "count": 169,
+      "bytes": 720328,
+      "gzipBytes": 188536,
+      "sha256": "02344f34a2014014124b1df48a8b2f54a9a97e6bb021278565e29e287e40b629",
+      "bounds": [
+        -119.81235,
+        50.89818,
+        -110.06485,
+        58.17911
+      ],
+      "year": 2024
+    },
+    {
+      "file": "perimeters-2025.geojson",
+      "kind": "historicalPerimeters",
+      "count": 110,
+      "bytes": 687209,
+      "gzipBytes": 183077,
+      "sha256": "0074efb2f4693b893381c88ba53f2e9f2fdad696ffac18e04e8144494cc2824c",
+      "bounds": [
+        -116.88947,
+        52.66104,
+        -112.00648,
+        58.59353
+      ],
+      "year": 2025
+    }
+  ],
+  "sources": {
+    "historicalFires": {
+      "organization": "Government of Alberta",
+      "name": "Historical wildfire data, Forest Protection Area",
+      "version": "2006–2025 release, supplied 2021–2025 extract",
+      "url": "https://open.alberta.ca/dataset/a221e7a0-4f46-4be7-9c5a-e29de9a3447e/resource/80480824-0c50-456c-9723-f9d4fc136141/download/fp-historical-wildfire-data-2006-2025.csv",
+      "licence": "Open Government Licence – Alberta",
+      "licenceUrl": "https://open.alberta.ca/licence",
+      "coverage": "Provincial Forest Protection Area records. The Jasper Complex in Jasper National Park is outside this collection."
+    },
+    "historicalPerimeters": {
+      "organization": "Natural Resources Canada, Canadian Forest Service",
+      "name": "National Burned Area Composite",
+      "version": "20260513",
+      "url": "https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/NBAC_{year}_20260513.zip",
+      "licence": "Open Government Licence – Canada",
+      "licenceUrl": "https://open.canada.ca/en/open-government-licence-canada",
+      "coverage": "Supplied event-window extracts with Alberta intersections, including federal land. A selection window does not establish a fire's identity."
+    },
+    "researchPlaces": {
+      "organization": "Natural Resources Canada / Wildfire Collective Hackathon",
+      "name": "Canadian Geographical Names Database with research event roles and proximity bands",
+      "url": "https://geogratis.gc.ca/services/geoname/en/geonames.json",
+      "licence": "Open Government Licence – Canada",
+      "licenceUrl": "https://open.canada.ca/en/open-government-licence-canada",
+      "coverage": "Verified representative-point matches for places in the supplied Alberta events. Distance bands use the source gazetteer point."
+    },
+    "historicalResearch": {
+      "organization": "Wildfire Collective Hackathon, Ramneet Hunjan",
+      "version": "2026-11-24",
+      "name": "Wildfire Collective Hackathon mutual-aid dataset",
+      "url": null,
+      "licence": "Research use only. De-identified or aggregated findings may be shared. Only event-level counts are published here."
+    },
+    "searchAttention": {
+      "organization": "Google Trends via pytrends 4.9.2 / Wildfire Collective Hackathon",
+      "name": "Alberta search attention and aid-term coverage for Jasper 2024",
+      "url": "https://trends.google.com/trends/",
+      "licenceUrl": "https://support.google.com/trends/answer/4365538",
+      "licence": "Google Terms of Service, attribution to Google Trends",
+      "observation": [
+        "2024-07-15",
+        "2024-10-31"
+      ],
+      "sourceGeneratedAt": "2026-08-28T19:50:14+00:00"
+    }
+  },
+  "inputInventory": [
+    {
+      "file": "Wildfire Mutual Aid Dataset — Data Dictionary.pdf",
+      "bytes": 342491,
+      "sha256": "1182e7f7d048f3f5a352facc586c6bac7f92dfe7de05e432a1ca8bc3b5bd7f43"
+    },
+    {
+      "file": "Wildfire Mutual Aid Dataset — Data Sources.pdf",
+      "bytes": 212865,
+      "sha256": "af8c9f0aca87d4ee08eb50774ce870aa3bb9a8184c5119ae59b27e257e576213"
+    },
+    {
+      "file": "context/SEARCH_NOTES.json",
+      "bytes": 716,
+      "sha256": "c8fe2ed4b0885a7167f8c8616fc3902f14ea11d2fe38720cc6d5aafc94722c70"
+    },
+    {
+      "file": "context/SOURCES.json",
+      "bytes": 2015,
+      "sha256": "53a07d4d9fa3e4f2e2fe50e1aa4086c925209c2779eac7db82e974eb1519d8b9"
+    },
+    {
+      "file": "context/ab_wildfire_season_2021_2025.csv",
+      "bytes": 433222,
+      "sha256": "9dd32e32d71478af749219143cc3897222001ede28d6831abcee2651ddc22d17"
+    },
+    {
+      "file": "context/communities.csv",
+      "bytes": 10058,
+      "sha256": "4d83e9923c9ed30cb1f7ec9d0e22bc344a5780f689013a76ab0ee3baf285a863"
+    },
+    {
+      "file": "context/community_fire_distance.csv",
+      "bytes": 8406,
+      "sha256": "77d853c8c62b0c327a801b4a884a71e10e21ab4ae067055a53bb54f3acfa6c53"
+    },
+    {
+      "file": "context/jasper_search_aid_term_coverage.csv",
+      "bytes": 209,
+      "sha256": "a8ef438c60b13546ce671695f746499c9795565ee3a548fe833b85ee6e1c04ae"
+    },
+    {
+      "file": "context/jasper_search_attention.csv",
+      "bytes": 2684,
+      "sha256": "8154d2df0cf13b02413e2ca958c2e6225dfcdcd59d63b92525d0357f5e14c49f"
+    },
+    {
+      "file": "context/perimeters_ab_2023_spring.geojson",
+      "bytes": 318077840,
+      "sha256": "d7f1018f112283a211efbbf2ccfd20ab169effa5f3a600452579128d4605bd79"
+    },
+    {
+      "file": "context/perimeters_ab_2024_fortmcmurray.geojson",
+      "bytes": 62628879,
+      "sha256": "e350e38e44c14130db0e66190ee7f99c16f9d6bb99dc9bff23fca52d69eb22f6"
+    },
+    {
+      "file": "context/perimeters_ab_2024_jasper.geojson",
+      "bytes": 15232388,
+      "sha256": "ad406aaf829604f01ce1a316c97bc7477ed30e3260e3bb0febd0ef7e520e3e23"
+    },
+    {
+      "file": "context/perimeters_ab_2025_north.geojson",
+      "bytes": 17885709,
+      "sha256": "4d7aa6c2d95a3a932bad832eaa1f9cb6b0eb5e2c284b0847e19f25d8e8bb157a"
+    },
+    {
+      "file": "context/perimeters_bc_2021_lytton.geojson",
+      "bytes": 8257132,
+      "sha256": "7bcc6b4f3f20d30e5be7774fdf448b0c295d30b579e95b6fdef8e4a186e0d823"
+    },
+    {
+      "file": "context/perimeters_bc_2023_okanagan_shuswap.geojson",
+      "bytes": 4743867,
+      "sha256": "6f00dc34d7f37f2f350af622a98e6f4305ecff8d2027e691ef626eb5f53b5eef"
+    },
+    {
+      "file": "context/perimeters_sk_2025_north.geojson",
+      "bytes": 153147180,
+      "sha256": "cbd8407f5e8dc33a76083763ba6cf6f1eb5a042581008015094bc867d76e8c68"
+    },
+    {
+      "file": "wildfire_mutual_aid_wcan_2021_2026.csv",
+      "bytes": 103621,
+      "sha256": "601eec46dec65c68995d4768d45a3f2f4faf6d1e470d99413fe936ff13faa047"
+    }
+  ],
+  "audit": {
+    "places": {
+      "input": 113,
+      "includedObservations": 43,
+      "Geocoded to a different place": 5,
+      "Geocoded to a water feature": 3,
+      "Outside Alberta": 4,
+      "otherEvents": 58
+    },
+    "inputDistanceRows": 106,
+    "perimeters": {
+      "crossBorderIncluded": 12,
+      "repairedInput": 1,
+      "duplicateIncluded": 34,
+      "duplicateOutsideAlberta": 101,
+      "input": 1654,
+      "uniqueIncluded": 542,
+      "distinctIncludedFireIds": 530,
+      "sourceFireIdsWithMultipleGeometries": 19,
+      "uniqueOutsideAlberta": 977,
+      "files": {
+        "perimeters_ab_2023_spring.geojson": 460,
+        "perimeters_ab_2024_fortmcmurray.geojson": 158,
+        "perimeters_ab_2024_jasper.geojson": 359,
+        "perimeters_ab_2025_north.geojson": 110,
+        "perimeters_bc_2021_lytton.geojson": 229,
+        "perimeters_bc_2023_okanagan_shuswap.geojson": 117,
+        "perimeters_sk_2025_north.geojson": 221
+      }
+    },
+    "inputAidRows": 208,
+    "aidRowsLabelledAB": 147,
+    "albertaEventRecords": 147,
+    "albertaAidBearingRecords": 143,
+    "wildfirePoints": {
+      "input": 6257,
+      "missingStartDates": 149,
+      "unusableStartDates": 3
+    }
+  }
+}

@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "version": "reference-v1-4fb1dde65f81",
+  "coverage": "Alberta, Canada",
+  "crs": "OGC:CRS84 (WGS84 longitude, latitude)",
+  "kind": "Static official reference",
+  "attribution": [
+    "Contains information licensed under the Open Government Licence – Canada.",
+    "Contains information licensed under the Open Government Licence – Alberta."
+  ],
+  "assets": {
+    "communities": {
+      "file": "communities.geojson",
+      "featureCount": 1653,
+      "bbox": [
+        -119.954167,
+        49.0,
+        -110.005833,
+        59.988638
+      ],
+      "bytes": 436569,
+      "gzipBytes": 40236,
+      "sha256": "c6ff67622f7ce9fda89ad2c3bc7469869602653ca009fe99b99862af253d2911",
+      "classificationCounts": {
+        "City": 19,
+        "First Nation administrative location": 48,
+        "Hamlet": 421,
+        "Locality": 902,
+        "Metis Settlement": 8,
+        "Settlement": 4,
+        "Summer Village": 50,
+        "Town": 105,
+        "Townsite": 2,
+        "Urban Community": 10,
+        "Village": 84
+      },
+      "sources": [
+        "cgn",
+        "isc",
+        "metis"
+      ]
+    },
+    "healthcare": {
+      "file": "healthcare.geojson",
+      "featureCount": 904,
+      "bbox": [
+        -119.119011,
+        49.200973,
+        -110.005912,
+        56.732268
+      ],
+      "bytes": 325055,
+      "gzipBytes": 44282,
+      "sha256": "c454cce59c7690b48a7eb97d8b6d45b6d88fcf9ee03f12d5ae1bf9f402df0fd1",
+      "classificationCounts": {
+        "Ambulatory Health Care Services": 27,
+        "Clinic": 35,
+        "Health Centre": 21,
+        "Hospital": 21,
+        "Mental Health": 2,
+        "Miscellaneous": 1,
+        "Nursing And Residential Care Facilities": 309,
+        "Pharmacy": 488
+      },
+      "sources": [
+        "odhf"
+      ]
+    },
+    "infrastructure": {
+      "file": "infrastructure.geojson",
+      "featureCount": 10,
+      "bbox": [
+        -118.824557,
+        49.685219,
+        -112.816239,
+        55.180939
+      ],
+      "bytes": 5821,
+      "gzipBytes": 991,
+      "sha256": "f7c32b8af2ef848b6d033d8202c3b58b113a9a5f246e433712d2bf769c38117c",
+      "classificationCounts": {
+        "Hospital": 10
+      },
+      "sources": [
+        "odhf"
+      ]
+    }
+  },
+  "sources": {
+    "cgn": {
+      "name": "Canadian Geographical Names Database — Alberta",
+      "organization": "Natural Resources Canada",
+      "url": "https://natural-resources.canada.ca/maps-tools-publications/maps/geographical-names-canada/download-geographical-names-data",
+      "licence": "https://open.canada.ca/en/open-government-licence-canada",
+      "sourceCRS": "EPSG:4269",
+      "version": "Weekly extract",
+      "observation": "Most recent naming decision, per record",
+      "downloadUrl": "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_cgn_toponyme/prov_csv_eng/cgn_ab_csv_eng.zip",
+      "bytes": 392766,
+      "sha256": "6352876c6ebba0850c872efb498215bde6935c61cc74302f5b87db444e6e2831",
+      "httpLastModified": "Wed, 25 Nov 2026 04:53:45 GMT",
+      "retrievedAt": "2026-11-28T16:57:58+00:00",
+      "rawRecords": 9014,
+      "included": 1605,
+      "excluded": {
+        "Other generic categories": 7295,
+        "Former Post Office": 17,
+        "Post Office": 6,
+        "Railway Point": 71,
+        "Former Locality": 19,
+        "Customs Point": 1
+      },
+      "archiveMemberDate": "2026-11-24"
+    },
+    "isc": {
+      "name": "First Nations Location",
+      "organization": "Indigenous Services Canada",
+      "url": "https://open.canada.ca/data/en/dataset/b6567c5c-8339-4055-99fa-63f92114d9e4",
+      "licence": "https://open.canada.ca/en/open-government-licence-canada",
+      "sourceCRS": "EPSG:4617",
+      "publicationDate": "2015-05-01",
+      "catalogueModified": "2026-04-14",
+      "observation": "Office mapping snapshot. No individual observation date supplied.",
+      "boundarySha256": "3a04f8d65cb02aaa4a7db032c6f4315aab0e091f1d0e04ad168dd94e94eac244",
+      "downloadUrl": "https://data.sac-isc.gc.ca/geomatics/rest/directories/arcgisoutput/DonneesOuvertes_OpenData/Premiere_Nation_First_Nation/Premiere_Nation_First_Nation_CSV.zip",
+      "bytes": 18835,
+      "sha256": "e25010704c0fa030cbafaf436132ff719ede12831a907ea6bff594c767c51421",
+      "httpLastModified": null,
+      "retrievedAt": "2026-11-28T16:57:59+00:00",
+      "rawRecords": 638,
+      "included": 48,
+      "outsideProvince": 590,
+      "archiveMemberDate": "2026-11-28"
+    },
+    "metis": {
+      "name": "Metis Settlement",
+      "organization": "Government of Alberta",
+      "url": "https://open.alberta.ca/opendata/0a469551-8e68-41b8-8a00-20d708d5d3a2",
+      "licence": "https://open.alberta.ca/licence",
+      "publicationDate": "2014-01-16",
+      "sourceCRS": "Attribute-only lookup from EPSG:3400 service",
+      "rawRecords": 10,
+      "distinctSettlements": 8,
+      "observation": "Named polygons grouped by provincial code",
+      "countRequest": {
+        "downloadUrl": "https://geospatial.alberta.ca/titan/rest/services/boundaries/municipal_metis_settlement_public/FeatureServer/0/query?where=1%3D1&returnCountOnly=true&f=json",
+        "bytes": 12,
+        "sha256": "4c9caa2c9fbb5e5f0099ac08ff7a74fd9c6711d307d1e88705cb791b157d3404",
+        "httpLastModified": null,
+        "retrievedAt": "2026-11-28T16:58:01+00:00"
+      },
+      "downloadUrl": "https://geospatial.alberta.ca/titan/rest/services/boundaries/municipal_metis_settlement_public/FeatureServer/0/query?where=1%3D1&outFields=METIS_NAME%2CMETIS_CODE&returnGeometry=false&f=json",
+      "bytes": 970,
+      "sha256": "c09ac6d5f98c6ceeafd9e6ef5ccb286c0fc2995c42ae5948a36df49e186b1b2e",
+      "httpLastModified": null,
+      "retrievedAt": "2026-11-28T16:58:00+00:00"
+    },
+    "odhf": {
+      "name": "Open Database of Healthcare Facilities",
+      "organization": "Statistics Canada",
+      "url": "https://www150.statcan.gc.ca/n1/pub/13-26-0001/132600012020001-eng.htm",
+      "licence": "https://open.canada.ca/en/open-government-licence-canada",
+      "sourceCRS": "EPSG:3347",
+      "version": "2.0",
+      "publicationDate": "2026-09-24",
+      "observation": "Source collection 2025–2026",
+      "downloadUrl": "https://www150.statcan.gc.ca/n1/pub/13-26-0001/2020001/zip/odhf_v2_geojson.zip",
+      "bytes": 2292416,
+      "sha256": "13b3fae7bc07ead747eb5653c0127e6d86bc19804966801fcced3effe09bfdae",
+      "httpLastModified": "Thu, 24 Sep 2026 12:30:41 GMT",
+      "retrievedAt": "2026-11-28T16:58:00+00:00",
+      "rawRecords": 22154,
+      "included": 904,
+      "rawGeometryTypesIncluded": {
+        "Point": 901,
+        "Polygon": 3
+      },
+      "missingProvince": 169,
+      "untaggedWithGeometryInAlberta": 0,
+      "providers": [
+        {
+          "Provider": "City of Airdrie",
+          "Dataset": "Airdrie Building Footprint",
+          "Dataset URL": "https://data-airdrie.opendata.arcgis.com/datasets/4d270546cc5d4351b5ab85cff0d94ba6_36/explore",
+          "Licence Name": "Open Data Licence – City of Airdrie",
+          "Licence Version": "1.0",
+          "Licence URL": "https://data-airdrie.opendata.arcgis.com/pages/our-open-licence",
+          "Attribution": "Contains information licensed under the Open Data Licence – City of Airdrie.",
+          "Download Date": "2026-01-27"
+        },
+        {
+          "Provider": "City of Calgary",
+          "Dataset": "Calgary Health Clinics and Hospitals",
+          "Dataset URL": "https://data.calgary.ca/Services-and-Amenities/Calgary-Health-Clinics-and-Hospitals/tsqf-wjr5",
+          "Licence Name": "Open Government Licence – City of Calgary",
+          "Licence Version": "2.1",
+          "Licence URL": "https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa",
+          "Attribution": "Contains information licensed under the Open Government Licence – City of Calgary.",
+          "Download Date": "2025-12-05"
+        },
+        {
+          "Provider": "City of Calgary",
+          "Dataset": "EMS Stations",
+          "Dataset URL": "https://data.calgary.ca/Health-and-Safety/EMS-Stations/s6f4-ijrf/about_data",
+          "Licence Name": "Open Government Licence – City of Calgary",
+          "Licence Version": "2.1",
+          "Licence URL": "https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa",
+          "Attribution": "Contains information licensed under the Open Government Licence – City of Calgary.",
+          "Download Date": "2026-02-03"
+        },
+        {
+          "Provider": "City of Calgary - Alberta Blue Cross",
+          "Dataset": "Vaccination Locations",
+          "Dataset URL": "https://data.calgary.ca/Health-and-Safety/Vaccination-Locations/9kkc-pfd6",
+          "Licence Name": "Open Government Licence – City of Calgary",
+          "Licence Version": "2.1",
+          "Licence URL": "https://data.calgary.ca/stories/s/Open-Calgary-Terms-of-Use/u45n-7awa",
+          "Attribution": "Contains information licensed under the Open Government Licence – City of Calgary.",
+          "Download Date": "2026-02-03"
+        },
+        {
+          "Provider": "City of Edmonton",
+          "Dataset": "Continuing Care Facilities in Edmonton and Area",
+          "Dataset URL": "https://data.edmonton.ca/Externally-Sourced-Datasets/Continuing-Care-Facilities-in-Edmonton-and-Area/e9ja-kdik",
+          "Licence Name": "Open Government Licence – City of Edmonton",
+          "Licence Version": "1.0",
+          "Licence URL": "https://data.edmonton.ca/stories/s/City-of-Edmonton-Open-Data-Terms-of-Use/msh8-if28/",
+          "Attribution": "Contains information licensed under the Open Government Licence – City of Edmonton.",
+          "Download Date": "2025-12-04"
+        },
+        {
+          "Provider": "City of Edmonton",
+          "Dataset": "Community Based Naloxone Walk-in Clinics",
+          "Dataset URL": "https://data.edmonton.ca/Externally-Sourced-Datasets/Community-Based-Naloxone-Walk-in-Clinics/4q33-5j4g",
+          "Licence Name": "Open Government Licence – City of Edmonton",
+          "Licence Version": "1.0",
+          "Licence URL": "https://data.edmonton.ca/stories/s/City-of-Edmonton-Open-Data-Terms-of-Use/msh8-if28/",
+          "Attribution": "Contains information licensed under the Open Government Licence – City of Edmonton.",
+          "Download Date": "2025-12-05"
+        },
+        {
+          "Provider": "City of Grande Prairie",
+          "Dataset": "Emergency Aid Locations",
+          "Dataset URL": "https://opendata-cityofgp.hub.arcgis.com/datasets/cityofgp::emergency-assets/explore?layer=1",
+          "Licence Name": "Open Data License – City of Grande Prairie",
+          "Licence Version": "1.0",
+          "Licence URL": "https://opendata-cityofgp.hub.arcgis.com/datasets/cityofgp::emergency-assets/explore?layer=1",
+          "Attribution": "Contains information licensed under the Open Data License – City of Grande Prairie.",
+          "Download Date": "2025-12-04"
+        },
+        {
+          "Provider": "City of Lethbridge",
+          "Dataset": "Health Care Facilities",
+          "Dataset URL": "https://opendata.lethbridge.ca/datasets/fcaa72280d2c427aac04f0c0bf3dc2ea_0/explore",
+          "Licence Name": "City of Lethbridge​ - Open Data License",
+          "Licence Version": "1.0",
+          "Licence URL": "https://opendata.lethbridge.ca/pages/open-data-license",
+          "Attribution": "Contains information licensed under the City of Lethbridge - Open Data License",
+          "Download Date": "2025-12-04"
+        },
+        {
+          "Provider": "City of Red Deer",
+          "Dataset": "Points of Interest",
+          "Dataset URL": "https://data.reddeer.ca/pointsofinterest",
+          "Licence Name": "Open Government Licence – The City of Red Deer",
+          "Licence Version": "1.0",
+          "Licence URL": "https://data.reddeer.ca/About",
+          "Attribution": "Contains information licensed under the Open Government Licence – The City of Red Deer",
+          "Download Date": "2025-12-04"
+        },
+        {
+          "Provider": "Parkland County",
+          "Dataset": "Points Of Interest",
+          "Dataset URL": "https://opendata.parklandcounty.com/datasets/758c81c2619943979e539e63f60ba7b9_0/explore",
+          "Licence Name": "Open Government License – Parkland County",
+          "Licence Version": "1.0",
+          "Licence URL": "https://www.parklandcounty.com/home-property-utilities/maps/open-data-licence/",
+          "Attribution": "Contains information licensed under the Open Government License – Parkland County.",
+          "Download Date": "2025-12-04"
+        },
+        {
+          "Provider": "Saskatchewan Health Authority",
+          "Dataset": "Facilitiy Locations",
+          "Dataset URL": "https://www.saskhealthauthority.ca/facilities-locations",
+          "Licence Name": "Permission provided directly via email",
+          "Licence Version": "..",
+          "Licence URL": "..",
+          "Attribution": "Saskatchewan Health Authority",
+          "Download Date": "2026-08-07"
+        }
+      ]
+    }
+  }
+}

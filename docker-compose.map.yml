@@ -1,0 +1,33 @@
+name: louis-map
+services:
+  backend:
+    build: ./backend
+    command: ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "6", "--timeout", "60"]
+    environment:
+      DJANGO_DEBUG: "0"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DJANGO_DB_PATH: /data/db.sqlite3
+    volumes:
+      - map-db:/data
+  preview:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      - backend
+  dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:5174:5173"
+    depends_on:
+      - backend
+volumes:
+  map-db:
