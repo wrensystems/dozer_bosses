@@ -8,7 +8,7 @@ import { POLL_MS } from "../src/hooks/useActiveNotice.js";
 
 const wildfire = { id: 3, title: "Wildfire evacuation", reason: "Smoke", message: "Use Route 8." };
 const flood = { id: 4, title: "Flood evacuation", message: "Seek higher ground." };
-const answers = { needs_emergency_services: false, needs_medical: false, has_transportation: false, has_food: false, has_water: true };
+const answers = { needs_emergency_services: false, needs_medical: false, has_transportation: false, has_food: false, has_water: true, using_evacuation_route: true, family_roster: [], family_accounted: [] };
 const saved = { ...answers, id: 10, notice: wildfire.id };
 
 function deferred() {
@@ -101,6 +101,18 @@ test("a direct visit waits for the notice and presents check-in even with an exi
   await screen.findByText(/your answers were sent/i);
   expect(screen.getByTestId("pathname")).toHaveTextContent("/evacuation");
   expect(screen.getByRole("form", { name: "Check-in questions" })).toBeVisible();
+  expect(enter()).toBeVisible();
+});
+
+test("a pre-route check-in stays gated until the resident answers the new route question", async () => {
+  serve({ response: { ...saved, using_evacuation_route: null } });
+  visit("/mutual-aid");
+  await screen.findByText(/your answers were sent/i);
+  expect(enter()).toBeNull();
+  expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
+  fireEvent.click(screen.getByLabelText("No", { selector: 'input[name="route"]' }));
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
   expect(enter()).toBeVisible();
 });
 

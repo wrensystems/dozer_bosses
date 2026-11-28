@@ -24,6 +24,15 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
+const SAMPLE_ROSTER = ["Alex (sample)", "Sam (sample)", "Biscuit the dog (sample)"];
+const named = (list) => (list ?? []).filter((x) => x.name && x.name.trim());
+// Everyone from the initial survey: members, registered dependents and pets, by name.
+const rosterFrom = (h) => [
+  ...named(h.members).map((m) => m.name.trim()),
+  ...named(h.dependents).map((d) => d.name.trim()),
+  ...named(h.pets).map((p) => `${p.name.trim()}${p.species ? ` (${p.species})` : ""}`),
+];
+
 function PhoneIcon({ ringing }) {
   return (
     <svg className={`phone-icon${ringing ? " ringing" : ""}`} viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
@@ -33,7 +42,7 @@ function PhoneIcon({ ringing }) {
 }
 
 export default function EvacuationStage({ notice, preview = false, household, onHouseholdChange, onOpenMutualAid }) {
-  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null });
+  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null, using_evacuation_route: null, family_accounted: [], family_roster: [] });
   const [submitted, setSubmitted] = useState(false);
   const [noneChosen, setNoneChosen] = useState(false);
   // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
@@ -59,6 +68,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
   };
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
+  const [people, setPeople] = useState([]);
   const [error, setError] = useState("");
 
   const revision = useRef(0);
@@ -70,7 +80,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
     (preview ? getMyCheckIn() : getMyEvacuationResponse())
       .then((r) => {
         if (live && revision.current === initialRevision && r && (preview || r.notice === notice.id)) {
-          setForm(r);
+          setForm({ ...r, family_accounted: r.family_accounted ?? [] });
           setNoneChosen(!r.has_food && !r.has_water);
           setMockCalled(Boolean(r.mock_911_at));
           setSubmitted(true);
@@ -79,7 +89,11 @@ export default function EvacuationStage({ notice, preview = false, household, on
       .catch(() => {});
     if (getHouseholdToken()) {
       getMyHousehold().then((h) => {
-        if (live) { setPlan(h.safety_plan); setPets(h.pets ?? []); }
+        if (live) {
+          setPlan(h.safety_plan);
+          setPets(h.pets ?? []);
+          setPeople(rosterFrom(h));
+        }
       }).catch(() => {});
     }
     return () => { live = false; };
@@ -91,7 +105,13 @@ export default function EvacuationStage({ notice, preview = false, household, on
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = typeof form.needs_emergency_services === "boolean" && typeof form.has_transportation === "boolean";
+  const roster = people.length ? people : preview ? SAMPLE_ROSTER : ["Everyone in my family and pets"];
+  const noneRegistered = !people.length && !preview;
+  const toggleAccounted = (name) => {
+    const has = form.family_accounted.includes(name);
+    set({ family_accounted: has ? form.family_accounted.filter((n) => n !== name) : [...form.family_accounted, name] });
+  };
+  const complete = [form.needs_emergency_services, form.has_transportation, form.using_evacuation_route].every(answer => typeof answer === "boolean");
 
   const submit = async (e) => {
     e.preventDefault();
@@ -100,7 +120,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
     setSubmitted(false);
     setError("");
     try {
-      const payload = { ...form, mock_911_requested: mockCalled };
+      const payload = { ...form, family_roster: roster, mock_911_requested: mockCalled };
       const response = preview ? await saveMyCheckIn(payload)
         : await saveMyEvacuationResponse({ ...payload, notice: notice.id });
       if (revision.current !== submittedRevision) return;
@@ -108,7 +128,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
         setError(noticeChanged);
         return;
       }
-      setForm(response);
+      setForm({ ...response, family_accounted: response.family_accounted ?? [] });
       setSubmitted(true);
       setAskLocation(true);
     } catch (cause) {
@@ -147,7 +167,7 @@ export default function EvacuationStage({ notice, preview = false, household, on
         <BoxBreathing />
         <details className="plan-toggle">
           <summary>Open my safety plan</summary>
-          <SafetyPlanView plan={plan} pets={pets} checklist />
+          <SafetyPlanView plan={plan} pets={pets} checklist showPrint={false} />
         </details>
       </section>
       <form onSubmit={submit} aria-label="Check-in questions">
@@ -178,6 +198,14 @@ export default function EvacuationStage({ notice, preview = false, household, on
           </label>
         </fieldset>
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
+        <fieldset>
+          <legend>Is your family and pets accounted for?</legend>
+          {noneRegistered && <p className="muted">You have not registered family or pets yet, so tick this once everyone is with you.</p>}
+          {roster.map((name) => (
+            <label key={name}><input type="checkbox" checked={form.family_accounted.includes(name)} onChange={() => toggleAccounted(name)} />{name}</label>
+          ))}
+        </fieldset>
+        <YesNo legend="Are you using your evacuation route?" name="route" value={form.using_evacuation_route ?? null} onChange={(v) => set({ using_evacuation_route: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
         <button className="btn btn-primary" type="submit" disabled={!complete || saving}>Submit</button>

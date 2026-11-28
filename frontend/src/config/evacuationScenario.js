@@ -2,32 +2,37 @@
 // Only include details that a cited source supports, and update `source.as_of` whenever you change them.
 //
 // Sources (retrieved 28 Nov 2026):
-//  - Global News, "Sturgeon County, Thorhild County orders residents to evacuate as wildfire grows",
-//    posted 6 May 2025: https://globalnews.ca/news/11167187/sturgeon-county-wildfire-may-2025/
-//  - Working Forest, "Alberta Wildfire Prompts Evacuations and Property Loss in Sturgeon County":
-//    https://workingforest.com/alberta-wildfire-prompts-evacuations/ (road access restriction only)
-//  - Sturgeon County Emergency Alert: https://www.sturgeoncounty.ca/scea/
-// Not confirmed by any source found: specific highway closures (e.g. Hwy 28/28A/38/643). Check Alberta 511.
+//  - Global News, "Jasper National Park under wildfire evacuation order", posted 22 Jul 2024:
+//    https://globalnews.ca/news/10637891/jasper-national-park-wildfire-evacuation-2024/
+//    (Alberta Emergency Alert wording, what to bring, west on Hwy 16, 511 Alberta closures, Valemount, reception cities)
+//  - Fire Fighting in Canada, "Wildfire near Jasper National Park prompts evacuation and highway closures", 23 Jul 2024:
+//    https://www.firefightingincanada.com/wildfire-near-jasper-national-park-prompts-evacuation-and-highway-closures/
+//  - Parks Canada, "Timeline of the Jasper Wildfire":
+//    https://parks.canada.ca/pn-np/ab/jasper/visit/feu-alert-fire/feudeforet-jasper-wildfire/chronologie-timeline
+// Not confirmed by the sources above: street addresses of the Grande Prairie / Calgary reception centres, and any
+// Hinton or Edmonton reception centre. Do not add them without a source.
 export const EVACUATION_SCENARIO = {
   id: 0,
-  title: "Wildfire evacuation order: Redwater area (Sturgeon County and Thorhild County), Alberta",
-  reason: "A wildfire that began in the Redwater Provincial Recreation Area northeast of Edmonton grew in high winds, and Alberta Emergency Alerts ordered residents to leave. Leaving now is the safest option.",
-  message: "Bring your important documents and medication, and prepare to be away from home for at least three days. Unlock gates so crews can reach fields and treed areas.",
+  title: "Wildfire evacuation order: Jasper National Park and the Town of Jasper, Alberta",
+  reason: "A fast-growing wildfire south of the Jasper townsite was driven toward the community by strong winds. Alberta Emergency Alert ordered everyone in Jasper and Jasper National Park to evacuate now.",
+  message: "Bring identification, important documents, medication, pets and your emergency kit. Follow directions from the Municipality of Jasper and Parks Canada.",
   orders: [
-    "Sturgeon County: everyone on Range Road 203 west to Range Road 213, between Township Road 573 north to Township Road 580.",
-    "Thorhild County: everyone on Range Roads 211 to 214 and Township Roads 580 to 584.",
+    "Everyone in the Jasper townsite and everywhere in Jasper National Park (visitors, campers and residents) must evacuate now.",
+    "Evacuation was ordered from about 10 p.m. on 22 July 2024, with everyone out by 3 a.m. on 23 July. The Municipality of Jasper declared a state of emergency.",
   ],
   road_closures: [
-    "Access to the evacuation order area was limited to county residents.",
-    "Specific highway closures are not confirmed here. Check Alberta 511 (511.alberta.ca) before you travel.",
+    "Highway 16 east of the Jasper townsite to the park gates near Hinton was closed by Parks Canada.",
+    "Highway 93 (Icefields Parkway) was closed between Kerkeslin Campground and Athabasca Falls.",
+    "Most traffic was directed west on Highway 16 toward British Columbia; escorted groups went east only when roadside fire conditions allowed.",
+    "Check Alberta 511 (511.alberta.ca) for current road conditions.",
   ],
   reception_centres: [
-    "Sturgeon County: Morinville Leisure Centre, 25126 Secondary Highway 642 (moved from Redwater).",
-    "Thorhild County: Thorhild Community Hall, 15 - 7th Avenue.",
+    "Designated reception centres were in Grande Prairie and Calgary (addresses are not confirmed here; see the Municipality of Jasper).",
+    "Valemount, BC, 101 Gorse St: a welcome centre (not a reception centre) with limited services.",
   ],
   source: {
-    label: "Global News and Sturgeon County",
-    url: "https://globalnews.ca/news/11167187/sturgeon-county-wildfire-may-2025/",
-    as_of: "6 May 2025 reports; reviewed 28 Nov 2026",
+    label: "Global News, Fire Fighting in Canada and Parks Canada",
+    url: "https://globalnews.ca/news/10637891/jasper-national-park-wildfire-evacuation-2024/",
+    as_of: "22 to 23 July 2024 reports; reviewed 28 Nov 2026",
   },
 };

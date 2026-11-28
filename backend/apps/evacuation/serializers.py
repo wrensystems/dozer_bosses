@@ -165,7 +165,14 @@ class PublicNoticeSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "reason", "message", "created_at"]
 
 
-class MockCallMixin(serializers.ModelSerializer):
+class AccountedForMixin(serializers.ModelSerializer):
+    family_roster = serializers.ListField(child=serializers.CharField(max_length=200), required=False, max_length=100)
+    family_accounted = serializers.ListField(child=serializers.CharField(max_length=200), required=False, max_length=100)
+    accounted_summary = serializers.CharField(read_only=True)
+    not_accounted = serializers.ListField(child=serializers.CharField(), read_only=True)
+
+
+class MockCallMixin(AccountedForMixin):
     """`mock_911_requested` records that the demo (simulated) 911 call ran; nothing is ever dialed."""
 
     mock_911_requested = serializers.BooleanField(write_only=True, required=False, default=False)
@@ -190,7 +197,8 @@ class EvacuationResponseSerializer(MockCallMixin):
         model = EvacuationResponse
         fields = [
             "id", "notice", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food",
-            "has_water", "needs_medical", "has_transportation", "updated_at",
+            "has_water", "needs_medical", "has_transportation", "using_evacuation_route", "family_roster", "family_accounted",
+            "accounted_summary", "not_accounted", "updated_at",
         ]
         read_only_fields = ["id", "notice", "mock_911_at", "updated_at"]
 
@@ -217,7 +225,8 @@ class DeviceCheckInSerializer(MockCallMixin):
         model = DeviceCheckIn
         fields = [
             "id", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food", "has_water",
-            "needs_medical", "has_transportation", "updated_at",
+            "needs_medical", "has_transportation", "using_evacuation_route", "family_roster", "family_accounted",
+            "accounted_summary", "not_accounted", "updated_at",
         ]
         read_only_fields = ["id", "mock_911_at", "updated_at"]
 

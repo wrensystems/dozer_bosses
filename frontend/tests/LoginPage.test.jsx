@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 import App from "../src/App.jsx";
+import * as client from "../src/api/client.js";
 
 function renderAt(path) {
   return render(
@@ -33,6 +34,59 @@ test("admin area requires staff sign in", () => {
   renderAt("/admin");
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
   expect(document.querySelector(".entry-page")).not.toBeNull();
+});
+
+test.each([
+  ["incident", "Employee/unit ID", true],
+  ["government", "ID", false],
+  ["community", "Name", false],
+])("staff sign in with %s controls send notice visibility across reloads", async (role, idLabel, showsNotice) => {
+  const login = vi.spyOn(client, "login").mockResolvedValue({
+    token: "test-token",
+    user: { username: "admin", is_staff: true },
+  });
+  try {
+    const { unmount } = renderAt("/admin/login");
+    fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: role } });
+    fireEvent.change(screen.getByLabelText(idLabel), { target: { value: "admin" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
+    expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
+    if (showsNotice) expect(screen.getByRole("link", { name: "Send Notice" })).toHaveAttribute("href", "/admin/notices");
+    for (const [name, href] of Object.entries({
+      Requests: "/mutual-aid", Users: "/admin", Announcements: "/admin/notices",
+      Documentation: "https://github.com/hackathon-white-crab-70/dozer_bosses#readme",
+    })) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+    unmount();
+    renderAt("/admin/dashboard");
+    expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
+  } finally {
+    login.mockRestore();
+  }
+});
+
+test("existing staff session without a selected role does not show send notice", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/dashboard");
+  expect(screen.queryByRole("link", { name: "Send Notice" })).not.toBeInTheDocument();
+});
+
+test("admin role determines the identification fields", () => {
+  renderAt("/admin/login");
+  const role = screen.getByRole("combobox", { name: "Role" });
+  fireEvent.change(role, { target: { value: "government" } });
+  fireEvent.change(screen.getByLabelText("ID"), { target: { value: "123" } });
+  fireEvent.change(role, { target: { value: "incident" } });
+  expect(screen.getByLabelText("Employee/unit ID")).toHaveValue("");
+  expect(screen.queryByLabelText("ID")).toBeNull();
+  fireEvent.change(role, { target: { value: "community" } });
+  expect(screen.getByLabelText("Name")).toBeInTheDocument();
+  expect(screen.getByLabelText("Identification Card")).toHaveAttribute("type", "file");
+  fireEvent.change(role, { target: { value: "government" } });
+  expect(screen.queryByLabelText("Identification Card")).toBeNull();
 });
 
 test.each(["/initalSurvey", "/initialSurvey"])("%s shows the questionnaire", async (path) => {

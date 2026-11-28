@@ -159,9 +159,11 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .mock-call { margin: 0.75rem 0; padding: 0.9rem 1rem; background: #fff8e6; border: 2px dashed #b7791f; border-radius: var(--radius); }
 .mock-call p { margin: 0 0 0.5rem; }
 .mock-call .btn { margin: 0; }
-.stepper-label.sticky-title, .review-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
-.stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
-.review-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
+.stepper-label.sticky-title, .review-view .plan-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
+/* Same width and gutters as the .card form below (1.5rem, 1rem on phones) */
+.stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 1.5rem; box-sizing: border-box; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
+@media (max-width: 480px) { .card { padding: 1rem; } .stepper-label.sticky-title { padding: 0.6rem 1rem; } }
+.review-view .plan-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }
 
 label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
@@ -171,15 +173,9 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 }
 .field-error { margin: -0.5rem 0 0.9rem; color: #9b2c1a; font-size: 0.875rem; font-weight: 700; }
 
-.review-section { padding: 0.75rem 0; border-top: 1px solid var(--line); }
-.review-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.review-head h3 { flex: 1 1 10rem; margin: 0; }
-.review-head .btn { min-height: 2.25rem; margin: 0; padding: 0.3rem 1rem; }
-.review dl { display: grid; grid-template-columns: minmax(9rem, 30%) 1fr; gap: 0.4rem 1.25rem; margin: 0.6rem 0 0; }
-.review dt { font-weight: 700; font-size: 0.85rem; color: var(--muted); }
-.review dd { margin: 0; white-space: pre-wrap; }
-.review-section { padding: 1.1rem 0; }
-@media (max-width: 480px) { .review dl { grid-template-columns: 1fr; gap: 0.1rem; } .review dd { margin-bottom: 0.5rem; } }
+.review-view .plan-head { flex-wrap: wrap; }
+.review-view .plan-head h3 { flex: 1 1 10rem; }
+@media (max-width: 480px) { .safety-plan dl { grid-template-columns: 1fr; gap: 0.1rem; } .safety-plan dd { margin-bottom: 0.5rem; } }
 .badge { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--line-strong); }
 .badge-done { color: #1f5e3b; border-color: #2e7d4f; }
 .badge-todo { color: var(--accent-dark); border-color: var(--accent); background: var(--accent-soft); }
@@ -201,6 +197,46 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .location-note { padding: 0.6rem 0.8rem; background: #eaf3ef; border: 1px solid #b7d3c8; border-radius: var(--radius); }
 .help-panel h2 { margin-top: 0; }
 .help-panel li { margin-bottom: 0.75rem; }
+
+/* Dashboard */
+.dashboard-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+.dashboard-btn {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(38, 59, 56, 0.12);
+  transition: all 0.2s;
+  margin: 0;
+}
+
+.dashboard-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(38, 59, 56, 0.16);
+}
+
+@media (max-width: 768px) {
+  .dashboard-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+
+  .dashboard-btn {
+    min-height: 100px;
+    font-size: 1rem;
+  }
+}
+
 .check-item { display: flex; align-items: flex-start; gap: 0.65rem; min-height: 2.75rem; cursor: pointer; }
 .check-item input { flex: none; width: 1.6rem; height: 1.6rem; margin: 0.1rem 0 0; accent-color: var(--ink-dark); }
 .safety-plan li { list-style: none; }
