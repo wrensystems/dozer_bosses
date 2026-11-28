@@ -131,8 +131,9 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .stepper li { position: relative; z-index: 1; flex: none; }
 .stepper .stepper-line { position: absolute; z-index: 0; left: 1rem; right: 1rem; top: 1.15rem; height: 3px; background: var(--line); }
 .stepper .stepper-line span { display: block; height: 100%; background: var(--ink); transition: width 0.2s; }
-.stepper-dot { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; min-height: 0; margin: 0; padding: 0; border-radius: 50%; font-size: 0.8rem; background: var(--ink); color: #fff; border: 2px solid var(--ink); }
-.stepper-dot.upcoming { background: var(--surface); color: var(--muted); border-color: var(--line-strong); }
+.stepper-dot { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; min-height: 0; margin: 0; padding: 0; border-radius: 50%; font-size: 0.8rem; background: var(--surface); color: var(--muted); border: 2px solid var(--line-strong); }
+.stepper-dot.done { background: var(--ink); color: #fff; border-color: var(--ink); }
+.stepper-dot.skipped { color: var(--ink); }
 .stepper-dot.current { background: var(--surface); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .stepper-label { margin: 0.5rem 0 0; font-family: var(--serif); font-size: 1.3rem; }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }

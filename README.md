@@ -34,6 +34,11 @@ A stepper at the top shows every step (done = check mark, current = ringed, upco
 ### Pets
 The "Other family & pets" step also registers pets (name, type, breed, count, special needs/medication, carrier needed, vet contact). They are stored per household (`Pet`, migration 0004; replaced on save like other lists), shown in the review panel, the admin household page and the printable plan during an evacuation. The evacuation status form is unchanged.
 
+### Review my safety plan and demo data
+Once the safety plan has content and you have reached the last step (or finished), a **Review my safety plan** button appears above the stepper and on the Done page. It opens `/safetyPlan`, a read-only, printable view with an Edit button per section. Stepper circles turn dark with a check only for steps that hold data; empty or skipped steps stay white.
+
+To see a fully filled-in example, use the dev stack (`docker compose -f docker-compose.dev.yml up --build`), which seeds a demo household (`SEED_DEMO_DATA=1`; idempotent, resets the demo each start). Open http://localhost:5173/initalSurvey?demo=00000000-0000-4000-8000-00000000d3a0 then click **Review my safety plan**. Without Docker: `python manage.py seed_demo`. The production-style compose does not seed; set `SEED_DEMO_DATA: "1"` on the backend to enable it. The demo token is public, so never seed real deployments.
+
 ### Look and feel
 All screens share one theme: design tokens (colours, fonts) live at the top of `frontend/src/styles.css`, and `frontend/src/components/Shell.jsx` provides the common header/footer. Use the `btn`, `btn-secondary`, `btn-danger`, `alert`, `notice` and `table-wrap` classes for new UI so it stays consistent.
 

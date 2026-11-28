@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
+import SafetyPlanReview from "./pages/SafetyPlanReview.jsx";
 import Done from "./pages/Done.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
+      <Route path="/safetyPlan" element={<SafetyPlanReview />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />

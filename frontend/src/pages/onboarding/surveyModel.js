@@ -67,6 +67,10 @@ const planSteps = SAFETY_SECTIONS.map((section) => ({
 export const STEPS = [...BASE, ...planSteps];
 export const BASE_STEP_COUNT = BASE.length;
 
+// The safety plan counts as filled out once some of it is saved and the resident reached the last step (or finished).
+export const safetyPlanFilled = (data, reached) =>
+  STEPS.slice(BASE.length).some((s) => s.hasContent(data)) && (Boolean(data.survey_completed) || reached >= STEPS.length - 1);
+
 // done = finished; "todo" = required and missing; "skipped" = optional, passed with nothing entered; "empty" = optional, not reached.
 // Only steps that actually hold data get a check mark.
 export function stepStatus(i, data, reached) {
