@@ -125,3 +125,11 @@ def test_create_incident_commander_reactivates_retired_account():
     assert user.is_active and user.check_password("commander12345")
     res = APIClient().post("/api/auth/login/", {"username": "commander", "password": "commander12345"})
     assert res.data["user"]["is_incident_commander"] is True
+
+
+def test_seed_live_homes_is_idempotent_and_geocoded():
+    call_command("seed_live_homes")
+    n = Household.objects.exclude(latitude=None).count()
+    assert n == 52
+    call_command("seed_live_homes")
+    assert Household.objects.exclude(latitude=None).count() == n

@@ -41,8 +41,8 @@ def commander():
     return user
 
 
-def seed_households():
-    if not in_jasper():
+def seed_households(allow_live=False):
+    if not in_jasper() and not allow_live:
         raise RuntimeError("Exercise households require the Jasper database.")
     rng = random.Random(2024_07_22)
     n = 0
@@ -52,6 +52,8 @@ def seed_households():
             first, last = FIRST[n % len(FIRST)], LAST[n % len(LAST)]
             street = rng.choice(STREETS) if area == "Jasper" else area
             address = f"{100 + n} {street}" if area == "Jasper" else f"{n} {street}"
+            if allow_live and Household._base_manager.filter(email=f"mock{n:02d}@{MOCK_EMAIL_DOMAIN}", retired_fixture=False).exists():
+                continue
             h = Household.objects.create(
                 contact_name=f"{first} {last} (MOCK)",
                 phone=f"780-555-{n:04d}",
