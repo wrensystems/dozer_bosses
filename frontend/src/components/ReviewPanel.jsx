@@ -1,7 +1,7 @@
 import React from "react";
 import { STEPS, stepStatus } from "../pages/onboarding/surveyModel.js";
 
-const LABEL = { done: "Complete", todo: "Needs info", empty: "Optional, nothing added" };
+const LABEL = { done: "Complete", todo: "Needs info", empty: "Optional, nothing added", skipped: "Skipped, nothing added" };
 
 // Summary of every answer so far (including unsaved edits), with an Edit jump per section.
 export default function ReviewPanel({ data, reached, onEdit, onBack, onFinish, canFinish, error }) {

@@ -23,7 +23,7 @@ export default function Stepper({ current, data, reached, onSelect }) {
                 ref={isCurrent ? currentRef : null}
                 className={cls}
                 aria-current={isCurrent ? "step" : undefined}
-                aria-label={`Step ${i + 1}: ${s.title}${status === "done" ? " (done)" : status === "todo" ? " (needs info)" : ""}`}
+                aria-label={`Step ${i + 1}: ${s.title}${status === "done" ? " (done)" : status === "todo" ? " (needs info)" : status === "skipped" ? " (skipped)" : ""}`}
                 onClick={() => onSelect(i)}
               >
                 {status === "done" && !isCurrent ? "\u2713" : i + 1}

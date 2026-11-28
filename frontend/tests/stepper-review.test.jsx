@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import Survey from "../src/pages/onboarding/Survey.jsx";
-import { validateValue } from "../src/pages/onboarding/surveyModel.js";
+import { validateValue, STEPS, stepStatus } from "../src/pages/onboarding/surveyModel.js";
 
 beforeEach(() => {
   localStorage.clear();
@@ -54,4 +54,14 @@ test("closing review returns to the step the resident was on", async () => {
   fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
   fireEvent.click(screen.getByRole("button", { name: /back to questionnaire/i }));
   expect(screen.getByLabelText("Primary contact name")).toBeInTheDocument();
+});
+
+test("only steps with data get a check mark", () => {
+  const idx = STEPS.findIndex((s) => s.id === "vehicles");
+  expect(stepStatus(idx, { vehicles: [] }, 12)).toBe("skipped");
+  expect(stepStatus(idx, { vehicles: [] }, 0)).toBe("empty");
+  expect(stepStatus(idx, { vehicles: [{ description: "Truck" }] }, 0)).toBe("done");
+  const plan = STEPS.findIndex((s) => s.id.startsWith("plan-"));
+  expect(stepStatus(plan, { safety_plan: {} }, 12)).toBe("skipped");
+  expect(stepStatus(0, {}, 12)).toBe("todo");
 });
