@@ -22,7 +22,7 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 
 ### Evacuation alerts
 1. A staff user opens **Evacuation notices** (`/admin/notices`) and issues a notice (title + message). Only one notice is active at a time; issuing a new one ends the previous.
-2. Resident apps poll `GET /api/notices/active/` every 10 seconds (push notifications are future work). While a notice is active the app switches to the **evacuation stage**: an alert banner, the status form (Are you safe? What do you have? Medical attention? Transportation?), and the resident's safety plan.
+2. Resident apps poll `GET /api/notices/active/` every 10 seconds (push notifications are future work). While a notice is active the app switches to the **evacuation stage**: an alert banner showing why (the admin must give a reason when issuing a notice), the status form (Are you in a safe location? What do you have? Medical attention? Transportation?), and the resident's safety plan.
 3. Submissions are saved per household per notice (`EvacuationResponse`; resubmitting updates it). The admin page lists responses live and highlights households that are not safe, need medical attention, or lack transportation.
 4. Staff end the evacuation with **End evacuation**; residents return to the questionnaire.
 

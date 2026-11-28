@@ -20,19 +20,24 @@ def test_no_active_notice_by_default():
 
 
 def test_admin_issues_notice_and_resident_sees_it_until_deactivated(admin):
-    res = admin.post("/api/admin/notices/", {"title": "Wildfire", "message": "Leave now"}, format="json")
+    res = admin.post("/api/admin/notices/", {"title": "Wildfire", "reason": "Fire near Elm Rd", "message": "Leave now"}, format="json")
     assert res.status_code == 201 and res.data["is_active"]
     seen = APIClient().get("/api/notices/active/").data
-    assert seen["title"] == "Wildfire"
+    assert seen["title"] == "Wildfire" and seen["reason"] == "Fire near Elm Rd"
     admin.post(f"/api/admin/notices/{res.data['id']}/deactivate/")
     assert not APIClient().get("/api/notices/active/").data
 
 
 def test_new_notice_replaces_previous_active_one(admin):
-    admin.post("/api/admin/notices/", {"title": "A"}, format="json")
-    admin.post("/api/admin/notices/", {"title": "B"}, format="json")
+    admin.post("/api/admin/notices/", {"title": "A", "reason": "r"}, format="json")
+    admin.post("/api/admin/notices/", {"title": "B", "reason": "r"}, format="json")
     assert EvacuationNotice.objects.filter(is_active=True).count() == 1
     assert APIClient().get("/api/notices/active/").data["title"] == "B"
+
+
+def test_notice_requires_a_reason(admin):
+    res = admin.post("/api/admin/notices/", {"title": "A"}, format="json")
+    assert res.status_code == 400 and "reason" in res.data
 
 
 def test_residents_cannot_manage_notices():
@@ -43,7 +48,7 @@ def test_resident_response_saved_per_notice_and_updatable(admin):
     token = create_household()["access_token"]
     resident = resident_client(token)
     assert resident.put("/api/notices/active/response/", FORM, format="json").status_code == 404
-    notice = admin.post("/api/admin/notices/", {"title": "Flood"}, format="json").data
+    notice = admin.post("/api/admin/notices/", {"title": "Flood", "reason": "r"}, format="json").data
     assert resident.get("/api/notices/active/response/").data is None
     assert resident.put("/api/notices/active/response/", FORM, format="json").status_code == 200
     resident.put("/api/notices/active/response/", {**FORM, "is_safe": False}, format="json")
@@ -52,14 +57,14 @@ def test_resident_response_saved_per_notice_and_updatable(admin):
 
 
 def test_response_requires_valid_household_token(admin):
-    admin.post("/api/admin/notices/", {"title": "Flood"}, format="json")
+    admin.post("/api/admin/notices/", {"title": "Flood", "reason": "r"}, format="json")
     assert APIClient().put("/api/notices/active/response/", FORM, format="json").status_code == 404
 
 
 def test_admin_sees_responses_with_attention_flags(admin):
     ok = resident_client(create_household()["access_token"])
     bad = resident_client(create_household()["access_token"])
-    notice = admin.post("/api/admin/notices/", {"title": "Fire"}, format="json").data
+    notice = admin.post("/api/admin/notices/", {"title": "Fire", "reason": "r"}, format="json").data
     ok.put("/api/notices/active/response/", FORM, format="json")
     bad.put("/api/notices/active/response/", {**FORM, "is_safe": False, "has_transportation": False}, format="json")
     rows = admin.get(f"/api/admin/notices/{notice['id']}/responses/").data

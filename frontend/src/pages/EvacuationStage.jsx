@@ -62,11 +62,12 @@ export default function EvacuationStage({ notice }) {
       <div className="alert" role="alert">
         <span className="eyebrow">Evacuation alert</span>
         <h1>{notice.title}</h1>
+        {notice.reason && <p className="alert-reason"><strong>Why you are being evacuated:</strong> {notice.reason}</p>}
         {notice.message && <p>{notice.message}</p>}
       </div>
       <h2>Check in</h2>
       <form onSubmit={submit}>
-        <YesNo legend="Are you safe?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
+        <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
         <fieldset>
           <legend>What do you have?</legend>
           <label><input type="checkbox" checked={form.has_food} onChange={(e) => set({ has_food: e.target.checked })} />Food</label>

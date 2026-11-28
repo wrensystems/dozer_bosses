@@ -63,7 +63,7 @@ export async function saveMyEvacuationResponse(form) {
   }
 }
 export const listNotices = () => api("/admin/notices/");
-export const createNotice = (title, message) =>
-  api("/admin/notices/", { method: "POST", body: { title, message } });
+export const createNotice = (title, reason, message) =>
+  api("/admin/notices/", { method: "POST", body: { title, reason, message } });
 export const deactivateNotice = (id) => api(`/admin/notices/${id}/deactivate/`, { method: "POST" });
 export const listNoticeResponses = (id) => api(`/admin/notices/${id}/responses/`);

@@ -37,11 +37,12 @@ beforeEach(() => {
 });
 
 test("an active notice switches the resident app into the evacuation stage with the form and plan", async () => {
-  notice = { id: 5, title: "Wildfire", message: "Leave via Route 9" };
+  notice = { id: 5, title: "Wildfire", reason: "Fire moving toward Elm Rd", message: "Leave via Route 9" };
   renderApp();
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(/evacuation alert/i);
-  expect(screen.getByText("Are you safe?")).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent("Fire moving toward Elm Rd");
+  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
 });
@@ -59,7 +60,7 @@ test("submitting the status form saves answers for the notice", async () => {
   expect(submit).toBeDisabled();
   const group = (legend) => screen.getByText(legend).closest("fieldset");
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
-  pick("Are you safe?", "No");
+  pick("Are you in a safe location?", "No");
   fireEvent.click(screen.getByLabelText("Water"));
   pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "No");
