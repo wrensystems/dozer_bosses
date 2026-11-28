@@ -38,7 +38,7 @@ test("review shows unsaved answers, flags incomplete sections, and Edit returns 
   fireEvent.change(await screen.findByLabelText("Primary contact name"), { target: { value: "David T" } });
   fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
 
-  const review = screen.getByRole("region", { name: /your information/i });
+  const review = screen.getByRole("region", { name: /review my information/i });
   expect(within(review).getByText("David T")).toBeInTheDocument();
   expect(within(review).getAllByText("Needs info").length).toBeGreaterThan(0);
   expect(within(review).getByRole("button", { name: /save & finish/i })).toBeDisabled();
@@ -87,4 +87,9 @@ test("only steps with data are filled; empty ones stay white", async () => {
   const after = screen.getAllByRole("button", { name: /^Step \d+:/ });
   expect(after[0].className).toMatch(/done/);
   expect(after.filter((d) => d.className.includes("done"))).toHaveLength(1);
+});
+
+test("the step title is marked sticky in the questionnaire", () => {
+  renderSurvey();
+  expect(screen.getByText(/Step 1 of/).closest("p")).toHaveClass("sticky-title");
 });

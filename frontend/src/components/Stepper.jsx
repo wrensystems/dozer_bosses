@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { STEPS, stepStatus } from "../pages/onboarding/surveyModel.js";
 
 // Horizontal progress stepper: filled+check = done, ringed = current, muted = upcoming.
-export default function Stepper({ current, data, reached, onSelect }) {
+export default function Stepper({ current, data, reached, onSelect, stickyTitle = true }) {
   const currentRef = useRef(null);
   useEffect(() => {
     currentRef.current?.scrollIntoView?.({ inline: "center", block: "nearest" });
@@ -11,6 +11,7 @@ export default function Stepper({ current, data, reached, onSelect }) {
   const lastDone = STEPS.reduce((n, _, i) => (stepStatus(i, data, reached) === "done" ? i : n), -1);
   const fill = (Math.max(lastDone, 0) / (STEPS.length - 1)) * 100;
   return (
+    <>
     <nav className="stepper" aria-label="Questionnaire progress">
       <ol>
         <li className="stepper-line" aria-hidden="true"><span style={{ width: `${fill}%` }} /></li>
@@ -34,10 +35,11 @@ export default function Stepper({ current, data, reached, onSelect }) {
           );
         })}
       </ol>
-      <p className="stepper-label">
-        <span className="eyebrow">Step {current + 1} of {STEPS.length}</span>
-        {STEPS[current].group ? `${STEPS[current].group}: ` : ""}{STEPS[current].title}
-      </p>
     </nav>
+    <p className={`stepper-label${stickyTitle ? " sticky-title" : ""}`}>
+      <span className="eyebrow">Step {current + 1} of {STEPS.length}</span>
+      {STEPS[current].group ? `${STEPS[current].group}: ` : ""}{STEPS[current].title}
+    </p>
+    </>
   );
 }

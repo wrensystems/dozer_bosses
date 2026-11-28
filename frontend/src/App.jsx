@@ -12,18 +12,13 @@ import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import Notices from "./pages/admin/Notices.jsx";
 import EvacuationStage from "./pages/EvacuationStage.jsx";
 import Shell from "./components/Shell.jsx";
+import { EVACUATION_SCENARIO } from "./config/evacuationScenario.js";
 import useActiveNotice from "./hooks/useActiveNotice.js";
 
 // Spelling is intentional: this is the URL the team asked for.
 const SURVEY_PATH = "/initalSurvey";
 const WELCOME_PATH = "/welcomeScreen";
 const EVACUATION_PATH = "/evacuation";
-const SAMPLE_NOTICE = {
-  id: 0,
-  title: "Evacuation order (sample)",
-  reason: "Example: a wildfire is moving toward your neighbourhood and leaving now is the safest option.",
-  message: "Example: follow your evacuation route to your muster point.",
-};
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -47,7 +42,7 @@ export default function App() {
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
-      <Route path={EVACUATION_PATH} element={<EvacuationStage notice={SAMPLE_NOTICE} preview />} />
+      <Route path={EVACUATION_PATH} element={<EvacuationStage notice={EVACUATION_SCENARIO} preview />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />

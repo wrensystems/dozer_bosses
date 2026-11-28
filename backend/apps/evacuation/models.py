@@ -1,7 +1,9 @@
 import uuid
 
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Household(models.Model):
@@ -147,23 +149,84 @@ class EvacuationNotice(models.Model):
         return f"{self.title} ({'active' if self.is_active else 'ended'})"
 
 
-class EvacuationResponse(models.Model):
-    """A household's status check-in for one notice (the in-evacuation form)."""
+class AccountedForMixin(models.Model):
+    """Who the resident ticked as accounted for. `family_roster` is every name offered at submit time."""
 
-    notice = models.ForeignKey(EvacuationNotice, on_delete=models.CASCADE, related_name="responses")
-    household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="evacuation_responses")
-    is_safe = models.BooleanField()
+    family_roster = models.JSONField(default=list, blank=True)
+    family_accounted = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def not_accounted(self):
+        remaining = list(self.family_accounted)
+        missing = []
+        for name in self.family_roster:
+            if name in remaining:
+                remaining.remove(name)
+            else:
+                missing.append(name)
+        return missing
+
+    @property
+    def accounted_summary(self):
+        total = len(self.family_roster)
+        return f"{total - len(self.not_accounted)} of {total} accounted" if total else ""
+
+
+class DeviceCheckIn(AccountedForMixin):
+    """Latest check-in answers from a device (its anonymous household), saved even when no notice is active."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="device_checkin")
+    needs_emergency_services = models.BooleanField()
+    mock_911_at = models.DateTimeField(null=True, blank=True, help_text="When the on-screen MOCK 911 call ran. Nobody is actually called.")
     has_food = models.BooleanField(default=False)
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
     has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
+    @property
+    def needs_attention(self):
+        return self.needs_emergency_services or self.needs_medical or (not self.has_transportation)
+
+
+class SharedLocation(models.Model):
+    """A location the resident explicitly chose to share with local governments. Saved only after confirmation."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="shared_location")
+    latitude = models.FloatField(validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(validators=[MinValueValidator(-180), MaxValueValidator(180)])
+    accuracy_m = models.FloatField(null=True, blank=True)
+    consent = models.BooleanField(default=True)
+    captured_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class EvacuationResponse(AccountedForMixin):
+    """A household's status check-in for one notice (the in-evacuation form)."""
+
+    notice = models.ForeignKey(EvacuationNotice, on_delete=models.CASCADE, related_name="responses")
+    household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="evacuation_responses")
+    needs_emergency_services = models.BooleanField()
+    mock_911_at = models.DateTimeField(null=True, blank=True, help_text="When the on-screen MOCK 911 call ran. Nobody is actually called.")
+    has_food = models.BooleanField(default=False)
+    has_water = models.BooleanField(default=False)
+    needs_medical = models.BooleanField(default=False)
+    has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(AccountedForMixin.Meta):
+        abstract = False
         constraints = [
             models.UniqueConstraint(fields=["notice", "household"], name="one_response_per_notice")
         ]
 
     @property
     def needs_attention(self):
-        return (not self.is_safe) or self.needs_medical or (not self.has_transportation)
+        return self.needs_emergency_services or self.needs_medical or (not self.has_transportation)

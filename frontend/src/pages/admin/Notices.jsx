@@ -54,7 +54,7 @@ export default function Notices() {
         <div className="alert">
           <span className="eyebrow">Active evacuation</span>
           <h2>{active.title}</h2>
-          <p><strong>Why:</strong> {active.reason}</p>
+          <p>{active.reason}</p>
           {active.message && <p>{active.message}</p>}
           <button className="btn btn-danger" onClick={end}>End evacuation</button>
         </div>
@@ -70,17 +70,19 @@ export default function Notices() {
         <>
           <h2>Responses ({responses.length})</h2>
           <div className="table-wrap"><table>
-            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Safe</th><th>Food</th><th>Water</th><th>Medical</th><th>Transport</th></tr></thead>
+            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Ate recently</th><th>Drank recently</th><th>Transport</th><th>Using route</th><th>Family &amp; pets accounted</th><th>Location</th></tr></thead>
             <tbody>
               {responses.map((r) => (
                 <tr key={r.id} className={r.needs_attention ? "flag" : ""}>
                   <td><Link to={`/admin/households/${r.household_id}`}>{r.contact_name || `#${r.household_id}`}</Link></td>
                   <td>{r.phone}</td><td>{r.street_address}</td>
-                  <td>{r.is_safe ? "Yes" : "NO"}</td>
+                  <td>{r.needs_emergency_services ? (r.mock_911_at ? "YES (demo 911 call)" : "YES") : "No"}</td>
                   <td>{r.has_food ? "Yes" : "No"}</td>
                   <td>{r.has_water ? "Yes" : "No"}</td>
-                  <td>{r.needs_medical ? "NEEDS HELP" : "No"}</td>
                   <td>{r.has_transportation ? "Yes" : "NO"}</td>
+                  <td>{r.using_evacuation_route === null || r.using_evacuation_route === undefined ? "Not answered" : r.using_evacuation_route ? "Yes" : "NO"}</td>
+                  <td>{r.accounted_summary ? <>{r.accounted_summary}{r.not_accounted.length > 0 && <><br />Missing: {r.not_accounted.join(", ")}</>}</> : "Not answered"}</td>
+                  <td>{r.location ? `${r.location.latitude.toFixed(5)}, ${r.location.longitude.toFixed(5)}` : "Not shared"}</td>
                 </tr>
               ))}
             </tbody>

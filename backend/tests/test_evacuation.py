@@ -6,7 +6,7 @@ from apps.evacuation.models import EvacuationNotice
 from tests.test_households import auth_client, create_household, resident_client
 
 pytestmark = pytest.mark.django_db
-FORM = {"is_safe": True, "has_food": True, "has_water": False, "needs_medical": False, "has_transportation": True}
+FORM = {"needs_emergency_services": False, "has_food": True, "has_water": False, "needs_medical": False, "has_transportation": True}
 
 
 @pytest.fixture
@@ -51,8 +51,8 @@ def test_resident_response_saved_per_notice_and_updatable(admin):
     notice = admin.post("/api/admin/notices/", {"title": "Flood", "reason": "r"}, format="json").data
     assert resident.get("/api/notices/active/response/").data is None
     assert resident.put("/api/notices/active/response/", FORM, format="json").status_code == 200
-    resident.put("/api/notices/active/response/", {**FORM, "is_safe": False}, format="json")
-    assert resident.get("/api/notices/active/response/").data["is_safe"] is False
+    resident.put("/api/notices/active/response/", {**FORM, "needs_emergency_services": True}, format="json")
+    assert resident.get("/api/notices/active/response/").data["needs_emergency_services"] is True
     assert EvacuationNotice.objects.get(pk=notice["id"]).responses.count() == 1
 
 
@@ -66,7 +66,7 @@ def test_admin_sees_responses_with_attention_flags(admin):
     bad = resident_client(create_household()["access_token"])
     notice = admin.post("/api/admin/notices/", {"title": "Fire", "reason": "r"}, format="json").data
     ok.put("/api/notices/active/response/", FORM, format="json")
-    bad.put("/api/notices/active/response/", {**FORM, "is_safe": False, "has_transportation": False}, format="json")
+    bad.put("/api/notices/active/response/", {**FORM, "needs_emergency_services": True, "has_transportation": False}, format="json")
     rows = admin.get(f"/api/admin/notices/{notice['id']}/responses/").data
     assert {r["needs_attention"] for r in rows} == {True, False}
     assert rows[0]["needs_attention"] is True  # most recent first, here the unsafe one
@@ -78,3 +78,93 @@ def test_extended_safety_plan_round_trips():
     token = create_household({"safety_plan": plan})["access_token"]
     got = resident_client(token).get("/api/households/me/").data["safety_plan"]
     assert all(got[k] == v for k, v in plan.items())
+
+
+def test_device_checkin_saved_without_notice_prefilled_and_updatable():
+    client = resident_client(create_household()["access_token"])
+    assert client.get("/api/households/me/checkin/").data is None
+    assert client.put("/api/households/me/checkin/", FORM, format="json").status_code == 200
+    client.put("/api/households/me/checkin/", {**FORM, "needs_emergency_services": True}, format="json")
+    assert client.get("/api/households/me/checkin/").data["needs_emergency_services"] is True
+    assert APIClient().put("/api/households/me/checkin/", FORM, format="json").status_code in (401, 403, 404)
+
+
+def test_admin_reads_device_checkins_linked_to_device_id(admin):
+    token = create_household()["access_token"]
+    resident_client(token).put("/api/households/me/checkin/", {**FORM, "needs_medical": True}, format="json")
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["device_id"] == token and rows[0]["needs_attention"] is True
+    assert APIClient().get("/api/admin/checkins/").status_code in (401, 403)
+
+
+def test_mock_911_call_is_recorded_for_admins_only_when_services_needed(admin):
+    token = create_household()["access_token"]
+    client = resident_client(token)
+    sent = {**FORM, "needs_emergency_services": True, "mock_911_requested": True}
+    assert client.put("/api/households/me/checkin/", sent, format="json").data["mock_911_at"]
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["mock_911_at"] and rows[0]["device_id"] == token
+    # Residents cannot forge the timestamp, and answering "No" clears it.
+    client.put("/api/households/me/checkin/", {**FORM, "mock_911_at": "2020-01-01T00:00:00Z"}, format="json")
+    assert client.get("/api/households/me/checkin/").data["mock_911_at"] is None
+
+
+def test_location_is_saved_only_with_explicit_consent_and_exposed_to_admins(admin):
+    token = create_household({"contact_name": "Sam", "phone": "555-1234"})["access_token"]
+    client = resident_client(token)
+    client.put("/api/households/me/checkin/", FORM, format="json")
+    spot = {"latitude": 53.85, "longitude": -113.11, "accuracy_m": 20.5}
+    assert client.put("/api/households/me/location/", spot, format="json").status_code == 400
+    assert client.put("/api/households/me/location/", {**spot, "consent": False}, format="json").status_code == 400
+    assert client.get("/api/households/me/location/").data is None
+    assert client.put("/api/households/me/location/", {**spot, "consent": True}, format="json").status_code == 200
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["device_id"] == token and rows[0]["phone"] == "555-1234"
+    assert rows[0]["location"]["latitude"] == 53.85 and rows[0]["location"]["captured_at"]
+    assert client.put("/api/households/me/location/", {**spot, "latitude": 200, "consent": True}, format="json").status_code == 400
+    assert client.delete("/api/households/me/location/").status_code == 204
+    assert client.get("/api/households/me/location/").data is None
+
+
+def test_using_evacuation_route_is_stored_and_old_rows_stay_unanswered(admin):
+    token = create_household({})["access_token"]
+    client = resident_client(token)
+    assert client.put("/api/households/me/checkin/", FORM, format="json").data["using_evacuation_route"] is None
+    assert client.put("/api/households/me/checkin/", {**FORM, "using_evacuation_route": True}, format="json").data["using_evacuation_route"] is True
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["using_evacuation_route"] is True
+
+
+def test_family_accounted_summary_and_missing_names_for_admins(admin):
+    client = resident_client(create_household({"contact_name": "Dana"})["access_token"])
+    old = client.put("/api/households/me/checkin/", FORM, format="json").data
+    assert old["family_roster"] == [] and old["accounted_summary"] == ""
+    body = {**FORM, "family_roster": ["Dana", "Rose", "Biscuit (dog)"], "family_accounted": ["Dana", "Biscuit (dog)"]}
+    saved = client.put("/api/households/me/checkin/", body, format="json").data
+    assert saved["family_accounted"] == ["Dana", "Biscuit (dog)"]
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["accounted_summary"] == "2 of 3 accounted" and rows[0]["not_accounted"] == ["Rose"]
+
+
+UI_CHECKIN = {
+    "needs_emergency_services": False, "has_food": False, "has_water": True,
+    "needs_medical": False, "has_transportation": True, "mock_911_requested": False,
+}
+
+
+def test_check_in_accepts_exact_ui_payload_and_its_own_echo():
+    """Submit sends this payload (no needs_medical question, eat/drink fields); re-submitting the echoed row must also work."""
+    client = resident_client(create_household({})["access_token"])
+    first = client.put("/api/households/me/checkin/", UI_CHECKIN, format="json")
+    assert first.status_code == 200
+    echoed = client.put("/api/households/me/checkin/", {**first.data, **UI_CHECKIN}, format="json")
+    assert echoed.status_code == 200 and echoed.data["has_water"] is True
+
+
+def test_check_in_without_a_known_household_is_404_so_the_client_can_recreate_it():
+    assert APIClient().put("/api/households/me/checkin/", UI_CHECKIN, format="json").status_code == 404

@@ -32,3 +32,15 @@ test("/safetyPlan shows the saved plan with edit links", async () => {
   fireEvent.click(screen.getAllByRole("button", { name: /^Edit/ })[0]);
   expect(localStorage.getItem("evac_survey_step")).toBe("6");
 });
+
+test("the safety plan is a checklist whose ticks persist per device", async () => {
+  localStorage.setItem("evac_household_token", "tok");
+  const { unmount } = render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await screen.findByText("Town hall");
+  expect(screen.queryByText(/ done$/)).toBeNull();
+  fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  unmount();
+  render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  await screen.findByText("Town hall");
+  expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
+});

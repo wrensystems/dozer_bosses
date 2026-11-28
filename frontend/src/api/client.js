@@ -62,6 +62,20 @@ export async function saveMyEvacuationResponse(form) {
     return api("/notices/active/response/", { method: "PUT", body: form });
   }
 }
+export const getMyCheckIn = () => (getHouseholdToken() ? api("/households/me/checkin/") : Promise.resolve(null));
+export async function saveMyCheckIn(form) {
+  if (!getHouseholdToken()) await saveMyHousehold({});
+  try {
+    return await api("/households/me/checkin/", { method: "PUT", body: form });
+  } catch (e) {
+    if (e.status !== 404 || !getHouseholdToken()) throw e;
+    setHouseholdToken(null);
+    await saveMyHousehold({});
+    return api("/households/me/checkin/", { method: "PUT", body: form });
+  }
+}
+export const saveMyLocation = (location) => api("/households/me/location/", { method: "PUT", body: location });
+export const listCheckIns = () => api("/admin/checkins/");
 export const listNotices = () => api("/admin/notices/");
 export const createNotice = (title, reason, message) =>
   api("/admin/notices/", { method: "POST", body: { title, reason, message } });
