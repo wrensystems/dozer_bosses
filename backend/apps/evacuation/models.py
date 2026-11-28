@@ -165,7 +165,7 @@ class EvacuationNotice(models.Model):
 
 
 class SmsMessage(models.Model):
-    """MOCK SMS: recorded for the demo, never sent through a real provider."""
+    """SMS recorded for the demo. Residents are never texted; at most one real text goes to the operator's own demo phone."""
 
     body = models.TextField()
     sender = models.ForeignKey(
@@ -173,6 +173,9 @@ class SmsMessage(models.Model):
     )
     area_polygon = models.JSONField(null=True, blank=True)
     skipped_no_phone = models.PositiveIntegerField(default=0)
+    # "mock" = recorded only; "sent"/"failed" = one real text to the operator's demo phone was attempted.
+    delivery_status = models.CharField(max_length=10, default="mock")
+    delivery_detail = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -42,6 +42,7 @@ beforeEach(() => {
   localStorage.setItem("evac_user", JSON.stringify({ username: "commander", is_staff: true, is_incident_commander: true }));
   vi.spyOn(client, "getMapHouseholds").mockResolvedValue(HOMES);
   vi.spyOn(client, "listSms").mockResolvedValue([]);
+  vi.spyOn(client, "getSmsConfig").mockResolvedValue({ real: false, demo_phone: "" });
   vi.spyOn(window, "confirm").mockReturnValue(true);
 });
 afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); window.history.replaceState({}, "", "/"); });
@@ -123,4 +124,36 @@ test("undo removes the last point while drawing", async () => {
   click(52.86, -118.07);
   fireEvent.click(screen.getByRole("button", { name: "Undo last point" }));
   expect(screen.getByTestId("polygon")).toHaveTextContent("1");
+});
+
+async function drawAndSms() {
+  open();
+  await screen.findAllByTestId("marker");
+  fireEvent.click(screen.getByRole("button", { name: "Draw area" }));
+  [[52.86, -118.09], [52.86, -118.07], [52.88, -118.07]].forEach(([a, b]) => click(a, b));
+  fireEvent.click(await screen.findByRole("button", { name: "Finish area" }));
+  fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Leave now" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send SMS" }));
+}
+
+test("real SMS mode is labelled and shows delivery", async () => {
+  vi.spyOn(client, "getSmsConfig").mockResolvedValue({ real: true, demo_phone: "***9864" });
+  vi.spyOn(client, "sendToArea").mockResolvedValue({
+    action: "sms", mock: false, delivery_status: "sent", delivery_detail: "Twilio status: queued",
+    recipient_count: 1, sms_sent: 1, skipped_no_phone: 0, households: [HOMES[0]],
+  });
+  await drawAndSms();
+  expect(screen.getAllByText(/Real SMS will be sent to your demo phone/).length).toBeGreaterThan(0);
+  expect(await screen.findByText(/Real SMS delivered to your demo phone/)).toBeInTheDocument();
+  expect(screen.queryByText(/DEMO – mock SMS, nothing was actually sent/)).toBeNull();
+});
+
+test("real SMS provider error is shown", async () => {
+  vi.spyOn(client, "getSmsConfig").mockResolvedValue({ real: true, demo_phone: "***9864" });
+  vi.spyOn(client, "sendToArea").mockResolvedValue({
+    action: "sms", mock: false, delivery_status: "failed", delivery_detail: "Twilio error: Unverified number",
+    recipient_count: 1, sms_sent: 1, skipped_no_phone: 0, households: [HOMES[0]],
+  });
+  await drawAndSms();
+  expect(await screen.findByText(/Real SMS failed: Twilio error: Unverified number/)).toBeInTheDocument();
 });

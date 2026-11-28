@@ -51,6 +51,7 @@ On the admin dashboard, a large **Send Notice** bar is shown only to **Incident 
 **Send notice map (Jasper wildfire example):** a Leaflet + OpenStreetMap map (no API key; tiles load from tile.openstreetmap.org in the browser) centred on Jasper, Alberta (52.8737, -118.0814) shows every geocoded household. `seed_jasper` creates 52 clearly fake households ("... (MOCK)", `780-555-xxxx` phones, `@mock.invalid` emails, real Jasper street names, made-up numbers) around the townsite and a few outlying homes (Pyramid Lake Rd, Hwy 93 S, Hwy 16 E); it is idempotent. Households have `latitude`/`longitude` (migration 0012; set by admins or seed data, never by residents; there is no live geocoder yet). Press **Draw area**, click the map to add points, **Finish area**; homes inside turn red and are counted (client-side preview; the server repeats the point-in-polygon check on send). Then either:
 - **Send evacuation notice**: creates an `EvacuationNotice` scoped to those households (`area_polygon`, `households`; unscoped notices still go to everyone). Only the targeted households' `GET /api/notices/active/` (with their `X-Household-Token`) returns it, so only they enter `/evacuation`. One notice is active at a time, so it replaces the previous one.
 - **Send mock SMS**: records an `SmsMessage` with one `SmsRecipient` per home that has a phone (household phone, else alternate); homes without one are counted in `skipped_no_phone`. This is a **mock**: no SMS provider is called, the UI shows "DEMO – mock SMS" with the recipient list and a log.
+  By default it stays mock. To send a real text to your own phone, see [Real SMS to your demo phone](#real-sms-to-your-demo-phone).
 
 API (Incident Commander only): `GET /api/admin/map/households/`, `POST /api/admin/send-to-area/` (`{polygon: [[lat, lng], ...], action: "notice"|"sms", title, reason, message}`), `GET /api/admin/sms/`. Run `docker compose up --build` to apply migrations to both the live and Jasper databases and initialize the exercise.
 
@@ -101,6 +102,19 @@ A floating **Help** button is shown on every screen (resident, evacuation stage 
 
 ### Look and feel
 All screens share one theme: design tokens (colours, fonts) live at the top of `frontend/src/styles.css`, and `frontend/src/components/Shell.jsx` provides the common header/footer. Use the `btn`, `btn-secondary`, `btn-danger`, `alert`, `notice` and `table-wrap` classes for new UI so it stays consistent.
+
+## Real SMS to your demo phone
+
+Optional. By default "Send mock SMS" only records messages. With the settings below it still records every mock resident as usual but sends **one real text, only to `SMS_REAL_TEST_NUMBER`** (body: `[IAPGo demo] <message> (would reach N residents)`). No other number is ever texted; the seeded residents have fake numbers.
+
+1. Create a Twilio account and get the Account SID, Auth Token and a Twilio phone number (or a Messaging Service SID).
+2. Copy `.env.example` to `.env` next to `docker-compose.yml` (git-ignored) and fill in:
+   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` (or `TWILIO_MESSAGING_SERVICE_SID`) and `SMS_REAL_TEST_NUMBER` (your phone in E.164, e.g. `+1XXXXXXXXXX`).
+   Without Docker, export the same variables in the shell that runs `manage.py runserver`.
+3. Rebuild: `docker compose up --build`.
+4. Log in as `commander`; `/admin/send-notice` now shows "Real SMS will be sent to your demo phone" and the button reads "Send SMS". Delivery success or the provider error is shown and stored on the message.
+
+Twilio **trial** accounts can only text verified numbers: verify your phone in the Twilio console (Phone Numbers > Verified Caller IDs) first, and trial messages are prefixed by Twilio. Never commit credentials.
 
 ## API
 - `POST /api/auth/login/` (staff), `GET /api/auth/me/`

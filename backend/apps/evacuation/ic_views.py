@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsIncidentCommander
 
 from .geo import clean_polygon, point_in_polygon
+from . import sms as sms_provider
 from .models import EvacuationNotice, Household, SmsMessage, SmsRecipient
 
 
@@ -94,7 +95,14 @@ class SendToAreaView(APIView):
         SmsRecipient.objects.bulk_create(recipients)
         sms.skipped_no_phone = len(inside) - len(recipients)
         sms.save(update_fields=["skipped_no_phone"])
-        result.update(sms_id=sms.id, sms_sent=len(recipients), skipped_no_phone=sms.skipped_no_phone)
+        if sms_provider.real_enabled():
+            sms.delivery_status, sms.delivery_detail = sms_provider.send_real_test_sms(
+                f"[IAPGo demo] {data['message']} (would reach {len(recipients)} residents)"
+            )
+            sms.save(update_fields=["delivery_status", "delivery_detail"])
+        result.update(sms_id=sms.id, sms_sent=len(recipients), skipped_no_phone=sms.skipped_no_phone,
+                      delivery_status=sms.delivery_status, delivery_detail=sms.delivery_detail)
+        result["mock"] = sms.delivery_status == "mock"
         return Response(result, status=status.HTTP_201_CREATED)
 
 
@@ -107,9 +115,20 @@ class SmsLogView(APIView):
         rows = SmsMessage.objects.prefetch_related("recipients")[:25]
         return Response([
             {
-                "id": m.id, "body": m.body, "created_at": m.created_at, "mock": True,
+                "id": m.id, "body": m.body, "created_at": m.created_at, "mock": m.delivery_status == "mock",
+                "delivery_status": m.delivery_status, "delivery_detail": m.delivery_detail,
                 "recipient_count": len(m.recipients.all()), "skipped_no_phone": m.skipped_no_phone,
                 "recipients": [{"name": r.name, "phone": r.phone} for r in m.recipients.all()],
             }
             for m in rows
         ])
+
+
+class SmsConfigView(APIView):
+    """Whether SMS goes to a real demo phone (never reveals credentials or the full number)."""
+
+    permission_classes = [IsIncidentCommander]
+
+    def get(self, request):
+        cfg = sms_provider.real_config()
+        return Response({"real": cfg is not None, "demo_phone": sms_provider.mask(cfg["to"]) if cfg else ""})

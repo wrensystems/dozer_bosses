@@ -109,3 +109,64 @@ def test_send_validation(ic):
     assert post({"polygon": SQUARE, "action": "notice"}).status_code == 400
     far = [[10, 10], [10, 11], [11, 11]]
     assert post({"polygon": far, "action": "sms", "message": "x"}).status_code == 400
+
+
+# --- real SMS (Twilio, mocked HTTP) ---
+import io
+import json
+import urllib.error
+from unittest import mock
+
+TWILIO_ENV = {
+    "TWILIO_ACCOUNT_SID": "ACtest", "TWILIO_AUTH_TOKEN": "tok",
+    "TWILIO_FROM_NUMBER": "+15550001111", "SMS_REAL_TEST_NUMBER": "+15550002222",
+}
+
+
+def sms_payload():
+    return {"polygon": SQUARE, "action": "sms", "message": "Leave now"}
+
+
+def test_sms_stays_mock_without_env(ic, monkeypatch):
+    for k in TWILIO_ENV:
+        monkeypatch.delenv(k, raising=False)
+    make("A", 52.87, -118.08)
+    client, _ = ic
+    with mock.patch("urllib.request.urlopen") as net:
+        res = client.post("/api/admin/send-to-area/", sms_payload(), format="json")
+    assert res.status_code == 201 and res.data["mock"] is True and res.data["delivery_status"] == "mock"
+    net.assert_not_called()
+    assert client.get("/api/admin/sms/config/").data == {"real": False, "demo_phone": ""}
+
+
+def test_real_sms_texts_only_the_test_number(ic, monkeypatch):
+    for k, v in TWILIO_ENV.items():
+        monkeypatch.setenv(k, v)
+    make("A", 52.87, -118.08, phone="780-555-0101")
+    make("B", 52.871, -118.081, phone="780-555-0102")
+    client, _ = ic
+    resp = mock.MagicMock()
+    resp.__enter__.return_value.read.return_value = b'{"status": "queued"}'
+    with mock.patch("urllib.request.urlopen", return_value=resp) as net:
+        res = client.post("/api/admin/send-to-area/", sms_payload(), format="json")
+    assert net.call_count == 1
+    req = net.call_args[0][0]
+    from urllib.parse import parse_qs
+    sent = parse_qs(req.data.decode())
+    assert sent["To"] == ["+15550002222"]
+    assert "would reach 2 residents" in sent["Body"][0] and sent["Body"][0].startswith("[IAPGo demo]")
+    assert res.data["mock"] is False and res.data["delivery_status"] == "sent" and res.data["sms_sent"] == 2
+    assert client.get("/api/admin/sms/config/").data == {"real": True, "demo_phone": "***2222"}
+
+
+def test_real_sms_provider_error_is_recorded(ic, monkeypatch):
+    for k, v in TWILIO_ENV.items():
+        monkeypatch.setenv(k, v)
+    make("A", 52.87, -118.08)
+    client, _ = ic
+    err = urllib.error.HTTPError("u", 400, "bad", {}, io.BytesIO(json.dumps({"message": "Unverified number"}).encode()))
+    with mock.patch("urllib.request.urlopen", side_effect=err):
+        res = client.post("/api/admin/send-to-area/", sms_payload(), format="json")
+    assert res.status_code == 201 and res.data["delivery_status"] == "failed"
+    assert "Unverified number" in res.data["delivery_detail"]
+    assert SmsMessage.objects.get().delivery_status == "failed"

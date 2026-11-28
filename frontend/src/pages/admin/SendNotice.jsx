@@ -3,7 +3,7 @@ import { Link } from "../../utils/scenarioRouter.jsx";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { getMapHouseholds, listSms, sendToArea } from "../../api/client.js";
+import { getMapHouseholds, getSmsConfig, listSms, sendToArea } from "../../api/client.js";
 import { pointInPolygon } from "../../lib/geo.js";
 
 // Jasper, Alberta: the example incident (July 2024 wildfire) the demo residents are seeded around.
@@ -69,6 +69,7 @@ export default function SendNotice() {
   useEffect(() => {
     getMapHouseholds().then(setHomes).catch(() => setError("Could not load resident addresses."));
     listSms().then(setLog).catch(() => {});
+    getSmsConfig().then(setSmsConfig).catch(() => {});
   }, []);
 
   const inside = useMemo(
@@ -77,6 +78,7 @@ export default function SendNotice() {
   );
   const insideIds = new Set(inside.map((h) => h.id));
 
+  const [smsConfig, setSmsConfig] = useState({ real: false, demo_phone: "" });
   const startDrawing = () => { setPoints([]); setClosed(false); setDrawing(true); setResult(null); setError(""); };
   const finish = () => { setDrawing(false); setClosed(true); };
   const undo = () => setPoints((prev) => prev.slice(0, -1));
@@ -86,7 +88,9 @@ export default function SendNotice() {
     setError("");
     const label = action === "notice"
       ? `Send an evacuation notice to ${inside.length} homes in this area?`
-      : `Send this mock SMS to ${inside.length} homes in this area?`;
+      : (smsConfig.real
+        ? `Record this SMS for ${inside.length} homes and send ONE real text to your demo phone?`
+        : `Send this mock SMS to ${inside.length} homes in this area?`);
     if (!window.confirm(label)) return;
     try {
       const body = action === "notice"
@@ -152,18 +156,23 @@ export default function SendNotice() {
         </form>
         <form className="entry-form" onSubmit={(e) => { e.preventDefault(); send("sms"); }}>
           <h2>SMS message (demo)</h2>
+          {smsConfig.real
+            ? <p className="demo-tag">Real SMS will be sent to your demo phone ({smsConfig.demo_phone}). Residents are only recorded, never texted.</p>
+            : <p className="demo-tag">DEMO – mock SMS, nothing is actually sent</p>}
           <label>Message<textarea value={sms} onChange={(e) => setSms(e.target.value)} maxLength={480} required /></label>
-          <button type="submit" className="btn btn-primary" disabled={!ready}>Send mock SMS</button>
+          <button type="submit" className="btn btn-primary" disabled={!ready}>{smsConfig.real ? "Send SMS" : "Send mock SMS"}</button>
         </form>
       </div>
 
       {result && (
         <section className="send-result" role="status" aria-label="Send result">
-          {result.action === "sms" && <p className="demo-tag">DEMO – mock SMS, nothing was actually sent</p>}
+          {result.action === "sms" && result.mock !== false && <p className="demo-tag">DEMO – mock SMS, nothing was actually sent</p>}
+          {result.action === "sms" && result.delivery_status === "sent" && <p className="demo-tag">Real SMS delivered to your demo phone. {result.delivery_detail}</p>}
+          {result.action === "sms" && result.delivery_status === "failed" && <p className="error" role="alert">Real SMS failed: {result.delivery_detail}. Residents were still recorded.</p>}
           <h2>
             {result.action === "notice"
               ? `Evacuation notice issued to ${result.recipient_count} homes`
-              : `${result.sms_sent} mock SMS messages recorded`}
+              : `${result.sms_sent} ${result.mock === false ? "" : "mock "}SMS messages recorded`}
           </h2>
           {result.action === "sms" && result.skipped_no_phone > 0 && <p>{result.skipped_no_phone} homes had no phone number.</p>}
           <ul>{result.households.map((h) => <li key={h.id}>{h.name} – {h.address}{result.action === "sms" && h.phone ? ` – ${h.phone}` : ""}</li>)}</ul>
