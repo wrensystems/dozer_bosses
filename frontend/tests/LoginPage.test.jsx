@@ -50,7 +50,7 @@ test("welcome screen lists four numbered items", async () => {
 test("help button is available on any page and opens a closable summary", async () => {
   renderAt("/admin/login");
   fireEvent.click(screen.getByRole("button", { name: /help/i }));
-  const dialog = screen.getByRole("dialog", { name: /how evacuation planner helps/i });
+  const dialog = screen.getByRole("dialog", { name: /how IAPGo helps/i });
   expect(dialog.querySelectorAll("li")).toHaveLength(4);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();

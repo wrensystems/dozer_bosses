@@ -1,6 +1,6 @@
 {
-  "name": "Evacuation Planner",
-  "short_name": "Evacuate",
+  "name": "IAPGo",
+  "short_name": "IAPGo",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

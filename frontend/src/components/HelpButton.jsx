@@ -25,7 +25,7 @@ export default function HelpButton() {
       {open && (
         <div className="help-backdrop no-print" onClick={close}>
           <div className="help-panel" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={(e) => e.stopPropagation()}>
-            <h2 id="help-title">How Evacuation Planner helps</h2>
+            <h2 id="help-title">How IAPGo helps</h2>
             <ol>
               {BENEFITS.map(([title, text]) => (
                 <li key={title}><strong>{title}.</strong> {text}</li>

@@ -1,4 +1,4 @@
-# Evacuation Planner
+# IAPGo
 
 Mobile-friendly evacuee app plus an admin web area, React + Django REST.
 
