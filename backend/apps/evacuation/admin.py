@@ -9,6 +9,7 @@ from .models import (
     HouseholdMember,
     Pet,
     SafetyPlan,
+    SharedLocation,
     Vehicle,
 )
 
@@ -55,6 +56,11 @@ class EvacuationNoticeAdmin(admin.ModelAdmin):
     list_display = ("id", "title", "is_active", "created_at", "ended_at")
     list_filter = ("is_active",)
     inlines = [ResponseInline]
+
+
+@admin.register(SharedLocation)
+class SharedLocationAdmin(admin.ModelAdmin):
+    list_display = ("household", "latitude", "longitude", "accuracy_m", "captured_at")
 
 
 @admin.register(DeviceCheckIn)

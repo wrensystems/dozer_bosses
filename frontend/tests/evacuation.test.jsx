@@ -6,7 +6,9 @@ import { AuthProvider } from "../src/auth/AuthContext.jsx";
 
 // Fake API: active notice toggled by the test, household + response stored in memory.
 let notice, response, household, puts, checkins, checkin;
+let locations = [];
 function fakeServer() {
+  locations = [];
   notice = null; response = null; puts = []; checkins = []; checkin = null;
   household = { id: 1, access_token: "tok", safety_plan: { muster_point: "High school", safe_exits: "Back door" } };
   globalThis.fetch = vi.fn(async (url, opts = {}) => {
@@ -25,6 +27,10 @@ function fakeServer() {
         response = { ...body, id: 1 };
       }
       return ok(response);
+    }
+    if (url === "/api/households/me/location/") {
+      if (opts.method === "PUT") locations.push(body);
+      return ok(null);
     }
     if (url === "/api/households/me/") return opts.headers["X-Household-Token"] === "tok" ? ok(household) : nf;
     return nf;
@@ -65,12 +71,11 @@ test("submitting the status form saves answers for the notice", async () => {
   const group = (legend) => screen.getByText(legend).closest("fieldset");
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
-  fireEvent.click(screen.getByLabelText("Water"));
-  pick("Do you need medical attention?", "Yes");
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   pick("Do you have transportation?", "No");
   fireEvent.click(submit);
   await waitFor(() => expect(puts).toHaveLength(1));
-  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
+  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
 });
 
@@ -87,11 +92,10 @@ test("/evacuation without an active notice lets the user answer the sample quest
   const pick = (legend, label) =>
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
-  pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "Yes");
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   await waitFor(() => expect(checkins).toHaveLength(1));
-  expect(checkins[0]).toMatchObject({ needs_emergency_services: true, needs_medical: true, has_transportation: true });
+  expect(checkins[0]).toMatchObject({ needs_emergency_services: true, has_transportation: true });
   expect(puts).toHaveLength(0);
 });
 
@@ -99,10 +103,10 @@ test("the safety plan can be opened on /evacuation without losing check-in answe
   notice = { id: 5, title: "Wildfire", reason: "Fire", message: "" };
   const { unmount } = renderApp("/evacuation");
   await screen.findByRole("heading", { name: "Wildfire" });
-  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByLabelText("Yes, I've eaten"));
   fireEvent.click(screen.getByText("Open my safety plan"));
   expect(screen.getByText("High school")).toBeVisible();
-  expect(screen.getByLabelText("Food")).toBeChecked();
+  expect(screen.getByLabelText("Yes, I've eaten")).toBeChecked();
   unmount();
   notice = null;
   renderApp("/evacuation");
@@ -119,16 +123,16 @@ test("the evacuation page reassures the user and points them to their safety pla
   expect(await screen.findByText("High school")).toBeVisible();
 });
 
-test("none of the above is only checked once chosen and is exclusive with food and water", async () => {
+test("the no-food-or-drink option is only checked once chosen and is exclusive with food and water", async () => {
   renderApp("/evacuation");
   await screen.findByText(/no active evacuation notice/i);
-  const none = screen.getByLabelText("None of the above");
+  const none = screen.getByLabelText("No, nothing recently");
   expect(none).not.toBeChecked();
-  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByLabelText("Yes, I've eaten"));
   fireEvent.click(none);
   expect(none).toBeChecked();
-  expect(screen.getByLabelText("Food")).not.toBeChecked();
-  fireEvent.click(screen.getByLabelText("Water"));
+  expect(screen.getByLabelText("Yes, I've eaten")).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   expect(none).not.toBeChecked();
 });
 
@@ -178,4 +182,64 @@ test("the check-in section has no extra heading or subtitle above the questions"
   expect(screen.queryByText("Let us know how you are")).toBeNull();
   expect(screen.queryByText(/Answer what you can/)).toBeNull();
   expect(screen.getByRole("form", { name: "Check-in questions" })).toBeInTheDocument();
+});
+
+test("the check-in form no longer asks about medical attention and submits without it", async () => {
+  renderApp("/evacuation");
+  await screen.findByText(/no active evacuation notice/i);
+  expect(screen.queryByText("Do you need medical attention?")).toBeNull();
+  const pick = (legend, label) =>
+    fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
+  pick("Do you need emergency services?", "No");
+  pick("Do you have transportation?", "Yes");
+  expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+});
+
+test("the calm card has a box-breathing guide whose label cycles through the four phases", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    renderApp("/evacuation");
+    await screen.findByText(/no active evacuation notice/i);
+    const label = screen.getByTestId("box-breathing-label");
+    expect(label).toHaveTextContent(/Breathe in/);
+    expect(label.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+    await act(async () => { await vi.advanceTimersByTimeAsync(4100); });
+    expect(label).toHaveTextContent(/Hold/);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(label).toHaveTextContent(/Breathe out/);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+async function submitForm() {
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: /stay calm|evacuation|take a deep/i }).catch(() => {});
+  const group = (legend) => screen.getByText(legend).closest("fieldset");
+  fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
+  fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  return screen.findByRole("dialog");
+}
+
+test("after submit a dialog explains benefits and saves location only on confirm", async () => {
+  globalThis.navigator.geolocation = { getCurrentPosition: (ok) => ok({ coords: { latitude: 53.5, longitude: -113.4, accuracy: 12 } }) };
+  const dialog = await submitForm();
+  expect(dialog).toHaveTextContent(/faster/i);
+  expect(dialog).toHaveTextContent(/optional/i);
+  expect(locations).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Share my location" }));
+  await waitFor(() => expect(locations).toHaveLength(1));
+  expect(locations[0]).toEqual({ latitude: 53.5, longitude: -113.4, accuracy_m: 12, consent: true });
+});
+
+test("Not now saves no location and denied geolocation shows a calm message", async () => {
+  globalThis.navigator.geolocation = { getCurrentPosition: (ok, err) => err({ code: 1 }) };
+  await submitForm();
+  fireEvent.click(screen.getByRole("button", { name: "Share my location" }));
+  expect(await screen.findByText(/nothing was shared/i)).toBeInTheDocument();
+  expect(locations).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

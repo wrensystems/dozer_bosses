@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import {
   getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
+import BoxBreathing from "../components/BoxBreathing.jsx";
+import LocationShareDialog from "../components/LocationShareDialog.jsx";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
 const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
@@ -29,12 +31,13 @@ function PhoneIcon({ ringing }) {
 }
 
 export default function EvacuationStage({ notice, preview = false }) {
-  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
+  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [noneChosen, setNoneChosen] = useState(false);
   // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
   const [countdown, setCountdown] = useState(null);
   const [mockCalled, setMockCalled] = useState(false);
+  const [askLocation, setAskLocation] = useState(false);
 
   useEffect(() => {
     if (countdown === null) return undefined;
@@ -75,7 +78,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = form.needs_emergency_services !== null && form.needs_medical !== null && form.has_transportation !== null;
+  const complete = form.needs_emergency_services !== null && form.has_transportation !== null;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -83,6 +86,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     try {
       setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, mock_911_requested: mockCalled }));
       setSubmitted(true);
+      setAskLocation(true);
     } catch {
       setError("We could not send your answers just yet. Please try again.");
     }
@@ -114,6 +118,7 @@ export default function EvacuationStage({ notice, preview = false }) {
       <section className="calm-card" aria-label="A moment to breathe">
         <h2>Stay calm. Take a deep breath.</h2>
         <p>You have a plan, and you are not alone. Breathe in slowly, breathe out, then focus on your safety plan one step at a time.</p>
+        <BoxBreathing />
         <details className="plan-toggle">
           <summary>Open my safety plan</summary>
           <SafetyPlanView plan={plan} pets={pets} checklist />
@@ -138,21 +143,21 @@ export default function EvacuationStage({ notice, preview = false }) {
           </div>
         )}
         <fieldset>
-          <legend>What do you have?</legend>
-          <label><input type="checkbox" checked={form.has_food} onChange={(e) => { setNoneChosen(false); set({ has_food: e.target.checked }); }} />Food</label>
-          <label><input type="checkbox" checked={form.has_water} onChange={(e) => { setNoneChosen(false); set({ has_water: e.target.checked }); }} />Water</label>
+          <legend>Have you had something to eat/drink recently?</legend>
+          <label><input type="checkbox" checked={form.has_food} onChange={(e) => { setNoneChosen(false); set({ has_food: e.target.checked }); }} />Yes, I've eaten</label>
+          <label><input type="checkbox" checked={form.has_water} onChange={(e) => { setNoneChosen(false); set({ has_water: e.target.checked }); }} />Yes, I've had water or drinks</label>
           <label>
             <input type="checkbox" checked={none} onChange={() => { setNoneChosen(true); set({ has_food: false, has_water: false }); }} />
-            None of the above
+            No, nothing recently
           </label>
         </fieldset>
-        <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
         <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
         </fieldset>
       </form>
+    {askLocation && <LocationShareDialog onClose={() => setAskLocation(false)} />}
     </div>
   );
 }

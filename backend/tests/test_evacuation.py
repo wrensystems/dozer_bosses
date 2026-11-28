@@ -109,3 +109,21 @@ def test_mock_911_call_is_recorded_for_admins_only_when_services_needed(admin):
     # Residents cannot forge the timestamp, and answering "No" clears it.
     client.put("/api/households/me/checkin/", {**FORM, "mock_911_at": "2020-01-01T00:00:00Z"}, format="json")
     assert client.get("/api/households/me/checkin/").data["mock_911_at"] is None
+
+
+def test_location_is_saved_only_with_explicit_consent_and_exposed_to_admins(admin):
+    token = create_household({"contact_name": "Sam", "phone": "555-1234"})["access_token"]
+    client = resident_client(token)
+    client.put("/api/households/me/checkin/", FORM, format="json")
+    spot = {"latitude": 53.85, "longitude": -113.11, "accuracy_m": 20.5}
+    assert client.put("/api/households/me/location/", spot, format="json").status_code == 400
+    assert client.put("/api/households/me/location/", {**spot, "consent": False}, format="json").status_code == 400
+    assert client.get("/api/households/me/location/").data is None
+    assert client.put("/api/households/me/location/", {**spot, "consent": True}, format="json").status_code == 200
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["device_id"] == token and rows[0]["phone"] == "555-1234"
+    assert rows[0]["location"]["latitude"] == 53.85 and rows[0]["location"]["captured_at"]
+    assert client.put("/api/households/me/location/", {**spot, "latitude": 200, "consent": True}, format="json").status_code == 400
+    assert client.delete("/api/households/me/location/").status_code == 204
+    assert client.get("/api/households/me/location/").data is None
