@@ -88,3 +88,8 @@ test("only steps with data are filled; empty ones stay white", async () => {
   expect(after[0].className).toMatch(/done/);
   expect(after.filter((d) => d.className.includes("done"))).toHaveLength(1);
 });
+
+test("the step title is marked sticky in the questionnaire", () => {
+  renderSurvey();
+  expect(screen.getByText(/Step 1 of/).closest("p")).toHaveClass("sticky-title");
+});

@@ -121,6 +121,10 @@ cd backend && pytest
 cd frontend && npm test
 ```
 
+### Sticky titles
+
+On the questionnaire the current step title (e.g. "Step 4 of 13") stays pinned to the top of the screen while you scroll a long step, and in the "Review my information" panel each section title stays pinned while you scroll through that section.
+
 ### Safety plan checklist
 
 While the `/evacuation` plan dropdown is open, its "Open my safety plan" header stays pinned to the top of the screen as you scroll, so you can close it from anywhere.

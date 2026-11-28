@@ -159,6 +159,9 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .mock-call { margin: 0.75rem 0; padding: 0.9rem 1rem; background: #fff8e6; border: 2px dashed #b7791f; border-radius: var(--radius); }
 .mock-call p { margin: 0 0 0.5rem; }
 .mock-call .btn { margin: 0; }
+.stepper-label.sticky-title, .review-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
+.stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
+.review-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }
 
 label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
