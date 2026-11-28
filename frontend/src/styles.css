@@ -205,3 +205,6 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .safety-plan li { list-style: none; }
 .safety-plan ul { padding-left: 0; }
 @media print { .check-item input { appearance: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.alert-details h2 { margin: 0.75rem 0 0.25rem; font-size: 1.05rem; }
+.alert-details ul { margin: 0; padding-left: 1.2rem; }
+.alert-source { margin: 0.75rem 0 0; }

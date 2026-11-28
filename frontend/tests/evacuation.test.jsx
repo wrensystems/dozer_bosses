@@ -154,6 +154,15 @@ test("answering Yes to emergency services runs a labelled mock 911 countdown tha
 
 test("/evacuation without a notice shows the Edmonton / Redwater scenario, not sample/example text", async () => {
   renderApp("/evacuation");
-  expect(await screen.findByRole("heading", { name: /Edmonton \/ Redwater/ })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /Redwater area/ })).toBeInTheDocument();
   expect(screen.getByRole("alert")).not.toHaveTextContent(/\(sample\)|example:/i);
+});
+
+test("the Redwater scenario lists orders, road closures, reception centres and a dated source", async () => {
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: /Redwater area/ });
+  expect(screen.getByText("Evacuation order area")).toBeInTheDocument();
+  expect(screen.getByText("Road closures")).toBeInTheDocument();
+  expect(screen.getByText(/Morinville Leisure Centre/)).toBeInTheDocument();
+  expect(screen.getByText(/Last updated/)).toHaveTextContent(/2025/);
 });
