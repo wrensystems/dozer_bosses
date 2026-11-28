@@ -66,11 +66,10 @@ test("submitting the status form saves answers for the notice", async () => {
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
   fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
-  pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "No");
   fireEvent.click(submit);
   await waitFor(() => expect(puts).toHaveLength(1));
-  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
+  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
 });
 
@@ -87,11 +86,10 @@ test("/evacuation without an active notice lets the user answer the sample quest
   const pick = (legend, label) =>
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
-  pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "Yes");
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   await waitFor(() => expect(checkins).toHaveLength(1));
-  expect(checkins[0]).toMatchObject({ needs_emergency_services: true, needs_medical: true, has_transportation: true });
+  expect(checkins[0]).toMatchObject({ needs_emergency_services: true, has_transportation: true });
   expect(puts).toHaveLength(0);
 });
 
@@ -178,4 +176,15 @@ test("the check-in section has no extra heading or subtitle above the questions"
   expect(screen.queryByText("Let us know how you are")).toBeNull();
   expect(screen.queryByText(/Answer what you can/)).toBeNull();
   expect(screen.getByRole("form", { name: "Check-in questions" })).toBeInTheDocument();
+});
+
+test("the check-in form no longer asks about medical attention and submits without it", async () => {
+  renderApp("/evacuation");
+  await screen.findByText(/no active evacuation notice/i);
+  expect(screen.queryByText("Do you need medical attention?")).toBeNull();
+  const pick = (legend, label) =>
+    fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
+  pick("Do you need emergency services?", "No");
+  pick("Do you have transportation?", "Yes");
+  expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
