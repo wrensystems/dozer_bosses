@@ -76,7 +76,11 @@ test("a direct load of /evacuation with an active notice shows the evacuation pa
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
 });
 
-test("/evacuation without an active notice redirects to the welcome screen", async () => {
+test("/evacuation without an active notice shows a read-only preview instead of redirecting", async () => {
   renderApp("/evacuation");
-  expect(await screen.findByRole("link", { name: /get started/i })).toBeInTheDocument();
+  expect(await screen.findByText(/no active evacuation notice/i)).toBeInTheDocument();
+  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
+  expect(screen.getByLabelText("Food")).toBeDisabled();
+  expect(puts).toHaveLength(0);
 });

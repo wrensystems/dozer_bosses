@@ -20,7 +20,7 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
-export default function EvacuationStage({ notice }) {
+export default function EvacuationStage({ notice, preview = false }) {
   const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [plan, setPlan] = useState(null);
@@ -28,6 +28,7 @@ export default function EvacuationStage({ notice }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (preview) return;
     getMyEvacuationResponse()
       .then((r) => {
         if (r) {
@@ -37,7 +38,7 @@ export default function EvacuationStage({ notice }) {
       })
       .catch(() => {});
     getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
-  }, [notice.id]);
+  }, [notice.id, preview]);
 
   const none = !form.has_food && !form.has_water;
   const set = (changes) => {
@@ -48,6 +49,7 @@ export default function EvacuationStage({ notice }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (preview) return;
     setError("");
     try {
       setForm(await saveMyEvacuationResponse(form));
@@ -59,6 +61,11 @@ export default function EvacuationStage({ notice }) {
 
   return (
     <div className="page">
+      {preview && (
+        <p className="preview-banner" role="status">
+          <strong>No active evacuation notice.</strong> This is a read-only preview of what you will see if one is issued.
+        </p>
+      )}
       <div className="alert" role="alert">
         <span className="eyebrow">Evacuation alert</span>
         <h1>{notice.title}</h1>
@@ -67,6 +74,7 @@ export default function EvacuationStage({ notice }) {
       </div>
       <h2>Check in</h2>
       <form onSubmit={submit}>
+        <fieldset className="plain" disabled={preview}>
         <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
         <fieldset>
           <legend>What do you have?</legend>
@@ -81,9 +89,10 @@ export default function EvacuationStage({ notice }) {
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={preview || !complete}>Submit</button>
+        </fieldset>
       </form>
-      <SafetyPlanView plan={plan} pets={pets} />
+      {!preview && <SafetyPlanView plan={plan} pets={pets} />}
     </div>
   );
 }

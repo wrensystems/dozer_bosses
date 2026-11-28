@@ -17,6 +17,12 @@ import useActiveNotice from "./hooks/useActiveNotice.js";
 const SURVEY_PATH = "/initalSurvey";
 const WELCOME_PATH = "/welcomeScreen";
 const EVACUATION_PATH = "/evacuation";
+const SAMPLE_NOTICE = {
+  id: 0,
+  title: "Evacuation order (sample)",
+  reason: "Example: a wildfire is moving toward your neighbourhood and leaving now is the safest option.",
+  message: "Example: follow your evacuation route to your muster point.",
+};
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -27,7 +33,7 @@ export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
   const notice = useActiveNotice(!isAdmin);
-  // An active notice sends residents to /evacuation regardless of route; without one that page redirects to the welcome screen.
+  // An active notice sends residents to /evacuation regardless of route; without one /evacuation shows a read-only preview.
   if (notice && !isAdmin) {
     if (pathname !== EVACUATION_PATH) return <Navigate to={EVACUATION_PATH} replace />;
     return <Shell urgent><EvacuationStage notice={notice} /></Shell>;
@@ -40,6 +46,7 @@ export default function App() {
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
+      <Route path={EVACUATION_PATH} element={<EvacuationStage notice={SAMPLE_NOTICE} preview />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
