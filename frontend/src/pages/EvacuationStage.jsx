@@ -20,6 +20,14 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
+function PhoneIcon({ ringing }) {
+  return (
+    <svg className={`phone-icon${ringing ? " ringing" : ""}`} viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" />
+    </svg>
+  );
+}
+
 export default function EvacuationStage({ notice, preview = false }) {
   const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
@@ -116,14 +124,16 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you need emergency services?" name="emergency" value={form.needs_emergency_services} onChange={answerEmergency} />
         {countdown !== null && (
           <div className="mock-call" role="alert">
-            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one is being called.</strong></p>
-            <p>Simulating a call to 911 in <strong>{countdown}</strong> second{countdown === 1 ? "" : "s"}\u2026</p>
+            <PhoneIcon ringing />
+            <p className="mock-call-demo"><strong>DEMO – this is a mock call. No one is being called.</strong></p>
+            <p>Simulating a call to 911 in <strong>{countdown}</strong> second{countdown === 1 ? "" : "s"}…</p>
             <button type="button" className="btn btn-secondary" onClick={() => setCountdown(null)}>Cancel mock call</button>
           </div>
         )}
         {mockCalled && form.needs_emergency_services && (
           <div className="mock-call mock-call-done">
-            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one was called.</strong></p>
+            <PhoneIcon />
+            <p className="mock-call-demo"><strong>DEMO – this is a mock call. No one was called.</strong></p>
             <p>Simulated 911 call connected. In a real emergency, call 911 yourself.</p>
           </div>
         )}
