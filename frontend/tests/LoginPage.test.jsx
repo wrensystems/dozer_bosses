@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 import App from "../src/App.jsx";
+import * as client from "../src/api/client.js";
 
 function renderAt(path) {
   return render(
@@ -33,6 +34,24 @@ test("admin area requires staff sign in", () => {
   renderAt("/admin");
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
   expect(document.querySelector(".entry-page")).not.toBeNull();
+});
+
+test("staff sign in opens the admin dashboard", async () => {
+  const login = vi.spyOn(client, "login").mockResolvedValue({
+    token: "test-token",
+    user: { username: "admin", is_staff: true },
+  });
+  try {
+    renderAt("/admin/login");
+    fireEvent.change(screen.getByRole("combobox", { name: "Role" }), { target: { value: "government" } });
+    fireEvent.change(screen.getByLabelText("ID"), { target: { value: "admin" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password" } });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /send notice|requests|users|announcements|documentation/i })).toHaveLength(5);
+  } finally {
+    login.mockRestore();
+  }
 });
 
 test("admin role determines the identification fields", () => {
