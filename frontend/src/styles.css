@@ -8,6 +8,58 @@ button { padding: 0.7rem 1rem; font-size: 1rem; margin-right: 0.5rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid #ddd; }
 .error { color: #b91c1c; }
+.entry-page {
+	--entry-ink: #263b38;
+	--entry-muted: #61716c;
+	min-height: 100vh;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	color: var(--entry-ink);
+	background-color: #f5f7f3;
+	background-image: repeating-linear-gradient(90deg, transparent 0, transparent 79px, rgba(38, 59, 56, 0.035) 80px);
+	font-family: Georgia, "Times New Roman", serif;
+}
+.entry-header, .entry-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.5rem clamp(1.25rem, 5%, 4.5rem);
+	font-family: "Trebuchet MS", sans-serif;
+}
+.entry-header { border-bottom: 1px solid #dce3db; }
+.entry-brand { display: flex; align-items: center; gap: 0.65rem; font-size: 0.95rem; font-weight: 700; }
+.entry-brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; background: #d65b43; color: white; font-size: 1.4rem; line-height: 1; }
+.entry-header-label { color: var(--entry-muted); font-size: 0.8rem; }
+.entry-content { width: min(100% - 2.5rem, 500px); margin: auto; padding: 4rem 0; }
+.entry-eyebrow { color: #bd4f39; font: 700 0.75rem "Trebuchet MS", sans-serif; text-transform: uppercase; }
+.entry-intro h1 { margin: 1rem 0; font-size: 2.75rem; line-height: 1.12; font-weight: 400; }
+.entry-intro p { margin: 0; color: var(--entry-muted); font: 1rem/1.5 "Trebuchet MS", sans-serif; }
+.entry-actions { display: grid; gap: 0.75rem; margin-top: 2.5rem; }
+.entry-button {
+	min-height: 3.75rem;
+	width: 100%;
+	margin: 0;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	font: 700 1rem "Trebuchet MS", sans-serif;
+	cursor: pointer;
+}
+.entry-button:focus-visible { outline: 3px solid #d65b43; outline-offset: 3px; }
+.entry-button-emergency { background: #c94f38; color: #fff; }
+.entry-button-emergency:hover { background: #ac3e2a; }
+.entry-button-admin { background: #263b38; color: #fff; }
+.entry-button-admin:hover { background: #172a27; }
+.entry-button-login { background: #fff; color: var(--entry-ink); border-color: #a7b6ad; }
+.entry-button-login:hover { background: #e8eee8; }
+.entry-footer { color: var(--entry-muted); font-size: 0.7rem; border-top: 1px solid #dce3db; }
+.entry-footer span:first-child { font-weight: 700; }
+@media (max-width: 480px) {
+	.entry-header-label { display: none; }
+	.entry-intro h1 { font-size: 2.2rem; }
+	.entry-content { padding: 3rem 0; }
+}
 
 small { font-weight: 400; color: #555; }
 fieldset { margin-bottom: 1rem; }
@@ -16,3 +68,6 @@ tr.flag { background: #fee2e2; }
 .safety-plan dt { font-weight: 600; }
 .safety-plan dd { margin: 0 0 0.5rem; white-space: pre-wrap; }
 @media print { .no-print, button { display: none; } }
+.entry-form { display: grid; gap: 0.75rem; margin-top: 2rem; }
+.entry-form label { font-family: "Trebuchet MS", sans-serif; }
+.entry-form input { display: block; width: 100%; box-sizing: border-box; margin-top: 0.3rem; padding: 0.7rem; border: 1px solid #a7b6ad; border-radius: 4px; font-size: 1rem; }

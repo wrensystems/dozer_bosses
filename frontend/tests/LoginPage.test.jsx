@@ -25,4 +25,5 @@ test("app opens on the questionnaire with no login", async () => {
 test("admin area requires staff sign in", () => {
   renderAt("/admin");
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
+  expect(document.querySelector(".entry-page")).not.toBeNull();
 });
