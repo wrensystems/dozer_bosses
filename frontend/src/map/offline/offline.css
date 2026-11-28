@@ -1,0 +1,110 @@
+.offline-map-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.offline-map-tools > span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.offline-map-tools i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #42765a;
+}
+.offline-map-tools i.network-down {
+  background: #ac622e;
+}
+.offline-map-tools button {
+  margin: 0;
+}
+.offline-map-tools .offline-open,
+.offline-map-tools .offline-secondary {
+  font-size: 0.77rem;
+  min-height: 34px;
+  padding: 0.3rem 0.65rem;
+  background: white;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.offline-map-tools dialog {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 1.2rem;
+  max-width: min(440px, 92vw);
+  max-height: 86dvh;
+  font-size: 0.9rem;
+}
+.offline-map-tools dialog::backdrop {
+  background: #10251ec0;
+}
+.offline-heading,
+.offline-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.offline-heading h2 {
+  margin: 0;
+}
+.offline-heading button {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  font-size: 1.5rem;
+  padding: 0;
+  width: 40px;
+  min-height: 40px;
+}
+.offline-map-tools dl {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 1.7fr;
+  margin: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.offline-map-tools dt,
+.offline-map-tools dd {
+  padding: 0.33rem 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.offline-map-tools dt {
+  font-weight: bold;
+}
+.offline-map-tools progress {
+  width: 100%;
+  accent-color: var(--ink);
+}
+.offline-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 0.9rem 0;
+}
+.offline-actions button {
+  min-height: 40px;
+  font-size: 0.83rem;
+}
+.offline-map-tools summary {
+  cursor: pointer;
+}
+.offline-error {
+  color: #923a23;
+}
+@media (max-width: 760px) {
+  .offline-map-tools {
+    justify-content: space-between;
+  }
+  .offline-map-tools .offline-open {
+    min-height: 40px;
+  }
+}

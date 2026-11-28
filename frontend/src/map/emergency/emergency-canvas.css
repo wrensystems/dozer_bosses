@@ -1,0 +1,300 @@
+.emergency-canvas {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(400px, 57vh, 690px);
+  background: #e5e9de;
+  color: #304740;
+  font-family: var(--sans, system-ui);
+}
+.emergency-canvas:focus-visible {
+  outline: 3px solid #1b6656;
+  outline-offset: -3px;
+}
+.emergency-canvas .ec-terrain {
+  mix-blend-mode: multiply;
+}
+.emergency-canvas .leaflet-top.leaflet-right {
+  padding: 3px;
+}
+.emergency-canvas .leaflet-control-zoom,
+.emergency-canvas button.ec-home {
+  background: #fffffff2;
+  border: 1px solid #aab6aa;
+  box-shadow: 0 2px 6px #263b3821;
+  border-radius: 5px;
+}
+.emergency-canvas .leaflet-control-zoom a {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  color: #2b4540;
+  background: transparent;
+}
+.emergency-canvas button.ec-home {
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  color: #2b4540;
+  font: 700 25px/1 system-ui;
+  padding: 0;
+  cursor: pointer;
+}
+.emergency-canvas .leaflet-control-scale {
+  margin: 0 0 10px 11px;
+}
+.emergency-canvas .leaflet-control-scale-line {
+  color: #465951;
+  border-color: #69786c;
+  background: #f9fbefc9;
+}
+.emergency-canvas .leaflet-control-attribution {
+  font: 10px/1.45 var(--sans, system-ui);
+  background: #fffffff0;
+  padding: 2px 5px;
+}
+.emergency-canvas .leaflet-control-attribution a {
+  color: #3b5852;
+}
+.ec-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.ec-marker-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 23px;
+  min-width: 23px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  color: #285854;
+  background: #fbfffa;
+  border: 1.5px solid #71928a;
+  border-radius: 7px;
+  box-shadow: 0 1px 3px #25483938;
+}
+.ec-marker-face.is-group {
+  min-width: 31px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 12px;
+}
+.ec-icon,
+.ec-icon svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+.ec-count {
+  font: 700 10px/1 var(--sans, system-ui);
+  font-variant-numeric: tabular-nums;
+}
+.ec-symbol-food {
+  color: #446736;
+}
+.ec-symbol-fuel {
+  color: #765525;
+}
+.ec-symbol-pets {
+  color: #765378;
+}
+.ec-symbol-shelter {
+  color: #365781;
+}
+.ec-hazard .ec-marker-face {
+  height: 33px;
+  min-width: 33px;
+  background: #b33e24;
+  color: white;
+  border: 2px solid #fff8ed;
+  border-radius: 50% 50% 50% 13%;
+  box-shadow:
+    0 0 0 1px #86311d,
+    0 2px 5px #69362765;
+}
+.ec-hazard .ec-marker-face.is-group {
+  border-radius: 17px;
+  padding: 0 6px;
+}
+.ec-hazard .ec-icon,
+.ec-hazard svg {
+  width: 21px;
+  height: 21px;
+}
+.ec-hazard .ec-count {
+  font-size: 12px;
+}
+.ec-hazard .ec-symbol-alert,
+.ec-hazard .ec-symbol-advisory {
+  color: #302719;
+  background: #f2be62;
+  box-shadow:
+    0 0 0 1px #996329,
+    0 2px 5px #3c2b2040;
+  border-radius: 8px;
+}
+.ec-hazard .ec-symbol-order {
+  background: #922647;
+  box-shadow:
+    0 0 0 1px #72213d,
+    0 2px 5px #3c2b2040;
+  border-radius: 7px;
+}
+.ec-pin:focus-visible,
+.ec-pin:hover,
+.ec-selected {
+  outline: 0;
+}
+.ec-pin:focus-visible .ec-marker-face,
+.ec-pin:hover .ec-marker-face,
+.ec-selected .ec-marker-face {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #234d42;
+}
+.ec-place-dot {
+  position: relative;
+  display: block;
+  height: 5px;
+  width: 5px;
+  background: #617567;
+  border: 1px solid #f9faf2;
+  border-radius: 50%;
+}
+.ec-place-dot.ec-capital {
+  background: #365246;
+  height: 7px;
+  width: 7px;
+}
+.ec-place-name {
+  position: absolute;
+  white-space: nowrap;
+  font: 600 11.5px/17px var(--sans, system-ui);
+  color: #3b5146;
+  text-shadow:
+    -1px -1px 1px #f7f8ea,
+    1px -1px 1px #f7f8ea,
+    -1px 1px 1px #f7f8ea,
+    1px 1px 1px #f7f8ea;
+}
+.ec-capital .ec-place-name {
+  font-size: 13.5px;
+  color: #2f463b;
+  font-weight: 700;
+}
+.ec-member-list {
+  display: grid;
+  gap: 2px;
+  max-width: 245px;
+}
+.ec-member-list strong {
+  margin-bottom: 4px;
+}
+.ec-member-list button {
+  min-height: 40px;
+  color: #245448;
+  background: #f6f9f4;
+  border: 0;
+  text-align: left;
+  padding: 6px 8px;
+  font: inherit;
+}
+@media (max-width: 640px) {
+  .emergency-canvas {
+    height: clamp(310px, 48svh, 490px);
+  }
+  .emergency-canvas .leaflet-control-zoom a {
+    width: 39px;
+    height: 39px;
+    line-height: 39px;
+  }
+  .emergency-canvas button.ec-home {
+    width: 41px;
+    height: 41px;
+  }
+  .emergency-canvas .leaflet-control-attribution {
+    font-size: 8.5px;
+    max-width: 230px;
+  }
+}
+
+.ec-province-name {
+  text-align: center;
+  pointer-events: none;
+}
+.ec-province-text {
+  color: #899484;
+  font: 600 10px/16px var(--sans, system-ui);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #f4f4e9;
+}
+
+.emergency-canvas .leaflet-selection-pane,
+.emergency-canvas .leaflet-selection-pane canvas,
+.emergency-canvas .leaflet-position-pane,
+.emergency-canvas .leaflet-position-pane canvas {
+  pointer-events: none;
+}
+
+.ec-symbol-fire {
+  position: relative;
+}
+.ec-hazard .ec-fire-oc {
+  background: #aa3421;
+}
+.ec-hazard .ec-fire-bh {
+  background: #8a5e1b;
+}
+.ec-hazard .ec-fire-uc {
+  background: #705346;
+}
+.ec-hazard .ec-fire-mix {
+  background: #95432f;
+}
+.ec-status-code {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #fff9ed;
+  color: #46392a;
+  border: 1px solid #a28b70;
+  font: 800 8px/1.05 var(--sans, system-ui);
+  letter-spacing: 0.25px;
+}
+.emergency-canvas
+  :is(
+    .leaflet-terrain-pane,
+    .leaflet-land-pane,
+    .leaflet-roads-pane,
+    .leaflet-water-pane,
+    .leaflet-streets-pane
+  ),
+.emergency-canvas
+  :is(
+    .leaflet-land-pane,
+    .leaflet-roads-pane,
+    .leaflet-water-pane,
+    .leaflet-streets-pane
+  )
+  canvas {
+  pointer-events: none;
+}
+
+.ec-label-line {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  height: 1px;
+  background: #78877870;
+  transform-origin: left center;
+  pointer-events: none;
+}
