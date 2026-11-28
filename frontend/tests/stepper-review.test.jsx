@@ -38,7 +38,7 @@ test("review shows unsaved answers, flags incomplete sections, and Edit returns 
   fireEvent.change(await screen.findByLabelText("Primary contact name"), { target: { value: "David T" } });
   fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
 
-  const review = screen.getByRole("region", { name: /your information/i });
+  const review = screen.getByRole("region", { name: /review my information/i });
   expect(within(review).getByText("David T")).toBeInTheDocument();
   expect(within(review).getAllByText("Needs info").length).toBeGreaterThan(0);
   expect(within(review).getByRole("button", { name: /save & finish/i })).toBeDisabled();
