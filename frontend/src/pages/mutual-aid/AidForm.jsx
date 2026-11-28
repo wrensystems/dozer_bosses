@@ -1,12 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import LocationFields from "./LocationFields.jsx";
-import { categoryName, submissionCategories, submitAid } from "./requests.js";
+import ProviderFields from "./ProviderFields.jsx";
+import { categoryName, requestCategories, submissionCategories, submitAid } from "./requests.js";
 
-export default function AidForm({ kind, target, onSaved, onSaving }) {
+export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }) {
   const isRequest = kind === "request";
-  const [categories, setCategories] = useState(target ? [target.primary_aid_type] : []);
-  const [description, setDescription] = useState("");
+  const providerOffer = !isRequest && target && sourceOffer?.can_edit === true ? sourceOffer : null;
+  const targetCategories = target ? requestCategories(target) : [];
+  const targetResource = targetCategories.find(code => code !== "other") ?? target?.primary_aid_type;
+  const offeredCategories = providerOffer
+    ? [...new Set([providerOffer.primary_aid_type, ...(providerOffer.aid_types ?? [])])] : [];
+  const [categories, setCategories] = useState(providerOffer ? offeredCategories : targetResource ? [targetResource] : []);
+  const [description, setDescription] = useState(providerOffer?.description ?? "");
   const [location, setLocation] = useState({});
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
@@ -22,13 +28,12 @@ export default function AidForm({ kind, target, onSaved, onSaving }) {
   }, []);
 
   const choices = [...submissionCategories];
-  if (target && !choices.some(([code]) => code === target.primary_aid_type)) {
-    choices.push([target.primary_aid_type, categoryName(target.primary_aid_type)]);
+  for (const code of [...offeredCategories, ...targetCategories]) {
+    if (!choices.some(([value]) => value === code)) choices.push([code, categoryName(code)]);
   }
   function toggle(code) {
     setError("");
     setCategories((selected) => {
-      if (!isRequest) return [code];
       return selected.includes(code) ? selected.filter((item) => item !== code) : [...selected, code];
     });
   }
@@ -37,8 +42,8 @@ export default function AidForm({ kind, target, onSaved, onSaving }) {
     if (pending.current || locating) return;
     setHouseholdMissing(false);
     const details = description.trim();
-    if (!categories.length) {
-      setError("Choose an aid category.");
+    if (!categories.length && (!isRequest || !details)) {
+      setError(isRequest ? "Choose an aid category or describe what you need." : "Choose an aid category.");
       firstCategory.current?.focus();
       return;
     }
@@ -47,9 +52,17 @@ export default function AidForm({ kind, target, onSaved, onSaving }) {
       descriptionInput.current?.focus();
       return;
     }
-    const body = { primary_aid_type: categories[0], description: details, ...location };
-    if (isRequest) body.aid_types = categories;
-    else body.aid_request = target?.id ?? null;
+    const body = { primary_aid_type: categories[0] ?? "other", aid_types: categories, description: details, ...location };
+    if (!isRequest) {
+      const fields = new FormData(event.currentTarget);
+      body.aid_request = target?.id ?? null;
+      body.provider_type = fields.get("provider_type");
+      body.availability = fields.get("availability");
+      if (body.provider_type !== "individual") body.provider_name = fields.get("provider_name").trim();
+      if (fields.get("capacity") !== "") body.capacity = Number(fields.get("capacity"));
+      const limitations = fields.get("limitations").trim();
+      if (limitations) body.limitations = limitations;
+    }
     pending.current = true;
     setSaving(true);
     onSaving(true);
@@ -82,18 +95,20 @@ export default function AidForm({ kind, target, onSaved, onSaving }) {
       <fieldset className="ma-form-fields" disabled={saving}>
         <fieldset className="ma-choice-group">
           <legend>{isRequest ? "What do you need?" : "What can you offer?"}</legend>
-          <p>{isRequest ? "Choose one or more. The first category you select is the primary need." : "Choose one category for this offer."}</p>
+          <p>{isRequest ? "Choose your main need first, or describe it below. We can detect categories from your description." :
+            "Choose one or more. The first category you select is the primary resource."}</p>
           <div className="ma-choices">
             {choices.map(([code, label], index) => (
               <label key={code}><input ref={index === 0 ? firstCategory : undefined} name="aid-category"
-                type={isRequest ? "checkbox" : "radio"} checked={categories.includes(code)} onChange={() => toggle(code)} />{label}</label>
+                type="checkbox" checked={categories.includes(code)} onChange={() => toggle(code)} />{label}</label>
             ))}
           </div>
         </fieldset>
-        <label htmlFor="ma-description">Public description {categories.includes("other") ? "(required for Other)" : "(optional)"}</label>
+        <label htmlFor="ma-description">{isRequest ? "Public description" : "Available resources"} {categories.includes("other") ? "(required for Other)" : "(optional)"}</label>
         <p id="ma-description-help" className="ma-hint">Leave out names, contact details, addresses and exact coordinates.</p>
         <textarea id="ma-description" ref={descriptionInput} aria-describedby="ma-description-help" maxLength={2000} rows={3}
           value={description} onChange={(event) => setDescription(event.target.value)} />
+        {!isRequest && <ProviderFields sourceOffer={providerOffer} />}
         <LocationFields onChange={setLocation} onPendingChange={setLocating} />
       </fieldset>
       {error && <p className="error" role="alert">{error} {householdMissing && <Link to="/initalSurvey">Review household setup</Link>}</p>}

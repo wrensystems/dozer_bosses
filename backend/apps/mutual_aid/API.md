@@ -7,6 +7,9 @@
 | `GET /api/requests/` | `200` with an array of requests |
 | `GET /api/requests/{id}/` | `200` with one request, including a historical demonstration if requested by ID. `404` if the ID does not exist. |
 | `GET /api/offers/` | `200` with an array of offers |
+| `GET /api/offers/{id}/` | Public offer details. The verified provider also receives `can_edit` and private `interested_request_ids`. |
+| `GET /api/requests/{id}/matches/` | Ranked current offers, each with `entry` and a list of human-readable `reasons`. |
+| `GET /api/offers/{id}/matches/` | Ranked current requests in the same format. |
 
 Public reads require no credentials. Lists are ordered by stored creation time, newest first, then by descending ID for ties. Both lists accept these query parameters.
 
@@ -14,7 +17,7 @@ Public reads require no credentials. Lists are ordered by stored creation time, 
 | --- | --- |
 | `is_demonstration` | `false` (default) includes submitted entries only. `true` opts in to historical demonstrations only. |
 | `priority` | `high`, `medium`, `low`, or `unclassified` |
-| `category` | Exact match against any aid type, including the primary aid type |
+| `category` | Exact match against any aid type, including detected categories on live requests |
 
 Filters are combined with AND. An invalid value for a supported filter returns `400`. For example, `GET /api/requests/?category=food_water&priority=high` lists submitted high-priority requests with the `food_water` category.
 
@@ -24,8 +27,9 @@ Filters are combined with AND. An invalid value for a supported filter returns `
 | --- | --- |
 | `id` | Entry ID |
 | `primary_aid_type` | Primary category |
-| `aid_types` | Requests return their stored category array, falling back to the primary category when the array is empty. Offers include the primary category and any retained historical categories. |
-| `description` | Public text for the entry |
+| `aid_types` | Selected categories, falling back to the primary category. Historical entries retain their original classifications. |
+| `description` | Public text for the entry, including available resources on offers |
+| `classification` | Live requests only. Contains additional `inferred_aid_types`, `suggested_priority` and a short `priority_explanation`. These read-only results are derived from the current description. Staff control the stored priority. |
 | `priority` | `high`, `medium`, `low`, or `unclassified` |
 | `is_demonstration` | Whether the entry comes from the historical dataset |
 | `status` | `historical_demonstration` or `submitted`. These statuses describe the entry and imply no emergency dispatch. |
@@ -70,12 +74,14 @@ The server assigns ownership to the resolved household, sets `priority` to `uncl
 
 | Field | Accepted values |
 | --- | --- |
-| `primary_aid_type` | Required on create. A snake_case category code up to 32 characters. |
-| `aid_types` | Requests only. An optional array of category codes. A nonempty array must contain unique values and include `primary_aid_type`. An omitted or empty array yields an array with only the primary category in the response. |
+| `primary_aid_type` | A snake_case category code up to 32 characters. Required for offers. Requests may omit it when supplying categories or a description. The first selected category becomes primary, or `other` for a description alone. |
+| `aid_types` | Optional array of category codes for requests or offers. A nonempty array must contain unique values and include `primary_aid_type`. An omitted or empty array yields an array with only the primary category in the response. |
 | `description` | Optional public text up to 2,000 characters. Keep personal information, contact details, the private community label, exact addresses, and precise coordinates out of this field. |
 | `community` | Optional private text up to 120 characters. |
 | `latitude` and `longitude` | Optional private WGS84 coordinates. Supply both as finite numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180, inclusive. |
 | `aid_request` | Offers only. Omit it or send `null` for a general offer. For a direct offer, supply the positive integer ID of an existing submitted request. An unknown ID or a historical demonstration returns `400`. |
+
+Live offers also accept `provider_type` (`individual`, `business`, or `organization`), `provider_name` (required public name for a business or organization, blank for individuals), `availability` (`available_now`, `by_arrangement`, or `unavailable`), `capacity` (households, a nonnegative integer or null), and `limitations` (up to 500 characters of public text). An offer can include up to 32 categories. Existing individual offers default to availability by arrangement.
 
 The dashboard uses `food`, `water`, `bathroom_access`, `internet_access`, `accommodation` (shelter), `gas`, `transportation`, `medication` and `other`. A request's first selected category becomes its primary type. Historical categories such as `food_water` retain their original meaning. The dashboard rounds device coordinates to 0.1° before submission and sends a manually chosen community through the private `community` field.
 
@@ -108,6 +114,13 @@ Example direct offer body for `POST /api/offers/`, where `123` is the ID of an e
   "aid_request": 123
 }
 ```
+
+## Matching and provider follow-up
+
+Matches consider selected and detected categories, direct-offer targets, assigned priority, availability, and distance between the public rounded points. Stable IDs break ties. Historical entries, unavailable offers, offers with zero capacity, and pairs owned by the same household are excluded. An offer linked to one request is eligible only for that request.
+
+- A request owner can send `POST /api/requests/{id}/offers/{offer_id}/interest/` with `{}` and their household token to ask about an eligible general offer. The response contains `request_id` and `offer_id`. Repeating the action records one expression of interest. The requesting household sees `asked_offer_ids` in its private request detail. The provider can review and explicitly submit a direct offer.
+- A provider can send `PATCH /api/offers/{id}/` with their household token and, for example, `{"availability":"unavailable","capacity":0}`. Availability and capacity take effect on the next match lookup. The provider updates capacity manually.
 
 ## Resident request updates
 

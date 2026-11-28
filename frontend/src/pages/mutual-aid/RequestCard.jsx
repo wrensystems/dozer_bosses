@@ -16,7 +16,8 @@ export default function RequestCard({ request, onDetails, onGiveAid }) {
       <p className="ma-description">{request.description || "No description provided."}</p>
       {additional.length > 0 && (
         <ul className="ma-categories" aria-label="Additional aid categories">
-          {additional.map((code) => <li key={code}>{categoryName(code)}</li>)}
+          {additional.map((code) => <li key={code}>{categoryName(code)}
+            {!historical && request.classification?.inferred_aid_types.includes(code) && " · detected"}</li>)}
         </ul>
       )}
       <dl className="ma-meta">

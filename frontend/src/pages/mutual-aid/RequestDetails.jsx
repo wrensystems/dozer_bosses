@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "../../api/client.js";
 import Icon from "./Icon.jsx";
 import RequestCard from "./RequestCard.jsx";
+import MatchList from "./MatchList.jsx";
 
 const priorities = ["high", "medium", "low", "unclassified"];
 
@@ -16,7 +17,7 @@ function matchesSelection(record, id, historical) {
     && priorities.includes(record.priority);
 }
 
-function RequestPanelContent({ id, historical, onGiveAid, onSaved, onSaving }) {
+function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSaving }) {
   const [record, setRecord] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -98,6 +99,13 @@ function RequestPanelContent({ id, historical, onGiveAid, onSaved, onSaving }) {
       <dl className="ma-meta">
         <div><dt>Status</dt><dd>{historical ? "Historical demonstration" : "Submitted"}</dd></div>
       </dl>
+      {!historical && record.classification && <aside className="ma-assessment">
+        <strong>Suggested priority · {record.classification.suggested_priority}</strong>
+        <p>{record.classification.priority_explanation} Staff set the board priority.</p>
+      </aside>}
+      {!historical && <fieldset className="ma-form-fields" disabled={Boolean(saving)}>
+        <MatchList kind="request" source={record} onOffer={onOffer} />
+      </fieldset>}
       {!historical && onGiveAid && <div className="ma-card-action">
         <button type="button" disabled={Boolean(saving)} onClick={() => onGiveAid(record)}><Icon name="hand" />Give Aid</button>
       </div>}

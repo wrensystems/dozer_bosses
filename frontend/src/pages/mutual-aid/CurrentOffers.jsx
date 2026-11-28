@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { categoryName, listCurrentOffers, locationLabel, timestampLabel } from "./requests.js";
+import { listCurrentOffers } from "./requests.js";
+import OfferSummary from "./OfferSummary.jsx";
 
-export default function CurrentOffers({ initiallyOpen, onDetails }) {
+export default function CurrentOffers({ initiallyOpen, onDetails, onOffer }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [offers, setOffers] = useState(null);
   const [error, setError] = useState(false);
@@ -25,10 +26,9 @@ export default function CurrentOffers({ initiallyOpen, onDetails }) {
         !offers ? <p role="status">Loading offers…</p> :
         !offers.length ? <p>No current offers.</p> :
         <ul>{offers.map((offer) => <li key={offer.id}>
-          <strong>{categoryName(offer.primary_aid_type)}</strong>
+          <OfferSummary offer={offer} />
           {offer.aid_request ? <button type="button" className="ma-link" onClick={() => onDetails(offer.aid_request)}>For request #{offer.aid_request}</button> : <span>General offer</span>}
-          {offer.description && <p>{offer.description}</p>}
-          <small>{locationLabel(offer.location)} · {timestampLabel(offer)}</small>
+          <button type="button" className="ma-link" onClick={() => onOffer(offer.id)}>View offer</button>
         </li>)}</ul>}
     </div>
   </section>;

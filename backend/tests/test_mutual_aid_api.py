@@ -11,6 +11,15 @@ from apps.mutual_aid.models import AidOffer, AidRequest, SocialMediaRecord
 
 pytestmark = pytest.mark.django_db
 
+NO_TIMING_SIGNAL = {
+    "inferred_aid_types": [], "suggested_priority": "unclassified",
+    "priority_explanation": "The description gives no clear timeframe for assistance.",
+}
+DEFAULT_PROVIDER = {
+    "provider_type": "individual", "provider_name": "", "availability": "by_arrangement",
+    "capacity": None, "limitations": "",
+}
+
 
 @pytest.fixture
 def household():
@@ -206,6 +215,7 @@ def test_submitted_request_dto_exposes_only_rounded_location(submitted_request):
         "primary_aid_type": "food_water",
         "aid_types": ["food_water", "transportation"],
         "description": "Drinking water requested at a reception centre.",
+        "classification": NO_TIMING_SIGNAL,
         "priority": "low",
         "is_demonstration": False,
         "status": "submitted",
@@ -251,6 +261,7 @@ def test_submitted_offer_dto_exposes_linked_request_id(submitted_offer, submitte
     [data] = response.json()
     assert parse_datetime(data["created_at"]) == submitted_offer.created_at
     assert data == {
+        **DEFAULT_PROVIDER,
         "id": submitted_offer.pk,
         "primary_aid_type": "food_water",
         "aid_types": ["food_water"],
@@ -324,7 +335,10 @@ def test_detail_edit_permissions_match_credentials_and_are_private(
     ):
         response = client.get(route, **headers)
         assert response.status_code == 200
-        assert response.json() == {**public, "can_edit": can_edit, "can_set_priority": can_set_priority}
+        expected = {**public, "can_edit": can_edit, "can_set_priority": can_set_priority}
+        if can_edit:
+            expected["asked_offer_ids"] = []
+        assert response.json() == expected
 
     archive = staff_client.get(f"/api/requests/{historical_request.pk}/", **owner_header).json()
     assert archive["can_edit"] is False
@@ -361,6 +375,7 @@ def test_resident_creates_unclassified_request_with_public_response(resident_cli
         "primary_aid_type": "food_water",
         "aid_types": ["food_water", "transportation"],
         "description": "Drinking water requested at a reception centre.",
+        "classification": NO_TIMING_SIGNAL,
         "priority": "unclassified",
         "is_demonstration": False,
         "status": "submitted",
@@ -438,6 +453,7 @@ def test_resident_creates_general_or_direct_offer(household, resident_client, su
     )
     assert parse_datetime(data["created_at"]) == offer.created_at
     assert data == {
+        **DEFAULT_PROVIDER,
         "id": offer.pk,
         "aid_request": linked_request_id,
         "primary_aid_type": "food_water",
@@ -495,17 +511,14 @@ def test_submission_rejects_invalid_resident_fields(route, resident_client):
     assert not AidOffer.objects.exists()
 
 
-def test_submission_validates_request_categories_and_rejects_offer_category_list(resident_client):
+@pytest.mark.parametrize("route", ["/api/requests/", "/api/offers/"])
+def test_submission_validates_category_lists(resident_client, route):
     for aid_types in (["transportation"], ["food_water", "food_water"], ["food_water", "Animal Care"]):
         response = resident_client.post(
-            "/api/requests/", {"primary_aid_type": "food_water", "aid_types": aid_types}, format="json"
+            route, {"primary_aid_type": "food_water", "aid_types": aid_types}, format="json"
         )
         assert response.status_code == 400
 
-    response = resident_client.post(
-        "/api/offers/", {"primary_aid_type": "food_water", "aid_types": ["food_water"]}, format="json"
-    )
-    assert response.status_code == 400
     assert not AidRequest.objects.exists()
     assert not AidOffer.objects.exists()
 
@@ -561,6 +574,7 @@ def test_request_owner_updates_resident_fields_with_public_response(resident_cli
         "primary_aid_type": "transportation",
         "aid_types": ["transportation"],
         "description": "Need a ride to the reception centre.",
+        "classification": NO_TIMING_SIGNAL,
         "priority": "low",
         "is_demonstration": False,
         "status": "submitted",

@@ -5,6 +5,7 @@ import RequestBoard from "./RequestBoard.jsx";
 import AidForm from "./AidForm.jsx";
 import CurrentOffers from "./CurrentOffers.jsx";
 import RequestDetails from "./RequestDetails.jsx";
+import OfferDetails from "./OfferDetails.jsx";
 import "./dashboard.css";
 
 export default function MutualAidDashboard() {
@@ -34,12 +35,13 @@ export default function MutualAidDashboard() {
     setPanel(next);
   }
   const openDetails = (id) => openPanel({ kind: "details", id });
-  const giveAid = (target) => {
-    if (!historical && target.status === "submitted" && !target.is_demonstration) openPanel({ kind: "offer", target });
+  const openOffer = (id) => openPanel({ kind: "offerDetails", id });
+  const giveAid = (target, sourceOffer) => {
+    if (!historical && target.status === "submitted" && !target.is_demonstration) openPanel({ kind: "offer", target, sourceOffer });
   };
   function saved(message) {
     setSaving(false);
-    setShowOffers(panel.kind === "offer");
+    setShowOffers(panel.kind === "offer" || panel.kind === "offerDetails");
     setRevision((previous) => previous + 1);
     setHistorical(false);
     setConfirmation(message);
@@ -57,18 +59,19 @@ export default function MutualAidDashboard() {
       {panel && <section className="ma-panel">
         <button type="button" className="ma-back" disabled={saving} onClick={() => setPanel(null)}>← Back to dashboard</button>
         <h1 ref={title} tabIndex={-1}>{panel.kind === "request" ? "Make a Request" :
-          panel.kind === "details" ? "Request details" : panel.target ? "Give Aid" : "Make a general offer"}</h1>
-        {panel.kind === "details" ? <RequestDetails id={panel.id} historical={historical} onGiveAid={giveAid} onSaved={saved} onSaving={setSaving} /> :
-          <AidForm key={panel.kind} kind={panel.kind} target={panel.target} onSaved={saved} onSaving={setSaving} />}
+          panel.kind === "details" ? "Request details" : panel.kind === "offerDetails" ? "Offer details" : panel.target ? "Give Aid" : "Offer Aid"}</h1>
+        {panel.kind === "details" ? <RequestDetails id={panel.id} historical={historical} onGiveAid={giveAid} onOffer={openOffer} onSaved={saved} onSaving={setSaving} /> :
+          panel.kind === "offerDetails" ? <OfferDetails key={panel.id} id={panel.id} onDetails={openDetails} onGiveAid={giveAid} onSaved={saved} onSaving={setSaving} /> :
+          <AidForm key={panel.kind} kind={panel.kind} target={panel.target} sourceOffer={panel.sourceOffer} onSaved={saved} onSaving={setSaving} />}
       </section>}
       <div hidden={Boolean(panel)}>
         <header className="ma-hero">
           <div className="ma-hero-copy">
             <h1>Mutual aid dashboard</h1>
-            <p>Find households seeking help during a wildfire.</p>
+            <p>Find help or share resources with households affected by a wildfire.</p>
             {!historical && <div className="ma-request-action">
               <button type="button" onClick={() => openPanel({ kind: "request" })}><Icon name="plus" />Make a Request</button>
-              <button type="button" className="btn btn-secondary" onClick={() => openPanel({ kind: "offer" })}><Icon name="hand" />Make a general offer</button>
+              <button type="button" className="btn btn-secondary" onClick={() => openPanel({ kind: "offer" })}><Icon name="hand" />Offer Aid</button>
             </div>}
           </div>
         </header>
@@ -88,7 +91,7 @@ export default function MutualAidDashboard() {
             {showOffers && <> <a href="#ma-offers">View offers</a></>}</p>}
           <RequestBoard key={`${historical}-${revision}`} historical={historical} onDetails={openDetails} onGiveAid={giveAid} />
         </section>
-        {!historical && <CurrentOffers key={revision} initiallyOpen={showOffers} onDetails={openDetails} />}
+        {!historical && <CurrentOffers key={revision} initiallyOpen={showOffers} onDetails={openDetails} onOffer={openOffer} />}
       </div>
     </div>
   );

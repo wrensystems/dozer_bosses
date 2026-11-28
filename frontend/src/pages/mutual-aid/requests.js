@@ -53,7 +53,8 @@ export function categoryName(code) {
 }
 
 export function requestCategories(request) {
-  return [...new Set([request.primary_aid_type, ...request.aid_types])];
+  const detected = request.is_demonstration ? [] : request.classification?.inferred_aid_types || [];
+  return [...new Set([request.primary_aid_type, ...(request.aid_types || []), ...detected])];
 }
 
 const eventNames = {

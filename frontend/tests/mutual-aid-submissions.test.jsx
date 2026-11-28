@@ -74,13 +74,13 @@ test("direct and general offers retain their target and each appears in the refr
   const original = stored({ primary_aid_type: "medication", description: "Need a prescription pickup." }, 73);
   const { writes } = start({ requests: [original] });
   fireEvent.click(await screen.findByRole("button", { name: "Give Aid" }));
-  expect(screen.getByRole("radio", { name: "Medication" })).toBeChecked();
-  fireEvent.change(screen.getByLabelText(/Public description/), { target: { value: "I can make a pharmacy pickup." } });
+  expect(screen.getByRole("checkbox", { name: "Medication" })).toBeChecked();
+  fireEvent.change(screen.getByLabelText(/Available resources/), { target: { value: "I can make a pharmacy pickup." } });
   fireEvent.click(screen.getByRole("button", { name: "Submit offer" }));
   await screen.findByText("Your offer was linked to request #73.");
   await screen.findByText("I can make a pharmacy pickup.");
-  fireEvent.click(screen.getByRole("button", { name: "Make a general offer" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Gas" }));
+  fireEvent.click(screen.getByRole("button", { name: "Offer Aid" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Gas" }));
   fireEvent.change(screen.getByRole("combobox", { name: "Community" }), { target: { value: "Jasper" } });
   fireEvent.click(screen.getByRole("button", { name: "Submit offer" }));
   expect(await screen.findByText("Your general offer was submitted.")).toBeVisible();
@@ -88,8 +88,10 @@ test("direct and general offers retain their target and each appears in the refr
   expect(screen.getByRole("button", { name: "For request #73" })).toBeVisible();
   expect(screen.queryByText("Jasper")).toBeNull();
   expect(writes.map(write => write.body)).toEqual([
-    { primary_aid_type: "medication", description: "I can make a pharmacy pickup.", aid_request: 73 },
-    { primary_aid_type: "gas", description: "", community: "Jasper", aid_request: null },
+    { primary_aid_type: "medication", description: "I can make a pharmacy pickup.", aid_request: 73,
+      aid_types: ["medication"], provider_type: "individual", availability: "by_arrangement" },
+    { primary_aid_type: "gas", description: "", community: "Jasper", aid_request: null,
+      aid_types: ["gas"], provider_type: "individual", availability: "by_arrangement" },
   ]);
 });
 
@@ -123,10 +125,20 @@ test("an invalid existing household token cannot silently register a different o
 test("an ambiguous successful HTTP response does not confirm or automatically replay a submission", async () => {
   setHouseholdToken(token);
   const { writes } = start({ rejectOnce: reply(null) });
-  fireEvent.click(await screen.findByRole("button", { name: "Make a general offer" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Water" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Offer Aid" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "Water" }));
   fireEvent.click(screen.getByRole("button", { name: "Submit offer" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not confirm your submission");
-  expect(screen.getByRole("radio", { name: "Water" })).toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "Water" })).toBeChecked();
   expect(writes).toHaveLength(1);
+});
+
+test("a resident can describe a need before choosing any categories", async () => {
+  setHouseholdToken(token);
+  const { writes } = start();
+  fireEvent.click(await screen.findByRole("button", { name: "Make a Request" }));
+  fireEvent.change(screen.getByLabelText(/Public description/), { target: { value: "Need drinking water tonight." } });
+  fireEvent.click(screen.getByRole("button", { name: "Submit request" }));
+  await screen.findByText("Your request was submitted for assessment.");
+  expect(writes[0].body).toEqual({ primary_aid_type: "other", aid_types: [], description: "Need drinking water tonight." });
 });
