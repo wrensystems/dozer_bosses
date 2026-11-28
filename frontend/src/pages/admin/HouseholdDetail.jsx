@@ -11,9 +11,9 @@ export default function HouseholdDetail() {
     getHousehold(id).then(setH);
   }, [id]);
 
-  if (!h) return <div className="container">Loading...</div>;
+  if (!h) return <div className="page">Loading...</div>;
   return (
-    <div className="container wide">
+    <div className="page">
       <Link to="/admin">&larr; All households</Link>
       <h1>{h.contact_name || "Household"} #{h.id}</h1>
       <p>{h.street_address}, {h.city} {h.state} {h.postal_code}</p>

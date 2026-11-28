@@ -57,12 +57,13 @@ export default function EvacuationStage({ notice }) {
   };
 
   return (
-    <div className="container evacuation">
+    <div className="page">
       <div className="alert" role="alert">
-        <h1>Evacuation alert: {notice.title}</h1>
+        <span className="eyebrow">Evacuation alert</span>
+        <h1>{notice.title}</h1>
         {notice.message && <p>{notice.message}</p>}
       </div>
-      <h2>Evacuation</h2>
+      <h2>Check in</h2>
       <form onSubmit={submit}>
         <YesNo legend="Are you safe?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
         <fieldset>
@@ -76,9 +77,9 @@ export default function EvacuationStage({ notice }) {
         </fieldset>
         <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
-        {error && <p className="error">{error}</p>}
+        {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
-        <button type="submit" disabled={!complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
       </form>
       <SafetyPlanView plan={plan} />
     </div>

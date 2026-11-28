@@ -39,7 +39,8 @@ beforeEach(() => {
 test("an active notice switches the resident app into the evacuation stage with the form and plan", async () => {
   notice = { id: 5, title: "Wildfire", message: "Leave via Route 9" };
   renderApp();
-  expect(await screen.findByText(/evacuation alert: wildfire/i)).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
+  expect(screen.getByRole("alert")).toHaveTextContent(/evacuation alert/i);
   expect(screen.getByText("Are you safe?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
@@ -53,7 +54,7 @@ test("without a notice the resident sees the questionnaire", async () => {
 test("submitting the status form saves answers for the notice", async () => {
   notice = { id: 5, title: "Flood", message: "" };
   renderApp();
-  await screen.findByText(/evacuation alert/i);
+  await screen.findByRole("alert");
   const submit = screen.getByRole("button", { name: "Submit" });
   expect(submit).toBeDisabled();
   const group = (legend) => screen.getByText(legend).closest("fieldset");

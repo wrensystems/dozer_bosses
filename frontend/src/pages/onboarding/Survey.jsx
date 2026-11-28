@@ -64,7 +64,7 @@ export default function Survey() {
       });
   }, []);
 
-  if (!data) return <div className="container">{error || "Loading..."}</div>;
+  if (!data) return <div className="page">{error || "Loading..."}</div>;
 
   const patch = (changes) => setData({ ...data, ...changes });
 
@@ -106,20 +106,23 @@ export default function Survey() {
   ];
 
   return (
-    <div className="container">
-      {notice && <p className="error">{notice}</p>}
+    <div className="page">
+      {notice && <p className="notice" role="status">{notice}</p>}
       {step === 0 && !data.survey_completed && (
         <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
       )}
-      <p>Step {step + 1} of {STEP_COUNT}</p>
+      <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={STEP_COUNT} aria-valuenow={step + 1}>
+        <span className="eyebrow">Step {step + 1} of {STEP_COUNT}</span>
+        <div className="progress-track"><div className="progress-fill" style={{ width: `${((step + 1) / STEP_COUNT) * 100}%` }} /></div>
+      </div>
       {steps[step]}
       {step >= BASE_STEPS && (
         <p><small>Safety plan structure adapted from <a href={PLAN_SOURCE.url} target="_blank" rel="noreferrer">{PLAN_SOURCE.label}</a>.</small></p>
       )}
-      {error && <p className="error">{error}</p>}
-      <div>
-        {step > 0 && <button onClick={() => setStep(step - 1)}>Back</button>}
-        <button onClick={next}>{step === STEP_COUNT - 1 ? "Finish" : "Save & continue"}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="actions">
+        {step > 0 && <button className="btn btn-secondary" onClick={() => setStep(step - 1)}>Back</button>}
+        <button className="btn btn-primary" onClick={next}>{step === STEP_COUNT - 1 ? "Finish" : "Save & continue"}</button>
       </div>
     </div>
   );

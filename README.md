@@ -28,6 +28,9 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 
 **After pulling this change run `docker compose down -v` once** (it adds migration 0003; use `down -v` only if you don't need existing data) or simply `docker compose up --build`, which applies migrations on start.
 
+### Look and feel
+All screens share one theme: design tokens (colours, fonts) live at the top of `frontend/src/styles.css`, and `frontend/src/components/Shell.jsx` provides the common header/footer. Use the `btn`, `btn-secondary`, `btn-danger`, `alert`, `notice` and `table-wrap` classes for new UI so it stays consistent.
+
 ## API
 - `POST /api/auth/login/` (staff), `GET /api/auth/me/`
 - `POST /api/households/` – create a household (anonymous); returns `access_token`

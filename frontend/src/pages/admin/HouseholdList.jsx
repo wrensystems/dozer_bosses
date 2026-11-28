@@ -13,12 +13,14 @@ export default function HouseholdList() {
   }, []);
 
   return (
-    <div className="container wide">
+    <div className="page">
       <h1>Registered households</h1>
-      <Link to="/admin/notices">Evacuation notices</Link>
-      <button onClick={logout}>Sign out</button>
+      <div className="actions">
+      <Link className="btn btn-primary" to="/admin/notices">Evacuation notices</Link>
+      <button className="btn btn-secondary" onClick={logout}>Sign out</button>
+      </div>
       {error && <p className="error">{error}</p>}
-      <table>
+      <div className="table-wrap"><table>
         <thead>
           <tr><th>Household</th><th>Contact</th><th>Address</th><th>Members</th><th>Dependents</th><th>Survey</th></tr>
         </thead>
@@ -34,7 +36,7 @@ export default function HouseholdList() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

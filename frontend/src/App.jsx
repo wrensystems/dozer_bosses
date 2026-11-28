@@ -8,6 +8,7 @@ import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import Notices from "./pages/admin/Notices.jsx";
 import EvacuationStage from "./pages/EvacuationStage.jsx";
+import Shell from "./components/Shell.jsx";
 import useActiveNotice from "./hooks/useActiveNotice.js";
 
 function StaffOnly({ children }) {
@@ -16,11 +17,13 @@ function StaffOnly({ children }) {
 }
 
 export default function App() {
-  const isAdmin = useLocation().pathname.startsWith("/admin");
+  const { pathname } = useLocation();
+  const isAdmin = pathname.startsWith("/admin");
   const notice = useActiveNotice(!isAdmin);
   // An active notice switches residents into the evacuation stage regardless of route.
-  if (notice && !isAdmin) return <EvacuationStage notice={notice} />;
+  if (notice && !isAdmin) return <Shell urgent><EvacuationStage notice={notice} /></Shell>;
   return (
+    <Shell wide={isAdmin && pathname !== "/admin/login"}>
     <Routes>
       <Route path="/" element={<Survey />} />
       <Route path="/done" element={<Done />} />
@@ -30,5 +33,6 @@ export default function App() {
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Shell>
   );
 }
