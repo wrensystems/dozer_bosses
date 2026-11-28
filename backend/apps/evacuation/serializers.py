@@ -129,11 +129,12 @@ class AdminHouseholdSummarySerializer(serializers.ModelSerializer):
 
 class EvacuationNoticeSerializer(serializers.ModelSerializer):
     response_count = serializers.IntegerField(source="responses.count", read_only=True)
+    target_count = serializers.IntegerField(source="households.count", read_only=True)
 
     class Meta:
         model = EvacuationNotice
-        fields = ["id", "title", "reason", "message", "is_active", "created_at", "ended_at", "response_count"]
-        read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count"]
+        fields = ["id", "title", "reason", "message", "is_active", "created_at", "ended_at", "response_count", "target_count"]
+        read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count", "target_count"]
         extra_kwargs = {"reason": {"required": True, "allow_blank": False}}
 
 

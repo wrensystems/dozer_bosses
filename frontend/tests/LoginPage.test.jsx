@@ -43,7 +43,7 @@ test.each([
 ])("staff sign in with %s controls send notice visibility across reloads", async (role, idLabel, showsNotice) => {
   const login = vi.spyOn(client, "login").mockResolvedValue({
     token: "test-token",
-    user: { username: "admin", is_staff: true },
+    user: { username: "admin", is_staff: true, is_incident_commander: showsNotice },
   });
   try {
     const { unmount } = renderAt("/admin/login");
@@ -53,7 +53,7 @@ test.each([
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
     expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
-    if (showsNotice) expect(screen.getByRole("link", { name: "Send Notice" })).toHaveAttribute("href", "/admin/notices");
+    if (showsNotice) expect(screen.getByRole("link", { name: "Send Notice" })).toHaveAttribute("href", "/admin/send-notice");
     for (const [name, href] of Object.entries({
       Requests: "/mutual-aid", Users: "/admin", Announcements: "/admin/notices",
       Documentation: "https://github.com/hackathon-white-crab-70/dozer_bosses#readme",
@@ -68,10 +68,16 @@ test.each([
   }
 });
 
-test("existing staff session without a selected role does not show send notice", () => {
-  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+test("staff who are not incident commanders never see send notice, whatever role they pick", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true, role: "incident" }));
   renderAt("/admin/dashboard");
   expect(screen.queryByRole("link", { name: "Send Notice" })).not.toBeInTheDocument();
+});
+
+test("non-commanders are redirected away from /admin/send-notice", async () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/send-notice");
+  expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
 });
 
 test("admin role determines the identification fields", () => {

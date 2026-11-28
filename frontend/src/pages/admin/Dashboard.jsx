@@ -8,12 +8,12 @@ export default function Dashboard() {
   return (
     <div className="page">
       <h1>Admin Dashboard</h1>
+      {user?.is_incident_commander && (
+        <Link className="btn btn-primary send-notice-bar" to="/admin/send-notice">
+          Send Notice
+        </Link>
+      )}
       <div className="dashboard-buttons">
-        {user?.role === "incident" && (
-          <Link className="btn btn-primary dashboard-btn" to="/admin/notices">
-            Send Notice
-          </Link>
-        )}
         <Link className="btn btn-primary dashboard-btn" to="/mutual-aid">
           Requests
         </Link>

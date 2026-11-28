@@ -13,6 +13,8 @@ from .views import (
     MyLocationView,
 )
 
+from .ic_views import IncidentMapHouseholdsView, SendToAreaView, SmsLogView
+
 router = DefaultRouter()
 router.register("admin/households", AdminHouseholdViewSet, basename="admin-household")
 router.register("admin/checkins", AdminCheckInViewSet, basename="admin-checkin")
@@ -25,6 +27,9 @@ resident_patterns = [
     path("households/me/checkin/", MyCheckInView.as_view()),
     path("households/me/location/", MyLocationView.as_view()),
     path("notices/active/response/", MyEvacuationResponseView.as_view()),
+    path("admin/map/households/", IncidentMapHouseholdsView.as_view()),
+    path("admin/send-to-area/", SendToAreaView.as_view()),
+    path("admin/sms/", SmsLogView.as_view()),
 ]
 
 urlpatterns = [

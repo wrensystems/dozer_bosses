@@ -199,9 +199,21 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .help-panel li { margin-bottom: 0.75rem; }
 
 /* Dashboard */
+.send-notice-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88px;
+  margin: 1.5rem 0 0;
+  font-size: 1.4rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 8px;
+}
+
 .dashboard-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
   margin: 2rem 0;
 }
@@ -269,3 +281,12 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
   100% { transform: translate(0, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .box-breathing-dot { animation: none; } }
+
+/* Incident commander: send notice map */
+.send-notice .map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 1rem 0; }
+.send-notice .map-count { font-weight: 600; }
+.map-frame { height: 480px; border-radius: 8px; overflow: hidden; border: 1px solid #cfd8d6; }
+.send-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin: 1.5rem 0; }
+.send-result, .sms-log { border: 1px solid #cfd8d6; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+.send-result ul, .sms-log ul { max-height: 220px; overflow: auto; padding-left: 1.25rem; }
+.demo-tag { display: inline-block; background: #fff3cd; color: #664d03; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 4px; }
