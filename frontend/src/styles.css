@@ -118,11 +118,11 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .safety-plan h2.plan-title { margin: 0 0 0.5rem; }
 .safety-plan section { padding: 1.1rem 0; border-top: 1px solid var(--line); }
 .plan-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
-.plan-head h3 { margin: 0; font-size: 1.1rem; }
+.plan-head h3 { margin: 0; font-family: var(--sans); font-size: 1.3rem; font-weight: 800; line-height: 1.25; color: var(--ink-dark); }
 .plan-head .btn { min-height: 2.25rem; margin: 0; padding: 0.3rem 1rem; }
 .safety-plan dl { display: grid; grid-template-columns: minmax(9rem, 30%) 1fr; gap: 0.5rem 1.25rem; margin: 0; }
-.safety-plan dt { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
-.safety-plan dd { margin: 0; white-space: pre-wrap; }
+.safety-plan dt { font-size: 0.95rem; font-weight: 800; color: var(--ink-dark); }
+.safety-plan dd { margin: 0; font-weight: 400; white-space: pre-wrap; }
 .safety-plan ul { margin: 0; padding-left: 1.2rem; }
 .safety-plan .plan-notes { margin: 0; padding-top: 1.1rem; border-top: 1px solid var(--line); }
 .safety-plan > .btn { margin: 1.1rem 0 0; }
