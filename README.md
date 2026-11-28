@@ -23,7 +23,20 @@ There are no resident accounts for now: the app opens directly on the pre-evacua
 - `GET|PUT /api/households/me/` (header `X-Household-Token`) – the evacuee's full survey (nested lists are replaced on save)
 - `GET /api/admin/households/` and `/{id}/` – staff only
 
+## Develop with Docker (hot reload)
+```bash
+docker compose -f docker-compose.dev.yml up --build     # start (add -d for background)
+docker compose -f docker-compose.dev.yml logs -f        # logs
+docker compose -f docker-compose.dev.yml down           # stop (add -v to wipe the dev database)
+```
+- Frontend (Vite): http://localhost:5173 — backend API: http://localhost:8000/api/ — Django admin: http://localhost:8000/django-admin/
+- `./backend` and `./frontend` are mounted into the containers: Django `runserver` and Vite reload automatically when you edit code.
+- Admin login: `admin` / `admin12345`. The dev database lives in its own volume, separate from the production-style stack.
+- Rebuild (`up --build`) only when dependencies change (`requirements.txt`, `package.json`) or a Dockerfile changes. After model changes, restart the backend (`docker compose -f docker-compose.dev.yml restart backend`) so migrations are generated and applied.
+
 ## Run with Docker (only Docker required)
+
+Production-style: no source mounts, code is baked into the images, so rebuild after any change.
 
 | Task | Command |
 | --- | --- |
