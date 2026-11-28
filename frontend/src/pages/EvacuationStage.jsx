@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  getMyEvacuationResponse, getMyHousehold, saveMyEvacuationResponse,
+  getHouseholdToken, getMyEvacuationResponse, getMyHousehold, saveMyEvacuationResponse,
 } from "../api/client.js";
+import EvacuationNotice from "../components/EvacuationNotice.jsx";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
 const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
+const noticeChanged = "The active notice changed. Review the new notice when it appears, then check in again.";
 
 function YesNo({ legend, name, value, onChange }) {
   return (
@@ -20,50 +22,69 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
-export default function EvacuationStage({ notice }) {
+export default function EvacuationStage({ notice, household, onHouseholdChange, onOpenMutualAid }) {
   const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const revision = useRef(0);
 
   useEffect(() => {
+    let live = true;
+    const initialRevision = revision.current;
     getMyEvacuationResponse()
       .then((r) => {
-        if (r) {
+        if (live && r?.notice === notice.id && revision.current === initialRevision) {
           setForm(r);
           setSubmitted(true);
         }
       })
       .catch(() => {});
-    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
+    getMyHousehold().then((h) => {
+      if (live) { setPlan(h.safety_plan); setPets(h.pets ?? []); }
+    }).catch(() => {});
+    return () => { live = false; };
   }, [notice.id]);
 
   const none = !form.has_food && !form.has_water;
   const set = (changes) => {
+    revision.current++;
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = form.is_safe !== null && form.needs_medical !== null && form.has_transportation !== null;
+  const complete = [form.is_safe, form.needs_medical, form.has_transportation].every((answer) => typeof answer === "boolean");
 
   const submit = async (e) => {
     e.preventDefault();
+    const submittedRevision = ++revision.current;
+    setSaving(true);
+    setSubmitted(false);
     setError("");
     try {
-      setForm(await saveMyEvacuationResponse(form));
+      const response = await saveMyEvacuationResponse({ ...form, notice: notice.id });
+      if (getHouseholdToken() !== household) {
+        onHouseholdChange(); // A first check-in can register the household. Reload its saved response.
+        return;
+      }
+      if (revision.current !== submittedRevision) return;
+      if (!response || (response.notice != null && response.notice !== notice.id)) {
+        setError(noticeChanged);
+        return;
+      }
+      setForm(response);
       setSubmitted(true);
-    } catch {
-      setError("Could not send your status. Please try again.");
+    } catch (cause) {
+      setError(cause.status === 409 ? noticeChanged : "Could not send your status. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <div className="page">
-      <div className="alert" role="alert">
-        <span className="eyebrow">Evacuation alert</span>
-        <h1>{notice.title}</h1>
-        {notice.message && <p>{notice.message}</p>}
-      </div>
+      <EvacuationNotice notice={notice} />
       <h2>Check in</h2>
       <form onSubmit={submit}>
         <YesNo legend="Are you safe?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
@@ -80,8 +101,11 @@ export default function EvacuationStage({ notice }) {
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={!complete || saving}>Submit</button>
       </form>
+      {submitted && complete && household && form.notice === notice.id && (
+        <button type="button" className="btn btn-secondary" onClick={onOpenMutualAid}>Open mutual aid</button>
+      )}
       <SafetyPlanView plan={plan} pets={pets} />
     </div>
   );

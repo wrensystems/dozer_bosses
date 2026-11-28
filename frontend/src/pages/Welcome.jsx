@@ -25,6 +25,7 @@ export default function Welcome() {
         ))}
       </ol>
       <Link className="btn btn-primary" to="/initalSurvey">Get started</Link>
+      <Link className="btn btn-secondary" to="/mutual-aid">Mutual aid dashboard</Link>
     </div>
   );
 }

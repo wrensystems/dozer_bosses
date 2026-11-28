@@ -2,8 +2,12 @@ from collections.abc import Mapping
 
 from django.db import transaction
 from django.db.models import BooleanField, F, Func, Q, Value
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from django.views.decorators.vary import vary_on_headers
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.authentication import TokenAuthentication
+from rest_framework.exceptions import AuthenticationFailed, NotFound, PermissionDenied
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
@@ -96,6 +100,34 @@ class AidRequestDetailView(generics.RetrieveAPIView):
         if self.request.method == "PATCH":
             return super().get_authenticators()
         return []
+
+    def _edit_permissions(self, request, entry):
+        permissions = {"can_edit": False, "can_set_priority": False}
+        if entry.is_demonstration:
+            return permissions
+        try:
+            staff_credentials = TokenAuthentication().authenticate(request)
+        except AuthenticationFailed:
+            # A stale staff token blocks PATCH, but this GET is still public.
+            return permissions
+        if staff_credentials:
+            permissions["can_set_priority"] = staff_credentials[0].is_staff
+        if request.headers.get(TOKEN_HEADER):
+            try:
+                household = household_from_request(request)
+            except NotFound:
+                return permissions
+            permissions["can_edit"] = household.pk == entry.household_id
+        return permissions
+
+    @method_decorator(never_cache)
+    @method_decorator(vary_on_headers(TOKEN_HEADER, "Authorization"))
+    def retrieve(self, request, *args, **kwargs):
+        entry = self.get_object()
+        data = self.get_serializer(entry).data
+        if request.headers.get(TOKEN_HEADER) or request.headers.get("Authorization"):
+            data.update(self._edit_permissions(request, entry))
+        return Response(data)
 
     @transaction.atomic
     def patch(self, request, *args, **kwargs):

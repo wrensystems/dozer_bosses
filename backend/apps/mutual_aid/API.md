@@ -36,6 +36,8 @@ Filters are combined with AND. An invalid value for a supported filter returns `
 
 The `source` object preserves the historical classification. Public responses omit raw coordinates, free-text community, household IDs, source record IDs, credentials, and all source metadata outside the listed fields.
 
+When a household or authorization header is present, the request detail GET also returns two booleans. `can_edit` indicates the household can edit the submitted request. `can_set_priority` indicates a staff user can change its priority. Historical requests return false for both. A stale staff token also yields false for both because PATCH rejects that token. Treat absent flags as false. The detail response uses private, no-store caching and varies on both credential headers.
+
 Example historical request from `GET /api/requests/{id}/`.
 
 ```json
@@ -74,6 +76,8 @@ The server assigns ownership to the resolved household, sets `priority` to `uncl
 | `community` | Optional private text up to 120 characters. |
 | `latitude` and `longitude` | Optional private WGS84 coordinates. Supply both as finite numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180, inclusive. |
 | `aid_request` | Offers only. Omit it or send `null` for a general offer. For a direct offer, supply the positive integer ID of an existing submitted request. An unknown ID or a historical demonstration returns `400`. |
+
+The dashboard uses `food`, `water`, `bathroom_access`, `internet_access`, `accommodation` (shelter), `gas`, `transportation`, `medication` and `other`. A request's first selected category becomes its primary type. Historical categories such as `food_water` retain their original meaning. The dashboard rounds device coordinates to 0.1° before submission and sends a manually chosen community through the private `community` field.
 
 | Status | Result |
 | --- | --- |

@@ -305,6 +305,37 @@ def test_public_reads_ignore_stale_staff_credentials(submitted_request):
     assert client.get("/api/offers/").status_code == 200
 
 
+def test_detail_edit_permissions_match_credentials_and_are_private(
+    household, submitted_request, historical_request, staff_client
+):
+    route = f"/api/requests/{submitted_request.pk}/"
+    owner_header = {"HTTP_X_HOUSEHOLD_TOKEN": str(household.access_token)}
+    other_header = {"HTTP_X_HOUSEHOLD_TOKEN": str(Household.objects.create().access_token)}
+    public = APIClient().get(route).json()
+
+    for client, headers, can_edit, can_set_priority in (
+        (APIClient(), owner_header, True, False),
+        (APIClient(), other_header, False, False),
+        (APIClient(), {"HTTP_X_HOUSEHOLD_TOKEN": "expired"}, False, False),
+        (APIClient(), {**owner_header, "HTTP_AUTHORIZATION": "Token stale"}, False, False),
+        (staff_client, {}, False, True),
+        (staff_client, other_header, False, True),
+        (staff_client, owner_header, True, True),
+    ):
+        response = client.get(route, **headers)
+        assert response.status_code == 200
+        assert response.json() == {**public, "can_edit": can_edit, "can_set_priority": can_set_priority}
+
+    archive = staff_client.get(f"/api/requests/{historical_request.pk}/", **owner_header).json()
+    assert archive["can_edit"] is False
+    assert archive["can_set_priority"] is False
+
+    for headers in ({}, owner_header):
+        response = APIClient().get(route, **headers)
+        assert {"authorization", "x-household-token"} <= set(response.headers["Vary"].lower().split(", "))
+        assert {"private", "no-store"} <= set(response.headers["Cache-Control"].split(", "))
+
+
 def test_resident_creates_unclassified_request_with_public_response(resident_client, household):
     payload = {
         "primary_aid_type": "food_water",
