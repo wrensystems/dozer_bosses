@@ -46,3 +46,24 @@ export async function saveMyHousehold(data) {
 }
 export const listHouseholds = () => api("/admin/households/");
 export const getHousehold = (id) => api(`/admin/households/${id}/`);
+
+// Evacuation notices: residents poll for the active one and check in; admins issue/end them.
+export const getActiveNotice = () => api("/notices/active/");
+export const getMyEvacuationResponse = () => api("/notices/active/response/");
+export async function saveMyEvacuationResponse(form) {
+  if (!getHouseholdToken()) await saveMyHousehold({});
+  try {
+    return await api("/notices/active/response/", { method: "PUT", body: form });
+  } catch (e) {
+    if (e.status !== 404 || !getHouseholdToken()) throw e;
+    // Stored household no longer exists server-side: register a blank one and retry once.
+    setHouseholdToken(null);
+    await saveMyHousehold({});
+    return api("/notices/active/response/", { method: "PUT", body: form });
+  }
+}
+export const listNotices = () => api("/admin/notices/");
+export const createNotice = (title, message) =>
+  api("/admin/notices/", { method: "POST", body: { title, message } });
+export const deactivateNotice = (id) => api(`/admin/notices/${id}/deactivate/`, { method: "POST" });
+export const listNoticeResponses = (id) => api(`/admin/notices/${id}/responses/`);

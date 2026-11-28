@@ -15,6 +15,7 @@ export default function HouseholdList() {
   return (
     <div className="container wide">
       <h1>Registered households</h1>
+      <Link to="/admin/notices">Evacuation notices</Link>
       <button onClick={logout}>Sign out</button>
       {error && <p className="error">{error}</p>}
       <table>

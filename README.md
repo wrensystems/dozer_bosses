@@ -15,13 +15,27 @@ frontend/   React (Vite), PWA manifest
 ```
 
 ## User flow
-There are no resident accounts for now: the app opens directly on the pre-evacuation questionnaire at `/`. Steps: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and safety plan (muster point, evacuation routes). The first save creates a household in the database and returns a private `access_token`, which the browser stores (localStorage) and sends as `X-Household-Token`; each later step updates that household, and returning on the same device reloads and edits it. The browser also remembers which step you were on, so reloading resumes there. The saved-plan link is per browser *and per address*: http://localhost:3000 (Docker), http://localhost:5173 (dev) and a different browser each hold their own, and clearing browser storage or wiping the database (`docker compose down -v`) loses it (you'll see a notice and start a new plan; old rows stay in the database for admins). Staff sign in at `/admin/login` to review households.
+There are no resident accounts for now: the app opens directly on the pre-evacuation questionnaire at `/`. Steps: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and an 8-section safety plan. The first save creates a household in the database and returns a private `access_token`, which the browser stores (localStorage) and sends as `X-Household-Token`; each later step updates that household, and returning on the same device reloads and edits it. The browser also remembers which step you were on, so reloading resumes there. The saved-plan link is per browser *and per address*: http://localhost:3000 (Docker), http://localhost:5173 (dev) and a different browser each hold their own, and clearing browser storage or wiping the database (`docker compose down -v`) loses it (you'll see a notice and start a new plan; old rows stay in the database for admins). Staff sign in at `/admin/login` to review households.
+
+### Safety plan
+The stored safety plan follows the structure of the Government of Canada's [Make an emergency plan](https://www.canada.ca/en/services/policing/emergencies/preparedness/get-prepared/make-plan/emergency-plan-form.html) form (guidance paraphrased): escape routes, meeting places, children, special health needs, pets, regional risks, emergency contacts, and safe-home instructions (shut-offs, extinguisher, floor drain). Field definitions and help text live in `frontend/src/pages/onboarding/safetyPlanSections.js`; the matching columns are on `SafetyPlan` in the backend. The plan can be printed from the evacuation stage and the admin household page.
+
+### Evacuation alerts
+1. A staff user opens **Evacuation notices** (`/admin/notices`) and issues a notice (title + message). Only one notice is active at a time; issuing a new one ends the previous.
+2. Resident apps poll `GET /api/notices/active/` every 10 seconds (push notifications are future work). While a notice is active the app switches to the **evacuation stage**: an alert banner, the status form (Are you safe? What do you have? Medical attention? Transportation?), and the resident's safety plan.
+3. Submissions are saved per household per notice (`EvacuationResponse`; resubmitting updates it). The admin page lists responses live and highlights households that are not safe, need medical attention, or lack transportation.
+4. Staff end the evacuation with **End evacuation**; residents return to the questionnaire.
+
+**After pulling this change run `docker compose down -v` once** (it adds migration 0003; use `down -v` only if you don't need existing data) or simply `docker compose up --build`, which applies migrations on start.
 
 ## API
 - `POST /api/auth/login/` (staff), `GET /api/auth/me/`
 - `POST /api/households/` – create a household (anonymous); returns `access_token`
 - `GET|PUT /api/households/me/` (header `X-Household-Token`) – the evacuee's full survey (nested lists are replaced on save)
 - `GET /api/admin/households/` and `/{id}/` – staff only
+- `GET /api/notices/active/` – the active evacuation notice or `null` (public, polled)
+- `GET|PUT /api/notices/active/response/` (header `X-Household-Token`) – the household's status form for the active notice
+- `GET|POST /api/admin/notices/`, `POST /api/admin/notices/{id}/deactivate/`, `GET /api/admin/notices/{id}/responses/` – staff only
 
 ## Develop with Docker (hot reload)
 ```bash

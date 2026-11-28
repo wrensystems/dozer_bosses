@@ -1,11 +1,14 @@
 import React from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
 import Done from "./pages/Done.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
+import Notices from "./pages/admin/Notices.jsx";
+import EvacuationStage from "./pages/EvacuationStage.jsx";
+import useActiveNotice from "./hooks/useActiveNotice.js";
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -13,12 +16,17 @@ function StaffOnly({ children }) {
 }
 
 export default function App() {
+  const isAdmin = useLocation().pathname.startsWith("/admin");
+  const notice = useActiveNotice(!isAdmin);
+  // An active notice switches residents into the evacuation stage regardless of route.
+  if (notice && !isAdmin) return <EvacuationStage notice={notice} />;
   return (
     <Routes>
       <Route path="/" element={<Survey />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
+      <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
