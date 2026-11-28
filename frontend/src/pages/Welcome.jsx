@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const BENEFITS = [
+export const BENEFITS = [
   ["Get your family ready", "Answer a few short questions about who lives in your home, where you live, and the people and pets who depend on you."],
   ["Build a safety plan", "Choose meeting places and escape routes, list vehicles and medications, and keep it all in one printable plan."],
   ["Evacuate with confidence", "If an evacuation notice is issued, the app switches to an alert and shows your plan and what to do next."],
