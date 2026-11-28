@@ -20,10 +20,21 @@ frontend/   React (Vite), PWA manifest
 - `GET /api/admin/households/` and `/{id}/` – staff only
 
 ## Run with Docker (only Docker required)
-```bash
-docker compose up --build
-```
-Open http://localhost:3000. Migrations run on startup and an admin user is created from the `DJANGO_SUPERUSER_*` values in `docker-compose.yml` (default `admin` / `admin12345` — change before any real use, along with `DJANGO_SECRET_KEY`). Admin area: http://localhost:3000/admin; Django admin: http://localhost:3000/django-admin/. Data persists in the `db-data` volume; `docker compose down -v` resets it.
+
+| Task | Command |
+| --- | --- |
+| Build and run (foreground) | `docker compose up --build` |
+| Run in background | `docker compose up --build -d` |
+| View logs | `docker compose logs -f` (or `docker compose logs -f backend`) |
+| Rebuild after code changes | `docker compose up --build -d` |
+| Stop and remove containers | `docker compose down` |
+| Stop and also wipe the database | `docker compose down -v` |
+
+- App: http://localhost:3000 (nginx serves the frontend and proxies `/api/` to the backend)
+- Admin area: http://localhost:3000/admin
+- Django admin: http://localhost:3000/django-admin/
+- Admin login: `admin` / `admin12345` (set by `DJANGO_SUPERUSER_*` in `docker-compose.yml`; change it and `DJANGO_SECRET_KEY` before any real use)
+- Migrations run automatically on startup; data persists in the `db-data` volume.
 
 ## Run on localhost (without Docker)
 
