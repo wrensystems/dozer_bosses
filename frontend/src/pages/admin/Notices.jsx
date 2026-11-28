@@ -44,27 +44,28 @@ export default function Notices() {
   };
 
   return (
-    <div className="container wide">
+    <div className="page">
       <Link to="/admin">&larr; All households</Link>
       <h1>Evacuation notices</h1>
       {error && <p className="error">{error}</p>}
       {active ? (
         <div className="alert">
-          <h2>ACTIVE: {active.title}</h2>
+          <span className="eyebrow">Active evacuation</span>
+          <h2>{active.title}</h2>
           <p>{active.message}</p>
-          <button onClick={end}>End evacuation</button>
+          <button className="btn btn-danger" onClick={end}>End evacuation</button>
         </div>
       ) : (
         <form onSubmit={issue}>
           <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} required /></label>
           <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} /></label>
-          <button type="submit">Issue evacuation notice</button>
+          <button className="btn btn-danger" type="submit">Issue evacuation notice</button>
         </form>
       )}
       {active && (
         <>
           <h2>Responses ({responses.length})</h2>
-          <table>
+          <div className="table-wrap"><table>
             <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Safe</th><th>Food</th><th>Water</th><th>Medical</th><th>Transport</th></tr></thead>
             <tbody>
               {responses.map((r) => (
@@ -79,7 +80,7 @@ export default function Notices() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </>
       )}
       <h2>History</h2>

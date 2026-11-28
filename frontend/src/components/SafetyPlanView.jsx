@@ -25,7 +25,7 @@ export default function SafetyPlanView({ plan }) {
         );
       })}
       {plan.notes && <p>Notes: {plan.notes}</p>}
-      <button className="no-print" onClick={() => window.print()}>Print safety plan</button>
+      <button className="btn btn-secondary no-print" onClick={() => window.print()}>Print safety plan</button>
     </div>
   );
 }
