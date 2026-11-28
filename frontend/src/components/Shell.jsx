@@ -1,4 +1,5 @@
 import React from "react";
+import HelpButton from "./HelpButton.jsx";
 
 // Shared page frame: brand header, content, footer. Used for every screen.
 export default function Shell({ wide = false, urgent = false, children }) {
@@ -16,6 +17,7 @@ export default function Shell({ wide = false, urgent = false, children }) {
         <span>EVACUATION PLANNER</span>
         <span>Prepared together.</span>
       </footer>
+      <HelpButton />
     </div>
   );
 }

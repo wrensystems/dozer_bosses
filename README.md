@@ -39,6 +39,9 @@ Once the safety plan has content and you have reached the last step (or finished
 
 To see a fully filled-in example, use the dev stack (`docker compose -f docker-compose.dev.yml up --build`), which seeds a demo household (`SEED_DEMO_DATA=1`; idempotent, resets the demo each start). Open http://localhost:5173/initalSurvey?demo=00000000-0000-4000-8000-00000000d3a0 then click **Review my safety plan**. Without Docker: `python manage.py seed_demo`. The production-style compose does not seed; set `SEED_DEMO_DATA: "1"` on the backend to enable it. The demo token is public, so never seed real deployments.
 
+### Help
+A floating **Help** button is shown on every screen (resident, evacuation stage and admin). It opens a short dialog summarising the four welcome-screen points; close it with the Close button, Escape or by clicking outside.
+
 ### Look and feel
 All screens share one theme: design tokens (colours, fonts) live at the top of `frontend/src/styles.css`, and `frontend/src/components/Shell.jsx` provides the common header/footer. Use the `btn`, `btn-secondary`, `btn-danger`, `alert`, `notice` and `table-wrap` classes for new UI so it stays consistent.
 
