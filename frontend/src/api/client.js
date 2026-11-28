@@ -6,7 +6,8 @@ export const setToken = (t) =>
   t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
 
 export const getHouseholdToken = () => localStorage.getItem(HOUSEHOLD_KEY);
-export const setHouseholdToken = (t) => localStorage.setItem(HOUSEHOLD_KEY, t);
+export const setHouseholdToken = (t) =>
+  t ? localStorage.setItem(HOUSEHOLD_KEY, t) : localStorage.removeItem(HOUSEHOLD_KEY);
 
 export async function api(path, { method = "GET", body } = {}) {
   const token = getToken();
@@ -32,7 +33,12 @@ export const login = (username, password) =>
 export const getMyHousehold = () => api("/households/me/");
 export async function saveMyHousehold(data) {
   if (data.id && getHouseholdToken()) {
-    return api("/households/me/", { method: "PUT", body: data });
+    try {
+      return await api("/households/me/", { method: "PUT", body: data });
+    } catch (e) {
+      // Household vanished server-side (e.g. database reset): re-create it from local answers.
+      if (e.status !== 404) throw e;
+    }
   }
   const created = await api("/households/", { method: "POST", body: data });
   setHouseholdToken(created.access_token);

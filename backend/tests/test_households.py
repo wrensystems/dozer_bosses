@@ -85,3 +85,27 @@ def test_admin_list_requires_staff_and_hides_token():
     assert len(client.get("/api/admin/households/").data) == 1
     detail = client.get(f"/api/admin/households/{created['id']}/").data
     assert detail["street_address"] == "1 Main St" and "access_token" not in detail
+
+
+def test_each_step_saved_incrementally_is_returned_on_resume():
+    """Mimics the questionnaire: create on step 1, then PUT the full payload after each step."""
+    created = create_household({"contact_name": "David T", "phone": "7802849864"})
+    client = resident_client(created["access_token"])
+    state = client.get("/api/households/me/").data
+    steps = [
+        {"members": SURVEY["members"]},
+        {"street_address": "1 Main St", "city": "Edmonton"},
+        {"dependents": SURVEY["dependents"]},
+        {"vehicles": SURVEY["vehicles"]},
+        {"safety_plan": SURVEY["safety_plan"]},
+    ]
+    for changes in steps:
+        state = {**state, **changes}
+        state = client.put("/api/households/me/", state, format="json").data
+        assert client.get("/api/households/me/").data == state
+
+    final = client.get("/api/households/me/").data
+    assert final["contact_name"] == "David T" and final["city"] == "Edmonton"
+    assert final["members"][0]["name"] == "Ada" and final["dependents"][0]["name"] == "Grandma"
+    assert final["vehicles"][0]["description"] == "Blue truck"
+    assert final["safety_plan"]["evacuation_routes"] == "Route 9 north"
