@@ -7,14 +7,16 @@ export default function SafetyPlanView({ plan, pets = [], onEdit }) {
   if (!plan && !pets.length) return <p>No safety plan has been filled in yet.</p>;
   return (
     <div className="safety-plan">
-      <h2>{plan?.plan_title || "Safety plan"}</h2>
+      <h2 className="plan-title">{plan?.plan_title || "Safety plan"}</h2>
       {SAFETY_SECTIONS.map((section, si) => {
         const rows = section.fields.filter((f) => plan?.[f.key]);
         if (!rows.length) return null;
         return (
           <section key={section.title}>
-            <h3>{section.title}</h3>
-            {onEdit && <button type="button" className="btn btn-secondary no-print" aria-label={`Edit ${section.title}`} onClick={() => onEdit(si)}>Edit</button>}
+            <div className="plan-head">
+              <h3>{section.title}</h3>
+              {onEdit && <button type="button" className="btn btn-secondary no-print" aria-label={`Edit ${section.title}`} onClick={() => onEdit(si)}>Edit</button>}
+            </div>
             <dl>
               {rows.map((f) => (
                 <React.Fragment key={f.key}>
@@ -28,12 +30,12 @@ export default function SafetyPlanView({ plan, pets = [], onEdit }) {
       })}
       {pets.length > 0 && (
         <section>
-          <h3>Pets</h3>
+          <div className="plan-head"><h3>Pets</h3></div>
           <ul>{pets.map((p, i) => <li key={p.id ?? i}>{petLine(p)}</li>)}</ul>
         </section>
       )}
-      {plan?.notes && <p>Notes: {plan.notes}</p>}
-      <button className="btn btn-secondary no-print" onClick={() => window.print()}>Print safety plan</button>
+      {plan?.notes && <p className="plan-notes"><strong>Notes:</strong> {plan.notes}</p>}
+      <button type="button" className="btn btn-primary no-print" onClick={() => window.print()}>Print safety plan</button>
     </div>
   );
 }
