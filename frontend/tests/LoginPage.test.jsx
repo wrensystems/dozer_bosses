@@ -27,3 +27,8 @@ test("admin area requires staff sign in", () => {
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
   expect(document.querySelector(".entry-page")).not.toBeNull();
 });
+
+test.each(["/initalSurvey", "/initialSurvey", "/"])("%s shows the questionnaire", async (path) => {
+  renderAt(path);
+  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+});
