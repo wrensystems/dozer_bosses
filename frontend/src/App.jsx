@@ -7,9 +7,6 @@ import SafetyPlanReview from "./pages/SafetyPlanReview.jsx";
 import Welcome from "./pages/Welcome.jsx";
 import EvacueeDashboard from "./pages/EvacueeDashboard.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
-import Requests from "./pages/admin/Requests.jsx";
-import IncomingRequests from "./pages/admin/IncomingRequests.jsx";
-import RequestStatus from "./pages/admin/RequestStatus.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import SendNotice from "./pages/admin/SendNotice.jsx";
@@ -129,9 +126,6 @@ export default function App() {
       <Route path="/done" element={<Navigate to="/evacueeDashboard" replace />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
-      <Route path="/admin/requests" element={<StaffOnly><Requests /></StaffOnly>} />
-      <Route path="/admin/requests/incoming" element={<StaffOnly><IncomingRequests /></StaffOnly>} />
-      <Route path="/admin/status" element={<StaffOnly><RequestStatus /></StaffOnly>} />
       <Route path="/admin/send-notice" element={<IncidentOnly><SendNotice /></IncidentOnly>} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
       <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
