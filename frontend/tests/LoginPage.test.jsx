@@ -115,3 +115,10 @@ test("help button is available on any page and opens a closable summary", async 
   fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("welcome screen offers only Get started", async () => {
+  renderAt("/welcomeScreen");
+  await screen.findByRole("link", { name: "Get started" });
+  expect(screen.queryByRole("link", { name: /mutual aid/i })).toBeNull();
+  expect(screen.queryByRole("link", { name: /demonstration/i })).toBeNull();
+});
