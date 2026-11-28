@@ -99,3 +99,12 @@ test("the safety plan can be opened on /evacuation without losing check-in answe
   expect(await screen.findByText("View my safety plan")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
 });
+
+test("the evacuation page reassures the user and points them to their safety plan", async () => {
+  notice = { id: 5, title: "Wildfire", reason: "Fire", message: "" };
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: "Wildfire" });
+  expect(screen.getByRole("heading", { name: /stay calm\. take a deep breath/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /open my safety plan/i }));
+  expect(await screen.findByText("High school")).toBeVisible();
+});
