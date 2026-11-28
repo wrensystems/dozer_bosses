@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getHouseholdToken, getMyHousehold, saveMyHousehold, setHouseholdToken } from "../../api/client.js";
 import { buildPayload } from "./payload.js";
 import {
-  AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS,
+  AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS, PET_BLANK, PET_FIELDS,
   SafetyPlanSectionStep, VEHICLE_FIELDS,
 } from "./steps.jsx";
 import { PLAN_SOURCE, SAFETY_SECTIONS } from "./safetyPlanSections.js";
@@ -15,7 +15,7 @@ const BASE_STEPS = BASE_STEP_COUNT;
 const STEP_COUNT = STEPS.length;
 const REACHED_KEY = "evac_survey_reached";
 const STEP_KEY = "evac_survey_step";
-const EMPTY = () => ({ members: [], dependents: [], vehicles: [], safety_plan: {} });
+const EMPTY = () => ({ members: [], dependents: [], pets: [], vehicles: [], safety_plan: {} });
 
 const savedStep = () => {
   const n = parseInt(localStorage.getItem(STEP_KEY), 10);
@@ -123,9 +123,12 @@ export default function Survey() {
       onChange={(members) => patch({ members })}
       blank={{ name: "", age: "", relationship: "", phone: "", email: "" }} fields={MEMBER_FIELDS} />,
     <AddressStep data={data} onChange={setData} />,
-    <ListStep title="Register other family (elderly, children)" items={data.dependents ?? []}
+    <>
+      <ListStep title="Register other family (elderly, children)" items={data.dependents ?? []}
       onChange={(dependents) => patch({ dependents })}
-      blank={{ name: "", age: "", category: "other", location: "", needs: "" }} fields={DEPENDENT_FIELDS} />,
+      blank={{ name: "", age: "", category: "other", location: "", needs: "" }} fields={DEPENDENT_FIELDS} />
+      <ListStep title="Pets" items={data.pets ?? []} onChange={(pets) => patch({ pets })} blank={{ ...PET_BLANK }} fields={PET_FIELDS} />
+    </>,
     <ListStep title="Vehicles" items={data.vehicles ?? []} onChange={(vehicles) => patch({ vehicles })}
       blank={{ description: "", license_plate: "", capacity: 1, status: "have" }} fields={VEHICLE_FIELDS} />,
     ...SAFETY_SECTIONS.map((section, i) => (

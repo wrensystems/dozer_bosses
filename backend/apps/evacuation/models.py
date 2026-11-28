@@ -56,6 +56,18 @@ class Dependent(models.Model):
     needs = models.TextField(blank=True, help_text="Mobility, medical or other needs")
 
 
+class Pet(models.Model):
+    household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="pets")
+    name = models.CharField(max_length=120)
+    species = models.CharField(max_length=64, blank=True, help_text="e.g. dog, cat, bird")
+    breed = models.CharField(max_length=64, blank=True)
+    count = models.PositiveSmallIntegerField(default=1, help_text="Number of animals this entry covers")
+    special_needs = models.TextField(blank=True, help_text="Medication, diet, behaviour")
+    needs_carrier = models.BooleanField(default=False, help_text="Needs a carrier/crate to travel")
+    vet_name = models.CharField(max_length=120, blank=True)
+    vet_phone = models.CharField(max_length=32, blank=True)
+
+
 class SafetyPlan(models.Model):
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="safety_plan")
     # Field groups follow the Government of Canada "Make an emergency plan" form (steps 1-8)

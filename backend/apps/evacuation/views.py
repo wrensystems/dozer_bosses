@@ -127,7 +127,7 @@ class AdminHouseholdViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAdminUser]
     queryset = (
         Household.objects.select_related("safety_plan")
-        .prefetch_related("members", "dependents", "vehicles")
+        .prefetch_related("members", "dependents", "vehicles", "pets")
         .order_by("-updated_at")
     )
 

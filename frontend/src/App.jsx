@@ -11,6 +11,9 @@ import EvacuationStage from "./pages/EvacuationStage.jsx";
 import Shell from "./components/Shell.jsx";
 import useActiveNotice from "./hooks/useActiveNotice.js";
 
+// Spelling is intentional: this is the URL the team asked for.
+const SURVEY_PATH = "/initalSurvey";
+
 function StaffOnly({ children }) {
   const { user } = useAuth();
   return user?.is_staff ? children : <Navigate to="/admin/login" replace />;
@@ -25,13 +28,15 @@ export default function App() {
   return (
     <Shell wide={isAdmin && pathname !== "/admin/login"}>
     <Routes>
-      <Route path="/" element={<Survey />} />
+      <Route path="/" element={<Navigate to={SURVEY_PATH} replace />} />
+      <Route path={SURVEY_PATH} element={<Survey />} />
+      <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
       <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to={SURVEY_PATH} replace />} />
     </Routes>
     </Shell>
   );

@@ -14,6 +14,9 @@ export function buildPayload(data, done) {
     dependents: (data.dependents ?? [])
       .filter((d) => d.name?.trim())
       .map((d) => ({ ...d, age: toInt(d.age, null) })),
+    pets: (data.pets ?? [])
+      .filter((p) => p.name?.trim())
+      .map((p) => ({ ...p, count: toInt(p.count, 1) })),
     vehicles: (data.vehicles ?? [])
       .filter((v) => v.description?.trim())
       .map((v) => ({ ...v, capacity: toInt(v.capacity, 1) })),
