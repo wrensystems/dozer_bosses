@@ -8,3 +8,5 @@ db.sqlite3
 
 /Nov. 28 Hackathon Data/
 /artifacts/*.png
+
+*.jasper.sqlite3*

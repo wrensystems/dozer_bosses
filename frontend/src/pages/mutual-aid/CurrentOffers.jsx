@@ -1,3 +1,4 @@
+import { inDemo, observeAid } from "./scenario.js";
 import React, { useEffect, useState } from "react";
 import { aidMapHref, listCurrentOffers } from "./requests.js";
 import OfferSummary from "./OfferSummary.jsx";
@@ -9,17 +10,14 @@ export default function CurrentOffers({ initiallyOpen, onDetails, onOffer }) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!open) return;
-    let active = true;
-    setError(false);
-    setOffers(null);
-    listCurrentOffers().then((rows) => {
-      if (active) setOffers(rows);
-    }).catch(() => { if (active) setError(true); });
-    return () => { active = false; };
+    return observeAid(() => listCurrentOffers(), data => {
+      setError(false);
+      setOffers(data);
+    }, () => setError(true));
   }, [open, attempt]);
   return <section id="ma-offers" className="ma-offers" aria-labelledby="ma-offer-title">
     <h2 id="ma-offer-title"><button type="button" aria-expanded={open} aria-controls="ma-offer-list"
-      onClick={() => setOpen(!open)}>Current offers <span aria-hidden="true">{open ? "−" : "+"}</span></button></h2>
+      onClick={() => setOpen(!open)}>{inDemo() ? "Simulated offers" : "Current offers"} <span aria-hidden="true">{open ? "−" : "+"}</span></button></h2>
     <div id="ma-offer-list" hidden={!open}>
       {error ? <div role="alert">Offers could not be loaded. <button type="button" className="btn btn-secondary"
         onClick={() => setAttempt(attempt + 1)}>Try again</button></div> :

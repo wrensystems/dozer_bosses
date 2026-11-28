@@ -51,6 +51,9 @@ describe("scoped service worker routing", () => {
       "/map/index.html",
       "/map/?view=history",
       "/map/?scenario=fort-mcmurray",
+      "/map/?scenario=jasper-2024",
+      "/map/?scenario=jasper-2024&aid=request-27",
+      "/map/?aid=offer-31&scenario=jasper-2024",
       "/map/?aid=request-27",
       "/map/?aid=offer-31",
     ]) {
@@ -80,9 +83,13 @@ describe("scoped service worker routing", () => {
       "/map/?aid=request-27&token=hidden",
       "/map/?aid=request-27&aid=offer-31",
       "/map/?aid=request-0",
+      "/map/?scenario=jasper-2024&aid=request-0",
+      "/map/?scenario=jasper-2024&aid=request-27&token=hidden",
       "/api/notices/active/",
       "/api/map/feeds/wildfires/",
       "/api/mutual-aid/map/",
+      "/api/demo/jasper/mutual-aid/map/",
+      "/api/demo/jasper/scenario/",
       "/django-admin/",
       "https://another.test/map/",
     ]) {

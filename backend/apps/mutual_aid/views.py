@@ -1,6 +1,5 @@
 from collections.abc import Mapping
 
-from django.db import transaction
 from django.db.models import BooleanField, F, Func, Q, Value
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -15,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.evacuation.views import TOKEN_HEADER, household_from_request
+from config.scenario_db import atomic_for_resident_data
 
 from .classification import classify_request
 from .matching import match_offer_to_request
@@ -146,12 +146,15 @@ class AidRequestDetailView(generics.RetrieveAPIView):
                 data["asked_offer_ids"] = list(AidOffer.objects.filter(interested_requests=entry).values_list("pk", flat=True))
         return Response(data)
 
-    @transaction.atomic
-    def patch(self, request, *args, **kwargs):
-        staff_override = IsAdminUser().has_permission(request, self) and (
+    def may_override_priority(self, request):
+        return IsAdminUser().has_permission(request, self) and (
             not request.headers.get(TOKEN_HEADER)
             or (isinstance(request.data, Mapping) and "priority" in request.data)
         )
+
+    @atomic_for_resident_data
+    def patch(self, request, *args, **kwargs):
+        staff_override = self.may_override_priority(request)
         household = None if staff_override else household_from_request(request)
         aid_request = self.get_object()
         if aid_request.is_demonstration:
@@ -201,7 +204,7 @@ class AidOfferDetailView(generics.RetrieveAPIView):
                 data["interested_request_ids"] = list(offer.interested_requests.values_list("pk", flat=True))
         return Response(data)
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def patch(self, request, *args, **kwargs):
         household = household_from_request(request)
         offer = self.get_object()
@@ -218,7 +221,7 @@ class OfferInterestView(APIView):
     permission_classes = [AllowAny]
     parser_classes = [JSONParser]
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def post(self, request, pk, offer_id):
         household = household_from_request(request)
         entry = get_object_or_404(AidRequest, pk=pk, is_demonstration=False)

@@ -2,6 +2,8 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useDocument } from "../useMapDocument.js";
 import { EMPTY, ROOT, prepareFeatures } from "./data.js";
 import ProvinceCanvas from "./ProvinceCanvas.jsx";
+import { CurrentAidDetails, CurrentAidLegend, CurrentAidPanel } from "../emergency/CurrentAid.jsx";
+import { CURRENT_AID, canLocateAid } from "../emergency/currentAid.js";
 
 export const EVENT_OPTIONS = {
   ab_2023_spring: "Alberta spring wildfires, 2023",
@@ -220,12 +222,14 @@ function EventFeature({ picked, eventId, onBack }) {
   );
 }
 
-export default function EventWorkspace({ eventId }) {
+export default function EventWorkspace({ eventId, simulation }) {
   const panel = useRef(null);
   const [revision, setRevision] = useState(0),
     [picked, setPicked] = useState(null),
     [reset, setReset] = useState(0);
   const [baseFailed, setBaseFailed] = useState(false);
+  const [aidId, setAidId] = useState(simulation?.aidId || null);
+  const [categories, setCategories] = useState([]);
   const imageState = useCallback((failed) => setBaseFailed(failed), []);
   const year = Number(eventId.split("_")[1]);
   const ctx = useDocument(ROOT + "research/context.json", identity, revision);
@@ -255,11 +259,25 @@ export default function EventWorkspace({ eventId }) {
     revision,
   );
   const event = ctx.value?.events?.[eventId];
+  const feed = simulation?.feed;
+  const perimeterId = simulation?.perimeterId;
+  const perimeterLabel = simulation?.perimeterLabel;
   const features = useMemo(
-    () =>
-      eventFeatures(places.value || EMPTY, perimeters.value || EMPTY, eventId),
-    [places.value, perimeters.value, eventId],
+    () => {
+      const result = eventFeatures(places.value || EMPTY, perimeters.value || EMPTY, eventId);
+      if (perimeterId) {
+        result.archivedArea = result.archivedArea.filter((feature) => feature.properties.gid === perimeterId)
+          .map((feature) => ({ ...feature, properties: { ...feature.properties, name: perimeterLabel } }));
+      }
+      return result;
+    },
+    [places.value, perimeters.value, eventId, perimeterId, perimeterLabel],
   );
+  const matchingAid = useMemo(() => {
+    const aid = feed?.features || EMPTY;
+    return categories.length ? aid.filter((feature) =>
+      feature.properties.aid_types.some((category) => categories.includes(category))) : aid;
+  }, [feed?.features, categories]);
   const layers = useMemo(
     () => ({
       ...features,
@@ -290,10 +308,13 @@ export default function EventWorkspace({ eventId }) {
     ctx.value?.withheldCommunityMatches?.filter((o) => o.eventId === eventId) ||
     EMPTY;
   const selected = picked?.eventId === eventId ? picked : null;
+  const selectedAid = feed?.features.find((feature) => feature.id === aidId);
+  const [aidWest, aidNorth] = selectedAid && canLocateAid(selectedAid) ? selectedAid.geometry.coordinates : EMPTY;
   const target = useMemo(() => {
     if (selected) return selected;
+    if (aidWest !== undefined) return { kind: CURRENT_AID, feature: { bbox: [aidWest, aidNorth, aidWest, aidNorth] } };
     const bounds =
-      event?.bounds ||
+      simulation?.bounds || event?.bounds ||
       (features.communities.length
         ? [
             Math.min(...features.communities.map((f) => f.bbox[0])),
@@ -303,14 +324,21 @@ export default function EventWorkspace({ eventId }) {
           ]
         : null);
     return bounds ? { kind: "event", feature: { bbox: bounds }, reset } : {};
-  }, [selected, event?.bounds, features.communities, reset]);
+  }, [selected, aidWest, aidNorth, simulation?.bounds, event?.bounds, features.communities, reset]);
   const select = (kind, feature) => {
-    setPicked({ kind, feature, eventId });
+    if (kind === CURRENT_AID) {
+      setAidId(feature.id);
+      setPicked(null);
+    } else {
+      setAidId(null);
+      setPicked({ kind, feature, eventId });
+    }
     if (window.matchMedia?.("(max-width: 820px)").matches)
       panel.current?.scrollIntoView({ block: "start" });
   };
   const resetMap = () => {
     setPicked(null);
+    setAidId(null);
     setReset((n) => n + 1);
   };
   const failures = [
@@ -353,6 +381,8 @@ export default function EventWorkspace({ eventId }) {
               enabled={EVENT_LAYERS}
               target={target}
               eventId={eventId}
+              simulatedAid={feed && matchingAid}
+              selectedAid={selectedAid?.id}
               onSelect={select}
               onImageState={imageState}
             />
@@ -363,6 +393,7 @@ export default function EventWorkspace({ eventId }) {
             )}
           </div>
           <div className="historical-map-key">
+            {simulation && <CurrentAidLegend features={matchingAid} />}
             <span>
               <i className="history-role-evacuated" aria-hidden="true">
                 E
@@ -380,7 +411,16 @@ export default function EventWorkspace({ eventId }) {
               burned area
             </span>
           </div>
-          <p className="historical-map-caption">
+          {simulation ? (
+            <p className="historical-map-caption">
+              {features.archivedArea.length ? <>
+                Archived burn footprint · NRCan National Burned Area Composite. {" "}
+                <button type="button" className="atlas-text-link" onClick={() => select("archivedArea", features.archivedArea[0])}>
+                  View footprint details
+                </button>
+              </> : "Archived Jasper burn footprint is loading or unavailable."}
+            </p>
+          ) : <p className="historical-map-caption">
             {perimeters.state === "ready"
               ? features.archivedArea.length.toLocaleString() +
                 " Alberta burned-area features in the supplied event window."
@@ -388,13 +428,21 @@ export default function EventWorkspace({ eventId }) {
             The window can include other fires.
             {eventId === "ab_2024_jasper" &&
               " NBAC covers federal land in Jasper National Park. Alberta’s provincial fire-start series excludes the Jasper Complex."}
-          </p>
+          </p>}
         </section>
         <aside
           ref={panel}
           className="directory-card historical-event-panel"
-          aria-label="Historical event research"
+          aria-label={simulation ? "Jasper demonstration and historical context" : "Historical event research"}
         >
+          {feed && (selectedAid ? (
+            <CurrentAidDetails feature={selectedAid} back={resetMap}
+              focus={() => setReset((n) => n + 1)} refresh={feed.refresh} scenarioQuery={simulation.query} />
+          ) : (
+            <CurrentAidPanel simulated feed={feed} matches={matchingAid} categories={categories}
+              setCategories={setCategories} select={(feature) => select(CURRENT_AID, feature)}
+              removed={Boolean(aidId) && feed.state === "ready"} />
+          ))}
           {selected && (
             <EventFeature
               picked={selected}
@@ -457,8 +505,8 @@ export default function EventWorkspace({ eventId }) {
           )}
           {event && <Assistance event={event} source={ctx.value?.aidSource} />}
           <p className="historical-source">
-            Burned areas · NRCan National Burned Area Composite, version
-            20260513. Community points · Canadian Geographical Names Database.
+            Burned areas · <a href="https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/">NRCan National Burned Area Composite</a>, version
+            20260513. Community points · <a href="https://geonames.nrcan.gc.ca/search-place-names/search.php?lang=en">Canadian Geographical Names Database</a>.
             Community roles, proximity bands and study dates · supplied
             hackathon research.{" "}
             {event?.dateSource && <>Date source · {event.dateSource}.</>}

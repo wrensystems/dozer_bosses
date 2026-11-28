@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { demoMap, demoBoard, inDemo } from "./scenario.js";
 import Icon from "./Icon.jsx";
 import RequestBoard from "./RequestBoard.jsx";
 import AidForm from "./AidForm.jsx";
@@ -11,6 +12,7 @@ import { readAidSelection } from "../../utils/aidSelection.js";
 import "./dashboard.css";
 
 export default function MutualAidDashboard() {
+  const demo = inDemo();
   const { key, search } = useLocation();
   const [, setSearchParams] = useSearchParams();
   const [historical, setHistorical] = useState(false);
@@ -67,7 +69,8 @@ export default function MutualAidDashboard() {
     setRevision((previous) => previous + 1);
     setHistorical(false);
     setConfirmation({ message, request });
-    closePanel();
+    if (demo && request && panel.kind === "request") openDetails(request.id);
+    else closePanel();
   }
   function switchMode(value) {
     setConfirmation(null);
@@ -78,7 +81,7 @@ export default function MutualAidDashboard() {
   const emergency = needsEmergencyGuidance(confirmation?.request);
   return (
     <div className="ma-dashboard">
-      <nav className="ma-crumb" aria-label="Breadcrumb"><Link to="/welcomeScreen">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Mutual aid</span></nav>
+      {!demo && <nav className="ma-crumb" aria-label="Breadcrumb"><Link to="/welcomeScreen">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Mutual aid</span></nav>}
       {panel && <section className="ma-panel">
         <button type="button" className="ma-back" disabled={saving} onClick={closePanel}>← Back to dashboard</button>
         <h1 ref={title} tabIndex={-1}>{panel.kind === "request" ? "Make a Request" :
@@ -90,24 +93,25 @@ export default function MutualAidDashboard() {
       <div hidden={Boolean(panel)}>
         <header className="ma-hero">
           <div className="ma-hero-copy">
-            <h1 ref={boardTitle} tabIndex={-1}>Mutual aid dashboard</h1>
-            <p>Find help or share resources with households affected by a wildfire.</p>
+            <h1 ref={boardTitle} tabIndex={-1}>{demo ? "Jasper assistance board" : "Mutual aid dashboard"}</h1>
+            <p>{demo ? "Post an exercise request or offer, then explore potential matches." : "Find help or share resources with households affected by a wildfire."}</p>
             <div className="ma-request-action">
               {!historical && <>
                 <button type="button" onClick={() => openPanel({ kind: "request" })}><Icon name="plus" />Make a Request</button>
                 <button type="button" className="btn btn-secondary" onClick={() => openPanel({ kind: "offer" })}><Icon name="hand" />Offer Aid</button>
               </>}
-              <a className="btn btn-secondary" href="/map/"><Icon name="pin" />Open emergency map</a>
+              <a className="btn btn-secondary" href={demo ? demoMap : "/map/"}><Icon name="pin" />{demo ? "Open Jasper map" : "Open emergency map"}</a>
+              {!demo && <a className="ma-link" href={demoBoard}>Jasper 2024 demonstration</a>}
             </div>
           </div>
         </header>
         <section className="ma-workspace" aria-labelledby="ma-board-title">
           <div className="ma-board-bar">
             <h2 id="ma-board-title">Request board</h2>
-            <div className="ma-modes" role="group" aria-label="Request data">
+            {!demo && <div className="ma-modes" role="group" aria-label="Request data">
               <button type="button" aria-pressed={!historical} onClick={() => switchMode(false)}><Icon name="board" />Current requests</button>
               <button type="button" aria-pressed={historical} onClick={() => switchMode(true)}><Icon name="archive" />Historical demo</button>
-            </div>
+            </div>}
           </div>
           {historical && <div className="ma-archive-note" role="note">
             <Icon name="archive" />
@@ -121,7 +125,7 @@ export default function MutualAidDashboard() {
           </div>}
           <RequestBoard key={`${historical}-${revision}`} historical={historical} onDetails={openDetails} onGiveAid={giveAid} />
         </section>
-        {!historical && <CurrentOffers key={revision} initiallyOpen={showOffers} onDetails={openDetails} onOffer={openOffer} />}
+        {!historical && <CurrentOffers key={revision} initiallyOpen={demo || showOffers} onDetails={openDetails} onOffer={openOffer} />}
       </div>
     </div>
   );

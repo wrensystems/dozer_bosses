@@ -10,12 +10,15 @@ const PRIVATE_HEADERS = [
   "range",
 ];
 const DOCUMENTS = new Set(["/map/", "/map/index.html"]);
-const MAP_QUERIES = new Set(["", "?view=history", "?scenario=fort-mcmurray"]);
+const MAP_QUERIES = new Set(["", "?view=history", "?scenario=fort-mcmurray", "?scenario=jasper-2024"]);
 const LICENCES = "/map/licences.html";
 
 function publicMapQuery(search) {
-  return MAP_QUERIES.has(search) ||
-    (/^\?aid=(request|offer)-[1-9]\d*$/.test(search) && Boolean(readAidSelection(search)));
+  if (MAP_QUERIES.has(search)) return true;
+  const aid = "aid=(request|offer)-[1-9]\\d*";
+  const jasper = "scenario=jasper-2024";
+  return new RegExp(`^\\?(?:${aid}|${jasper}&${aid}|${aid}&${jasper})$`).test(search) &&
+    Boolean(readAidSelection(search));
 }
 
 export function isMapClient(value, origin) {

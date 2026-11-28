@@ -308,7 +308,12 @@ function markerGroups(
   return occupied;
 }
 
-function addCurrentAidMarkers(map, layer, items, selected, select, popupRef) {
+export function addCurrentAidMarkers(map, layer, features, selected, select, popupRef, simulated = false) {
+  const view = map.getBounds();
+  const items = features.filter(canLocateAid).map((feature) => ({
+    feature, pos: pointPosition(feature), kind: CURRENT_AID,
+  })).filter(({ pos }) => pos && view.contains(pos));
+  const labelFor = (feature) => `${simulated ? "Simulated · " : ""}${aidMarkerLabel(feature.properties)}`;
   const buckets = [...groups(map, items.filter((item) => item.feature.id !== selected), 44)];
   const active = items.find((item) => item.feature.id === selected);
   if (active) buckets.push([active]);
@@ -320,8 +325,8 @@ function addCurrentAidMarkers(map, layer, items, selected, select, popupRef) {
     const tone = REQUEST_PRIORITIES.find((priority) => tones.includes(priority)) || "offer";
     const kind = bucket.some(({ feature }) => feature.properties.kind === "request")
       ? "aid-request" : "aid-offer";
-    const label = count === 1 ? aidMarkerLabel(first.feature.properties)
-      : `${count} current assistance listings${tone === "offer" ? "" : ` · ${tone} priority`}`;
+    const label = count === 1 ? labelFor(first.feature)
+      : `${count} ${simulated ? "simulated" : "current"} assistance listings${tone === "offer" ? "" : ` · ${tone} priority`}`;
     incidentMarker(
       pos, kind, count, label, "currentAid", first === active, null,
       { tone, id: count === 1 ? first.feature.id : null },
@@ -329,9 +334,7 @@ function addCurrentAidMarkers(map, layer, items, selected, select, popupRef) {
       if (count === 1) select(first.feature);
       else {
         popupRef.current?.remove();
-        popupRef.current = chooseGroup(map, bucket, select, (feature) =>
-          aidMarkerLabel(feature.properties),
-        );
+        popupRef.current = chooseGroup(map, bucket, select, labelFor);
       }
     });
   }
@@ -556,7 +559,7 @@ function renderOperational(map, layer, data, areaRenderer) {
     true,
   );
   addCurrentAidMarkers(
-    map, layer, points(data.currentAid.filter(canLocateAid), CURRENT_AID),
+    map, layer, data.currentAid,
     selected, select, data.aidPopup,
   );
   occupied.push(

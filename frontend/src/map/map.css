@@ -92,3 +92,12 @@
   .map-toolbar strong { font-size: .85rem; }
   .layer-panel { padding: .8rem; }
 }
+.jasper-exercise p {
+  margin: 0.4rem 0;
+}
+.jasper-exercise-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin-top: 0.65rem;
+}

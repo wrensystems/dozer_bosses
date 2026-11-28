@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import { anchorPlaces, BOUNDS, ROOT } from "./data.js";
 import { LAYERS } from "./layers.js";
+import { addCurrentAidMarkers } from "../emergency/EmergencyCanvas.jsx";
+import { CURRENT_AID } from "../emergency/currentAid.js";
 
 const BACKDROP_BOUNDS = [
   [47, -130.3033798824],
@@ -113,12 +115,15 @@ export default function ProvinceCanvas({
   target,
   location,
   eventId,
+  simulatedAid,
+  selectedAid,
   onSelect,
   onImageState,
 }) {
   const host = useRef(null),
     atlas = useRef(null);
   const select = useRef(onSelect);
+  const aidPopup = useRef(null);
   select.current = onSelect;
   useEffect(() => {
     const map = L.map(host.current, {
@@ -133,6 +138,7 @@ export default function ProvinceCanvas({
       scrollWheelZoom: true,
     });
     atlas.current = map;
+    map.createPane("currentAid").style.zIndex = "590";
     map.fitBounds(BOUNDS, { padding: [14, 16] });
     L.control.zoom().addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
@@ -311,6 +317,25 @@ export default function ProvinceCanvas({
       group.remove();
     };
   }, [layers, enabled, eventId]);
+
+  useEffect(() => {
+    if (!simulatedAid?.length) return;
+    const map = atlas.current;
+    const group = L.layerGroup().addTo(map);
+    function draw() {
+      group.clearLayers();
+      addCurrentAidMarkers(map, group, simulatedAid, selectedAid,
+        (feature) => select.current(CURRENT_AID, feature), aidPopup, true);
+    }
+    draw();
+    map.on("moveend", draw);
+    return () => {
+      map.off("moveend", draw);
+      aidPopup.current?.remove();
+      aidPopup.current = null;
+      group.remove();
+    };
+  }, [simulatedAid, selectedAid]);
 
   useEffect(() => {
     if (!target) return;

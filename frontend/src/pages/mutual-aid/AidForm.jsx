@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { inDemo } from "./scenario.js";
 import LocationFields from "./LocationFields.jsx";
 import ProviderFields from "./ProviderFields.jsx";
 import { categoryName, emergencyMessage, requestCategories, submissionCategories, submitAid } from "./requests.js";
@@ -73,8 +74,9 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
     } catch (failure) {
       if (!mounted.current) return;
       const missing = failure.status === 404 && failure.data?.detail === "Household not found.";
-      setHouseholdMissing(missing);
-      if (missing) setError("Your saved household could not be verified. Review your household setup before submitting again.");
+      setHouseholdMissing(missing && !inDemo());
+      if (missing && inDemo()) setError("The exercise was reset. Return to the Jasper dashboard and try again.");
+      else if (missing) setError("Your saved household could not be verified. Review your household setup before submitting again.");
       else if (failure.status === 400) {
         const messages = Object.values(failure.data || {}).flat().filter((value) => typeof value === "string");
         setError(messages.join(" ") || "Review your submission and try again.");
@@ -112,7 +114,12 @@ export default function AidForm({ kind, target, sourceOffer, onSaved, onSaving }
         <textarea id="ma-description" ref={descriptionInput} aria-describedby="ma-description-help" maxLength={2000} rows={3}
           value={description} onChange={(event) => setDescription(event.target.value)} />
         {!isRequest && <ProviderFields sourceOffer={providerOffer} />}
-        <LocationFields onChange={setLocation} onPendingChange={setLocating} />
+        {inDemo() ? <label>Simulated map location
+          <select defaultValue="" onChange={e => setLocation(e.target.value === "jasper" ? { latitude: 52.9, longitude: -118.1 }
+            : e.target.value === "hinton" ? { latitude: 53.4, longitude: -117.6 } : {})}>
+            <option value="">Unlocated</option><option value="jasper">Jasper exercise area</option><option value="hinton">Hinton exercise area</option>
+          </select>
+        </label> : <LocationFields onChange={setLocation} onPendingChange={setLocating} />}
       </fieldset>
       {error && <p className="error" role="alert">{error} {householdMissing && <Link to="/initalSurvey">Review household setup</Link>}</p>}
       <button type="submit" className="btn btn-primary" disabled={saving || locating}>

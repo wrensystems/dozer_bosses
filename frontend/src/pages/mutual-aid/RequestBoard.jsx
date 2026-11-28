@@ -1,3 +1,4 @@
+import { inDemo, observeAid } from "./scenario.js";
 import React, { useEffect, useState } from "react";
 import Icon from "./Icon.jsx";
 import RequestCard from "./RequestCard.jsx";
@@ -51,13 +52,10 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
   const [category, setCategory] = useState("");
 
   useEffect(() => {
-    let current = true;
-    listRequests(historical).then((data) => {
-      if (current) setRecords(data);
-    }).catch(() => {
-      if (current) setError(true);
-    });
-    return () => { current = false; };
+    return observeAid(() => listRequests(historical), data => {
+      setError(false);
+      setRecords(data);
+    }, () => setError(true));
   }, [historical, attempt]);
 
   if (error) return (
@@ -67,7 +65,7 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
       <button type="button" className="btn btn-secondary" onClick={() => { setError(false); setAttempt(attempt + 1); }}>Try again</button>
     </div>
   );
-  if (!records) return <p className="ma-feedback" role="status">Loading {historical ? "historical" : "current"} requests…</p>;
+  if (!records) return <p className="ma-feedback" role="status">Loading {historical ? "historical" : inDemo() ? "simulated" : "current"} requests…</p>;
 
   const categories = [...new Set(records.flatMap(requestCategories))]
     .sort((a, b) => categoryName(a).localeCompare(categoryName(b)));
@@ -94,7 +92,7 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
         {filtering && <button type="button" className="ma-link" onClick={clearFilters}>Clear filters</button>}
       </div>
       <div className="ma-result-line">
-        <p role="status">{count} {historical ? "historical" : "current"} {count === 1 ? "request" : "requests"}{filtering && ` of ${records.length}`}</p>
+        <p role="status">{count} {historical ? "historical" : inDemo() ? "simulated" : "current"} {count === 1 ? "request" : "requests"}{filtering && ` of ${records.length}`}</p>
         <a href="#ma-unclassified">Jump to unclassified <span aria-hidden="true">↓</span></a>
       </div>
       {records.length === 0 && <div className="ma-blank"><Icon name={historical ? "archive" : "board"} />

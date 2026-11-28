@@ -18,6 +18,11 @@ const feedStatus = {
   offline: "Current assistance is unavailable offline.",
   unavailable: "Current assistance could not be loaded.",
 };
+const simulatedFeedStatus = {
+  loading: "Checking simulated assistance…",
+  offline: "Simulated assistance is unavailable offline.",
+  unavailable: "Simulated assistance could not be loaded.",
+};
 const tones = {
   high: "High priority",
   medium: "Medium priority",
@@ -36,7 +41,7 @@ export function CurrentAidLegend({ features }) {
     .map((value) => <span key={value}><Tone value={value} />{tones[value]}</span>);
 }
 
-export function CurrentAidPanel({ feed, matches, categories, setCategories, select, removed }) {
+export function CurrentAidPanel({ feed, matches, categories, setCategories, select, removed, simulated = false }) {
   const availableCategories = useMemo(
     () => [...new Set([
       ...categories,
@@ -44,9 +49,10 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
     ])].sort((a, b) => categoryName(a).localeCompare(categoryName(b))),
     [categories, feed.features],
   );
-  const status = feedStatus[feed.state] ||
+  const heading = simulated ? "Simulated assistance" : "Current assistance";
+  const status = (simulated ? simulatedFeedStatus : feedStatus)[feed.state] ||
     (!feed.features.length
-      ? "No current requests or offers with map locations."
+      ? `No ${simulated ? "simulated" : "current"} requests or offers with map locations.`
       : matches.length
         ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}`
         : "No listings match these categories.");
@@ -58,18 +64,20 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
   return (
     <section className="em-assistance-panel em-current-aid" aria-labelledby="em-current-aid-title">
       <div className="em-current-aid-heading">
-        <h2 id="em-current-aid-title">Current assistance</h2>
+        <h2 id="em-current-aid-title">{heading}</h2>
         <button
           type="button"
           className="em-back"
           onClick={feed.refresh}
           disabled={feed.state === "loading" || feed.state === "offline"}
-          aria-label="Refresh current assistance"
+          aria-label={`Refresh ${heading.toLowerCase()}`}
         >
           Refresh
         </button>
       </div>
-      <p className="em-current-aid-note">Submitted requests and offers · Unverified · Approximate locations</p>
+      <p className="em-current-aid-note">{simulated
+        ? "Exercise requests and offers · Approximate community locations"
+        : "Submitted requests and offers · Unverified · Approximate locations"}</p>
       <p className="em-current-aid-status" role="status">{status}</p>
       {removed && (
         <p className="em-current-aid-status" role="status">
@@ -79,10 +87,10 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
       {availableCategories.length > 0 && (
         <details className="em-assistance-filters">
           <summary>
-            Filter current assistance
+            Filter {heading.toLowerCase()}
             {categories.length > 0 && <small>{categories.length} selected</small>}
           </summary>
-          <div role="group" aria-label="Current assistance categories">
+          <div role="group" aria-label={`${heading} categories`}>
             {availableCategories.map((code) => (
               <button key={code} type="button" aria-pressed={categories.includes(code)} onClick={() => toggle(code)}>
                 <span aria-hidden="true">{categories.includes(code) ? "✓" : ""}</span>
@@ -119,11 +127,12 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
   );
 }
 
-export function CurrentAidDetails({ feature, km, back, focus, refresh }) {
+export function CurrentAidDetails({ feature, km, back, focus, refresh, scenarioQuery }) {
   const p = feature.properties;
   const isRequest = p.kind === "request";
   const priority = aidPriorityLabel(p);
   const locatable = canLocateAid(feature);
+  const boardHref = `/mutual-aid?${scenarioQuery ? `${scenarioQuery}&` : ""}aid=${feature.id}`;
   return (
     <section className="em-details" aria-label="Selected assistance details">
       <button type="button" className="em-back" onClick={back}>← Back to results</button>
@@ -132,21 +141,21 @@ export function CurrentAidDetails({ feature, km, back, focus, refresh }) {
         {p.provider_name ? aidKindLabel(p) : isRequest ? "Request" : "Offer"}
       </div>
       <h3>{p.provider_name || aidKindLabel(p)}</h3>
-      <div className="em-designation">Submitted · Unverified</div>
+      <div className="em-designation">{scenarioQuery ? "Simulated submission" : "Submitted · Unverified"}</div>
       <dl>
         <dt>Submitted by</dt><dd>{providerLabels[p.provider_type]}</dd>
         <dt>Categories</dt><dd>{p.aid_types.map(categoryName).join(" · ")}</dd>
         {priority && <><dt>Priority</dt><dd>{priority}</dd></>}
         {!isRequest && <><dt>Availability</dt><dd>{availabilityLabels[p.availability]}</dd></>}
-        <dt>Source</dt><dd>Mutual Aid board submission</dd>
+        <dt>Source</dt><dd>{scenarioQuery ? "Jasper demonstration Mutual Aid board" : "Mutual Aid board submission"}</dd>
         <dt>Location</dt>
         <dd>{!locatable ? "Approximate point is outside the map’s supported latitude."
           : `Approximate${km != null ? ` · ${km.toFixed(1)} km straight-line` : ""}`}</dd>
       </dl>
       <div className="em-detail-actions">
         {locatable && <button type="button" className="btn-secondary" onClick={focus}>Locate on map</button>}
-        <a className="btn-secondary" href={`/mutual-aid?aid=${feature.id}`}>Open on Mutual Aid</a>
-        <button type="button" className="em-back" onClick={refresh} aria-label="Refresh current assistance">Refresh</button>
+        <a className="btn-secondary" href={boardHref}>Open on Mutual Aid</a>
+        <button type="button" className="em-back" onClick={refresh} aria-label={scenarioQuery ? "Refresh simulated assistance" : "Refresh current assistance"}>Refresh</button>
       </div>
     </section>
   );

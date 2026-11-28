@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
-import { api } from "../../api/client.js";
+import { aidApi as api, inDemo, observeAid } from "./scenario.js";
 import { categoryName, emergencyMessage, needsEmergencyGuidance, priorityLabel } from "./requests.js";
 import OfferSummary from "./OfferSummary.jsx";
 
@@ -23,7 +23,8 @@ function AskAboutOffer({ requestId, offerId, alreadyAsked }) {
 export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid }) {
   const forward = kind === "request";
   const noun = forward ? "offers" : "requests";
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(inDemo());
+  const [coverage, setCoverage] = useState(null);
   const [matches, setMatches] = useState(null);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -31,21 +32,27 @@ export default function MatchList({ source, kind, onDetails, onOffer, onGiveAid 
   const path = `/${forward ? "requests" : "offers"}/${source.id}/matches/`;
   useEffect(() => {
     if (!open) return;
-    let active = true;
-    setMatches(null);
-    setError(false);
-    api(path).then(data => {
-      if (!Array.isArray(data)) throw new Error();
-      if (active) setMatches(data.filter(({ entry, reasons }) =>
+    const summary = forward && inDemo();
+    return observeAid(() => api(path + (summary ? "?coverage=1" : "")), data => {
+      const entries = summary ? data.matches : data;
+      if (!Array.isArray(entries)) throw new Error();
+      setError(false);
+      setCoverage(summary ? data.coverage : null);
+      setMatches(entries.filter(({ entry, reasons }) =>
         entry?.is_demonstration === false && entry.status === "submitted" && Array.isArray(reasons)));
-    }).catch(() => { if (active) setError(true); });
-    return () => { active = false; };
+    }, () => setError(true));
   }, [path, open, attempt]);
 
   return <section className="ma-match-section">
     <h2><button className="ma-match-toggle" type="button" aria-expanded={open} aria-controls={listId}
       onClick={() => setOpen(!open)}>Matching {noun}<span aria-hidden="true">{open ? "−" : "+"}</span></button></h2>
     <div id={listId} hidden={!open}>
+      {coverage && !error && <div className="ma-assessment">
+        <strong>Potential coverage</strong>
+        <p>Compatible offers: {coverage.covered.map(categoryName).join(", ") || "None yet"}</p>
+        <p>Still unmatched: {coverage.unmatched.map(categoryName).join(", ") || "None"}</p>
+        <small>Availability and fulfillment require provider confirmation.</small>
+      </div>}
       {error ? <div role="alert">Matches could not be loaded. <button type="button" className="btn-secondary"
         onClick={() => setAttempt(n => n + 1)}>Try again</button></div> :
         matches === null ? <p role="status">Checking current {noun}…</p> :

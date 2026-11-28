@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../../api/client.js";
+import { aidApi as api, observeAid } from "./scenario.js";
 import MatchList from "./MatchList.jsx";
 import OfferSummary, { availabilityLabels } from "./OfferSummary.jsx";
 import { aidMapHref } from "./requests.js";
@@ -15,16 +15,23 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
   const path = `/offers/${id}/`;
 
   useEffect(() => {
-    let active = true;
-    setLoadError(false);
-    api(path).then(record => {
-      if (!active) return;
+    let previous = null;
+    const stop = observeAid(() => api(path), record => {
       if (record?.id !== id || record.is_demonstration !== false || record.status !== "submitted") throw new Error();
+      const initial = previous === null;
+      setLoadError(false);
       setOffer(record);
-      setAvailability(record.availability);
-      setCapacity(record.capacity == null ? "" : String(record.capacity));
-    }).catch(() => { if (active) setLoadError(true); });
-    return () => { active = false; };
+      {
+        const last = previous?.availability;
+        setAvailability(value => initial || value === last ? record.availability : value);
+      }
+      {
+        const last = previous?.capacity;
+        setCapacity(value => initial || value === String(last ?? "") ? String(record.capacity ?? "") : value);
+      }
+      previous = record;
+    }, () => setLoadError(true));
+    return () => { stop(); };
   }, [path, id, attempt]);
 
   if (loadError) return <div role="alert">Offer details could not be loaded. <button type="button" className="btn-secondary"

@@ -4,12 +4,13 @@ import { prepareCurrentAid } from "./currentAid.js";
 
 const REFRESH_INTERVAL_MS = 60000;
 const REQUEST_TIMEOUT_MS = 15000;
+export const DEMO_REFRESH_INTERVAL_MS = 3000;
 
 function emptyFeed(state) {
   return { state, features: EMPTY };
 }
 
-export default function useCurrentAid(enabled) {
+export default function useCurrentAid(enabled, simulated = false) {
   const [feed, setFeed] = useState(() => emptyFeed("loading"));
   const active = useRef(null);
   const clear = useCallback((state) => {
@@ -26,13 +27,13 @@ export default function useCurrentAid(enabled) {
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    setFeed(emptyFeed("loading"));
+    if (!simulated) setFeed(emptyFeed("loading"));
     const timeout = window.setTimeout(() => {
       if (active.current === controller) clear("unavailable");
-    }, REQUEST_TIMEOUT_MS);
+    }, simulated ? DEMO_REFRESH_INTERVAL_MS : REQUEST_TIMEOUT_MS);
     controller.signal.addEventListener("abort", () => window.clearTimeout(timeout), { once: true });
     try {
-      const response = await fetch("/api/mutual-aid/map/", {
+      const response = await fetch(simulated ? "/api/demo/jasper/mutual-aid/map/" : "/api/mutual-aid/map/", {
         method: "GET",
         credentials: "omit",
         mode: "same-origin",
@@ -44,7 +45,11 @@ export default function useCurrentAid(enabled) {
       if (!response.ok || response.redirected) throw Error("Current assistance unavailable");
       const features = prepareCurrentAid(await response.json());
       if (active.current === controller) {
-        setFeed(navigator.onLine ? { state: "ready", features } : emptyFeed("offline"));
+        setFeed((old) => {
+          if (!navigator.onLine) return emptyFeed("offline");
+          if (simulated && old.state === "ready" && JSON.stringify(old.features) === JSON.stringify(features)) return old;
+          return { state: "ready", features };
+        });
       }
     } catch {
       if (active.current === controller) setFeed(emptyFeed("unavailable"));
@@ -52,7 +57,7 @@ export default function useCurrentAid(enabled) {
       window.clearTimeout(timeout);
       if (active.current === controller) active.current = null;
     }
-  }, [enabled, clear]);
+  }, [enabled, simulated, clear]);
 
   useEffect(() => {
     if (!enabled) {
@@ -70,7 +75,7 @@ export default function useCurrentAid(enabled) {
       if (event.persisted) visibility();
     };
     visibility();
-    const interval = window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    const interval = window.setInterval(refresh, simulated ? DEMO_REFRESH_INTERVAL_MS : REFRESH_INTERVAL_MS);
     window.addEventListener("offline", offline);
     window.addEventListener("online", refresh);
     window.addEventListener("focus", refresh);
@@ -88,7 +93,7 @@ export default function useCurrentAid(enabled) {
       active.current?.abort();
       active.current = null;
     };
-  }, [enabled, refresh, clear]);
+  }, [enabled, simulated, refresh, clear]);
 
   return { ...feed, refresh };
 }

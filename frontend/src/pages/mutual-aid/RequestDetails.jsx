@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { api } from "../../api/client.js";
+import { aidApi as api, inDemo, observeAid, ensureAidHousehold } from "./scenario.js";
 import Icon from "./Icon.jsx";
 import RequestCard from "./RequestCard.jsx";
 import MatchList from "./MatchList.jsx";
@@ -29,21 +29,24 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
   const path = `/requests/${id}/`;
 
   useEffect(() => {
-    let current = true;
+    let previous = null;
     mounted.current = true;
-    api(path).then(data => {
-      if (!current) return;
-      if (!matchesSelection(data, id, historical)) {
-        setLoadError(true);
-        return;
+    const stop = observeAid(() => api(path), record => {
+      if (!matchesSelection(record, id, historical)) throw new Error();
+      const initial = previous === null;
+      setLoadError(false);
+      setRecord(record);
+      {
+        const last = previous?.description;
+        setDescription(value => initial || value === last ? record.description : value);
       }
-      setRecord(data);
-      setDescription(data.description);
-      setPriority(data.priority);
-    }).catch(() => {
-      if (current) setLoadError(true);
-    });
-    return () => { current = false; mounted.current = false; };
+      {
+        const last = previous?.priority;
+        setPriority(value => initial || value === last ? record.priority : value);
+      }
+      previous = record;
+    }, () => setLoadError(true));
+    return () => { mounted.current = false; stop(); };
   }, [path, id, historical, attempt]);
 
   async function save(event, field, value) {
@@ -57,6 +60,7 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
     onSaving?.(true);
     setSaveError("");
     try {
+      if (inDemo() && field === "priority") await ensureAidHousehold();
       const updated = await api(path, { method: "PATCH", body: { [field]: value } });
       if (!mounted.current) return;
       if (!matchesSelection(updated, id, historical) || updated[field] !== value

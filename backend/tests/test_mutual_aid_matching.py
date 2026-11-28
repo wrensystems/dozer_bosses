@@ -177,3 +177,21 @@ def test_automatic_priority_edits_reorder_reverse_matches_and_change_public_filt
     assert match_ids("offers", offer) == [steady.pk, changing_id]
     assert public.get("/api/requests/", {"priority": "high"}).json() == []
     assert public.get("/api/requests/", {"priority": "low"}).json() == [updated.json()]
+
+
+def test_potential_coverage_combines_complementary_offers_and_tracks_withdrawals():
+    request = AidRequest.objects.create(
+        primary_aid_type="other", description="Need water, medication and a ride today.",
+    )
+    AidOffer.objects.create(primary_aid_type="water")
+    driver = AidOffer.objects.create(primary_aid_type="transportation")
+    endpoint = f"/api/requests/{request.pk}/matches/?coverage=1"
+    client = APIClient()
+    result = client.get(endpoint).json()
+    assert len(result["matches"]) == 2
+    assert result["coverage"] == {"covered": ["transportation", "water"], "unmatched": ["medication"]}
+    driver.availability = "unavailable"
+    driver.save()
+    assert client.get(endpoint).json()["coverage"] == {
+        "covered": ["water"], "unmatched": ["medication", "transportation"],
+    }

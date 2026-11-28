@@ -1,4 +1,4 @@
-import { api, getHouseholdToken, saveMyHousehold } from "../../api/client.js";
+import { aidApi as api, ensureAidHousehold, inDemo, demoMap } from "./scenario.js";
 import { formatAidSelection } from "../../utils/aidSelection.js";
 
 export function aidMapHref(kind, record) {
@@ -10,7 +10,7 @@ export function aidMapHref(kind, record) {
       || !["available_now", "by_arrangement"].includes(record.availability)
       || (record.capacity != null && (!Number.isSafeInteger(record.capacity) || record.capacity <= 0)))) return null;
   const aid = formatAidSelection(kind, record.id);
-  return aid && `/map/?aid=${aid}`;
+  return aid && (inDemo() ? `${demoMap}&aid=${aid}` : `/map/?aid=${aid}`);
 }
 
 export async function listRequests(historical) {
@@ -28,7 +28,7 @@ export async function listCurrentOffers() {
 
 export async function submitAid(kind, body) {
   // The evacuation check-in uses the same first-write household registration.
-  if (!getHouseholdToken()) await saveMyHousehold({});
+  await ensureAidHousehold();
   const isRequest = kind === "request";
   const record = await api(isRequest ? "/requests/" : "/offers/", { method: "POST", body });
   if (!Number.isSafeInteger(record?.id) || record.id < 1 || record.status !== "submitted"
@@ -41,7 +41,7 @@ export async function submitAid(kind, body) {
 
 export function priorityLabel(request) {
   if (request.is_demonstration) return request.priority;
-  if (request.priority_source === "staff") return `Staff-reviewed priority · ${request.priority}`;
+  if (request.priority_source === "staff") return `${inDemo() ? "Exercise-reviewed" : "Staff-reviewed"} priority · ${request.priority}`;
   if (request.priority_source === "automatic") return `Provisional priority · ${request.priority}`;
   return `Priority · ${request.priority} (review history unknown)`;
 }
@@ -95,7 +95,7 @@ const eventNames = {
 };
 
 export function sourceName(request) {
-  if (!request.is_demonstration) return "Household submission";
+  if (!request.is_demonstration) return inDemo() ? "Simulated household submission" : "Household submission";
   const event = request.source?.event_id;
   if (Object.hasOwn(eventNames, event)) return eventNames[event];
   return event ? event.replaceAll("_", " ") : "Wildfire mutual aid dataset";

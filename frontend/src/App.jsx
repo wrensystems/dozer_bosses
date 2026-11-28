@@ -10,6 +10,8 @@ import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import Notices from "./pages/admin/Notices.jsx";
 import EvacuationStage from "./pages/EvacuationStage.jsx";
+import JasperDashboard from "./pages/mutual-aid/JasperDashboard.jsx";
+import { inDemo } from "./pages/mutual-aid/scenario.js";
 import MutualAidDashboard from "./pages/mutual-aid/MutualAidDashboard.jsx";
 import Shell from "./components/Shell.jsx";
 import { EVACUATION_SCENARIO } from "./config/evacuationScenario.js";
@@ -86,7 +88,8 @@ export default function App() {
   const isAdmin = pathname.startsWith("/admin");
   const dashboardRoute = Boolean(useMatch(MUTUAL_AID_PATH));
   const evacuationRoute = Boolean(useMatch(EVACUATION_PATH));
-  const { notice, checkFailed } = useActiveNotice(!isAdmin);
+  const { notice, checkFailed } = useActiveNotice(!isAdmin && !inDemo());
+  if (dashboardRoute && inDemo()) return <Shell wide><JasperDashboard /></Shell>;
   if (notice && !isAdmin) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
   if (notice === undefined && (dashboardRoute || evacuationRoute)) {
     return (

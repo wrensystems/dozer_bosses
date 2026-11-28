@@ -5,6 +5,8 @@ from math import asin, cos, inf, radians, sin, sqrt
 
 from django.db.models import Q
 
+from config.scenario_db import in_jasper
+
 from .classification import CATEGORY_GROUPS, classify_request
 from .models import AidOffer, AidRequest, Priority
 
@@ -81,7 +83,8 @@ def match_offer_to_request(offer, request, *, needs=None):
         if request.priority_source == AidRequest.PrioritySource.AUTOMATIC:
             reasons.append(f"The request has provisional {request.priority} priority.")
         elif request.priority_source == AidRequest.PrioritySource.STAFF:
-            reasons.append(f"Staff assigned {request.priority} priority.")
+            reviewer = "An exercise participant" if in_jasper() else "Staff"
+            reasons.append(f"{reviewer} assigned {request.priority} priority.")
         else:
             reasons.append(f"The request has {request.priority} priority.")
 
@@ -124,3 +127,14 @@ def requests_for_offer(offer):
     if offer.aid_request_id is not None:
         requests = requests.filter(pk=offer.aid_request_id)
     return _ranked((request, match_offer_to_request(offer, request)) for request in requests)
+
+
+def potential_coverage(request, matches):
+    selected, inferred = _request_needs(request)
+    needs = selected | inferred
+    if "other" in request.aid_types or (not needs and request.primary_aid_type == "other"):
+        needs.add("other")
+    covered = set()
+    for offer, _ in matches:
+        covered.update(needs & _specific_categories([offer.primary_aid_type, *offer.aid_types]))
+    return {"covered": sorted(covered), "unmatched": sorted(needs - covered)}
