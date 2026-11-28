@@ -4,6 +4,7 @@ import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
 import SafetyPlanReview from "./pages/SafetyPlanReview.jsx";
+import Welcome from "./pages/Welcome.jsx";
 import Done from "./pages/Done.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
@@ -14,6 +15,7 @@ import useActiveNotice from "./hooks/useActiveNotice.js";
 
 // Spelling is intentional: this is the URL the team asked for.
 const SURVEY_PATH = "/initalSurvey";
+const WELCOME_PATH = "/welcomeScreen";
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -29,7 +31,8 @@ export default function App() {
   return (
     <Shell wide={isAdmin && pathname !== "/admin/login"}>
     <Routes>
-      <Route path="/" element={<Navigate to={SURVEY_PATH} replace />} />
+      <Route path="/" element={<Navigate to={WELCOME_PATH} replace />} />
+      <Route path={WELCOME_PATH} element={<Welcome />} />
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
@@ -38,7 +41,7 @@ export default function App() {
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
       <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />
-      <Route path="*" element={<Navigate to={SURVEY_PATH} replace />} />
+      <Route path="*" element={<Navigate to={WELCOME_PATH} replace />} />
     </Routes>
     </Shell>
   );

@@ -155,3 +155,10 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .badge-done { color: #1f5e3b; border-color: #2e7d4f; }
 .badge-todo { color: var(--accent-dark); border-color: var(--accent); background: var(--accent-soft); }
 .badge-empty, .badge-skipped { color: var(--muted); }
+
+/* Welcome screen */
+.welcome .lead { font-size: 1.1rem; }
+.welcome .benefits { display: grid; gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.welcome .benefits li { padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.welcome .benefits h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.welcome .benefits p { margin: 0; color: var(--muted); }
