@@ -3,10 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 
 export default function LoginPage() {
-  const { login, register } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState("login");
-  const [form, setForm] = useState({ username: "", email: "", password: "" });
+  const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -15,11 +14,9 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     try {
-      const user =
-        mode === "login"
-          ? await login(form.username, form.password)
-          : await register(form.username, form.email, form.password);
-      navigate(user.is_staff ? "/admin" : "/survey");
+      const user = await login(form.username, form.password);
+      if (user.is_staff) navigate("/admin");
+      else setError("This account is not an administrator.");
     } catch {
       setError("Could not sign in. Check your details and try again.");
     }
@@ -27,17 +24,11 @@ export default function LoginPage() {
 
   return (
     <form className="container" onSubmit={submit}>
-      <h1>{mode === "login" ? "Sign in" : "Create account"}</h1>
+      <h1>Admin sign in</h1>
       <label>Username<input value={form.username} onChange={set("username")} required /></label>
-      {mode === "register" && (
-        <label>Email<input type="email" value={form.email} onChange={set("email")} /></label>
-      )}
       <label>Password<input type="password" value={form.password} onChange={set("password")} required /></label>
       {error && <p className="error">{error}</p>}
-      <button type="submit">{mode === "login" ? "Sign in" : "Register"}</button>
-      <button type="button" onClick={() => setMode(mode === "login" ? "register" : "login")}>
-        {mode === "login" ? "Need an account?" : "Have an account?"}
-      </button>
+      <button type="submit">Sign in</button>
     </form>
   );
 }

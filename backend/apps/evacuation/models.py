@@ -1,11 +1,20 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
 
 class Household(models.Model):
+    # Residents are anonymous for now: they are identified by access_token, which the
+    # client stores. owner stays optional for a future account system.
     owner = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="household"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="household",
+        null=True,
+        blank=True,
     )
+    access_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     contact_name = models.CharField(max_length=120, blank=True)
     phone = models.CharField(max_length=32, blank=True)
     alternate_phone = models.CharField(max_length=32, blank=True)
@@ -19,7 +28,7 @@ class Household(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Household of {self.owner}"
+        return f"Household #{self.pk}"
 
 
 class HouseholdMember(models.Model):

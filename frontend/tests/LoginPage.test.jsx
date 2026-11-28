@@ -2,15 +2,27 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
-import LoginPage from "../src/pages/LoginPage.jsx";
+import App from "../src/App.jsx";
 
-test("renders sign in form", () => {
-  render(
-    <MemoryRouter>
+function renderAt(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
-        <LoginPage />
+        <App />
       </AuthProvider>
     </MemoryRouter>
   );
-  expect(screen.getByRole("heading", { name: /sign in/i })).toBeInTheDocument();
+}
+
+beforeEach(() => localStorage.clear());
+
+test("app opens on the questionnaire with no login", async () => {
+  renderAt("/");
+  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+  expect(screen.queryByText(/sign in/i)).toBeNull();
+});
+
+test("admin area requires staff sign in", () => {
+  renderAt("/admin");
+  expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
 });

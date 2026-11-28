@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getMyHousehold, saveMyHousehold } from "../../api/client.js";
+import { getHouseholdToken, getMyHousehold, saveMyHousehold } from "../../api/client.js";
 import { buildPayload } from "./payload.js";
 import {
   AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS,
@@ -16,7 +16,17 @@ export default function Survey() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getMyHousehold().then(setData).catch(() => setError("Could not load your survey."));
+    if (!getHouseholdToken()) {
+      setData({ members: [], dependents: [], vehicles: [], safety_plan: {} });
+      return;
+    }
+    getMyHousehold()
+      .then(setData)
+      .catch((e) =>
+        e.status === 404
+          ? setData({ members: [], dependents: [], vehicles: [], safety_plan: {} })
+          : setError("Could not load your survey.")
+      );
   }, []);
 
   if (!data) return <div className="container">{error || "Loading..."}</div>;
@@ -36,7 +46,7 @@ export default function Survey() {
 
   const next = async () => {
     if (!(await save(step === STEP_COUNT - 1))) return;
-    if (step === STEP_COUNT - 1) navigate("/");
+    if (step === STEP_COUNT - 1) navigate("/done");
     else setStep(step + 1);
   };
 

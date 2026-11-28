@@ -24,7 +24,7 @@ class SafetyPlanInline(admin.StackedInline):
 
 @admin.register(Household)
 class HouseholdAdmin(admin.ModelAdmin):
-    list_display = ("owner", "contact_name", "street_address", "city", "survey_completed")
+    list_display = ("id", "contact_name", "street_address", "city", "survey_completed")
     list_filter = ("survey_completed", "city")
-    search_fields = ("owner__username", "contact_name", "street_address")
+    search_fields = ("contact_name", "street_address")
     inlines = [MemberInline, DependentInline, VehicleInline, SafetyPlanInline]
