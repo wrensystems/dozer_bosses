@@ -20,6 +20,8 @@ test("greets by first name; Requests disabled without a notice", async () => {
   expect(await screen.findByRole("heading", { name: "Hi Ada!" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /Requests/ })).toHaveAttribute("aria-disabled", "true");
   expect(screen.getByRole("link", { name: /Safety Plan/ })).toHaveAttribute("href", "/safetyPlan");
+  expect(screen.getByRole("link", { name: /Info on Fire/ })).toHaveAttribute("aria-disabled", "true");
+  expect(screen.queryByRole("region", { name: "Latest official update" })).toBeNull();
   expect(screen.getByText("Additional Services")).toBeInTheDocument();
 });
 
@@ -27,6 +29,8 @@ test("Requests links to /evacuation when a notice is active", async () => {
   setup({ id: 3, title: "Order", reason: "Fire" });
   await screen.findByRole("heading", { name: "Hi Ada!" });
   expect(await screen.findByRole("link", { name: /Requests/ })).toHaveAttribute("href", "/evacuation");
+  expect(screen.getByRole("link", { name: /Info on Fire/ })).not.toHaveAttribute("aria-disabled");
+  expect(screen.getByRole("region", { name: "Latest official update" })).toHaveTextContent("Fire");
 });
 
 test("tabs show status, services and family", async () => {

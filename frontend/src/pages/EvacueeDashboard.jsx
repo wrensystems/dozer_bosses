@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getActiveNotice, getHouseholdToken, getMyHousehold, saveMyHousehold } from "../api/client.js";
-import { EVACUATION_SCENARIO } from "../config/evacuationScenario.js";
 import { STEPS } from "./onboarding/surveyModel.js";
 
 const STEP_KEY = "evac_survey_step";
@@ -142,13 +141,16 @@ export default function EvacueeDashboard() {
               hint={notice ? "Open my evacuation check-in" : "Only available during an evacuation or emergency"} />
             <Tile to="/safetyPlan" title="Safety Plan" hint="Review my plan" />
             <Tile to="/evacueeDashboard?tab=family" title="Family/Dependents" hint="People and pets I registered" />
-            <Tile to="/evacuation" title="Info on Fire/Updates" hint="Official updates from authorities" />
+            <Tile to="/evacuation" title="Info on Fire/Updates" disabled={!notice}
+              hint={notice ? "Official updates from authorities" : "Available once an evacuation notice has been issued"} />
           </div>
           <section className="evacuee-bar" aria-label="Additional Services"><strong>Additional Services</strong><span>More supports coming soon.</span></section>
-          <section className="evacuee-panel" aria-label="Latest official update">
-            <h2>Latest official update</h2>
-            {notice ? <p>{notice.title}: {notice.reason}</p> : <p>{EVACUATION_SCENARIO.title}: {EVACUATION_SCENARIO.reason} <small>(example scenario; {EVACUATION_SCENARIO.source.as_of})</small></p>}
-          </section>
+          {notice && (
+            <section className="evacuee-panel" aria-label="Latest official update">
+              <h2>Latest official update</h2>
+              <p>{notice.title}: {notice.reason}</p>
+            </section>
+          )}
         </>
       )}
       <nav className="evacuee-tabs" aria-label="Dashboard sections">
