@@ -34,7 +34,7 @@ class HouseholdSerializer(serializers.ModelSerializer):
     members = MemberSerializer(many=True, required=False)
     dependents = DependentSerializer(many=True, required=False)
     vehicles = VehicleSerializer(many=True, required=False)
-    safety_plan = SafetyPlanSerializer(required=False)
+    safety_plan = SafetyPlanSerializer(required=False, allow_null=True)
 
     class Meta:
         model = Household

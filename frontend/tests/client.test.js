@@ -20,3 +20,15 @@ test("first save creates a household and stores its token; later saves update it
   expect(opts.method).toBe("PUT");
   expect(opts.headers["X-Household-Token"]).toBe("tok-1");
 });
+
+test("saving after the household disappeared server-side re-creates it", async () => {
+  localStorage.setItem("evac_household_token", "stale");
+  globalThis.fetch = vi.fn(async (url, opts) =>
+    url === "/api/households/me/"
+      ? { ok: false, status: 404, json: async () => ({ detail: "nf" }) }
+      : { ok: true, status: 201, json: async () => ({ id: 9, access_token: "fresh" }) }
+  );
+  const saved = await saveMyHousehold({ id: 1, contact_name: "Ada" });
+  expect(saved.id).toBe(9);
+  expect(getHouseholdToken()).toBe("fresh");
+});

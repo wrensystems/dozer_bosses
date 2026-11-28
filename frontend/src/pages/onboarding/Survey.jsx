@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getHouseholdToken, getMyHousehold, saveMyHousehold } from "../../api/client.js";
+import { getHouseholdToken, getMyHousehold, saveMyHousehold, setHouseholdToken } from "../../api/client.js";
 import { buildPayload } from "./payload.js";
 import {
   AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS,
@@ -8,6 +8,13 @@ import {
 } from "./steps.jsx";
 
 const STEP_COUNT = 6;
+const STEP_KEY = "evac_survey_step";
+const EMPTY = () => ({ members: [], dependents: [], vehicles: [], safety_plan: {} });
+
+const savedStep = () => {
+  const n = parseInt(localStorage.getItem(STEP_KEY), 10);
+  return n >= 0 && n < STEP_COUNT ? n : 0;
+};
 
 export function describeError(e) {
   const base = "Could not save. Please try again.";
@@ -25,21 +32,34 @@ export function describeError(e) {
 export default function Survey() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
-  const [step, setStep] = useState(0);
+  const [step, setStepState] = useState(savedStep);
+  const [notice, setNotice] = useState("");
+
+  const setStep = (n) => {
+    localStorage.setItem(STEP_KEY, String(n));
+    setStepState(n);
+  };
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!getHouseholdToken()) {
-      setData({ members: [], dependents: [], vehicles: [], safety_plan: {} });
+      setData(EMPTY());
       return;
     }
     getMyHousehold()
       .then(setData)
-      .catch((e) =>
-        e.status === 404
-          ? setData({ members: [], dependents: [], vehicles: [], safety_plan: {} })
-          : setError("Could not load your survey.")
-      );
+      .catch((e) => {
+        if (e.status === 404) {
+          // The stored token no longer matches a household (e.g. the database was reset).
+          setHouseholdToken(null);
+          setStepState(0);
+          localStorage.removeItem(STEP_KEY);
+          setNotice("We couldn't find your previously saved plan, so you're starting a new one.");
+          setData(EMPTY());
+        } else {
+          setError(describeError(e).replace("save", "load your survey"));
+        }
+      });
   }, []);
 
   if (!data) return <div className="container">{error || "Loading..."}</div>;
@@ -59,7 +79,10 @@ export default function Survey() {
 
   const next = async () => {
     if (!(await save(step === STEP_COUNT - 1))) return;
-    if (step === STEP_COUNT - 1) navigate("/done");
+    if (step === STEP_COUNT - 1) {
+      localStorage.removeItem(STEP_KEY);
+      navigate("/done");
+    }
     else setStep(step + 1);
   };
 
@@ -79,6 +102,7 @@ export default function Survey() {
 
   return (
     <div className="container">
+      {notice && <p className="error">{notice}</p>}
       {step === 0 && !data.survey_completed && (
         <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
       )}
