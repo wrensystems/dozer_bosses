@@ -42,6 +42,12 @@ export function prepareCurrentAid(data) {
         kind, id, provider_type, aid_types, priority, priority_source, availability,
         provider_name: provider_type === "individual" ? "" : provider_name,
         community: typeof feature.properties.community === "string" ? feature.properties.community : "",
+        ...(typeof feature.properties.contact_phone === "string" && /^[+\d\s().-]{5,30}$/.test(feature.properties.contact_phone)
+          ? {
+            contact_phone: feature.properties.contact_phone,
+            contact_name: typeof feature.properties.contact_name === "string" ? feature.properties.contact_name.slice(0, 120) : "",
+          }
+          : {}),
       },
     };
   });
