@@ -1,5 +1,6 @@
 import { inDemo, observeAid } from "./scenario.js";
 import React, { useEffect, useState } from "react";
+import HistoricalArchive from "./HistoricalArchive.jsx";
 import Icon from "./Icon.jsx";
 import RequestCard from "./RequestCard.jsx";
 import { categoryName, listRequests, locationLabel, requestCategories, sourceName } from "./requests.js";
@@ -50,6 +51,7 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
 
   useEffect(() => {
     return observeAid(() => listRequests(historical), data => {
@@ -67,13 +69,15 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
   );
   if (!records) return <p className="ma-feedback" role="status">Loading {historical ? "historical" : inDemo() ? "simulated" : "current"} requests…</p>;
 
+  if (historical && records.length === 0) return <HistoricalArchive />;
+
   const categories = [...new Set(records.flatMap(requestCategories))]
     .sort((a, b) => categoryName(a).localeCompare(categoryName(b)));
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const filtering = words.length > 0 || Boolean(category);
-  const results = records.filter((request) => matches(request, category, words));
+  const filtering = words.length > 0 || Boolean(category) || Boolean(priorityFilter);
+  const results = records.filter((request) => matches(request, category, words) && (!priorityFilter || request.priority === priorityFilter));
   const count = results.length;
-  const clearFilters = () => { setQuery(""); setCategory(""); };
+  const clearFilters = () => { setQuery(""); setCategory(""); setPriorityFilter(""); };
 
   return (
     <>
@@ -89,23 +93,29 @@ export default function RequestBoard({ historical, onDetails, onGiveAid }) {
             {categories.map((code) => <option key={code} value={code}>{categoryName(code)}</option>)}
           </select>
         </label>
+        <label className="ma-select ma-priority-filter">
+          <Icon name="board" /><span className="ma-sr">Request priority</span>
+          <select value={priorityFilter} onChange={event => setPriorityFilter(event.target.value)}>
+            <option value="">All priorities</option>
+            {priorities.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+          </select>
+        </label>
         {filtering && <button type="button" className="ma-link" onClick={clearFilters}>Clear filters</button>}
       </div>
       <div className="ma-result-line">
         <p role="status">{count} {historical ? "historical" : inDemo() ? "simulated" : "current"} {count === 1 ? "request" : "requests"}{filtering && ` of ${records.length}`}</p>
-        <a href="#ma-unclassified">Jump to unclassified <span aria-hidden="true">↓</span></a>
+        {!priorityFilter && count > 0 && <a href="#ma-unclassified">Jump to unclassified <span aria-hidden="true">↓</span></a>}
       </div>
-      {records.length === 0 && <div className="ma-blank"><Icon name={historical ? "archive" : "board"} />
-        <div><strong>{historical ? "No historical requests available" : "No current requests"}</strong>
-          <p>{historical ? "This dataset has no historical requests to display." : "New household requests will appear here. Explore the historical demo to see past requests."}</p></div>
+      {records.length === 0 && <div className="ma-blank"><Icon name="board" />
+        <div><strong>No current requests</strong><p>New household requests will appear here.</p></div>
       </div>}
       {records.length > 0 && count === 0 && <div className="ma-blank"><Icon name="search" />
         <div><strong>No matching requests</strong><p>Try another search term or clear your filters.</p></div></div>}
-      <div className="ma-board">
-        {priorities.map(([priority, title]) => <PrioritySection
+      {count > 0 && <div className="ma-board">
+        {priorities.filter(([value]) => !priorityFilter || value === priorityFilter).map(([priority, title]) => <PrioritySection
           key={priority} priority={priority} title={title} historical={historical} showEmptyLanes={count > 0}
           onDetails={onDetails} onGiveAid={onGiveAid} requests={results.filter((request) => request.priority === priority)} />)}
-      </div>
+      </div>}
     </>
   );
 }

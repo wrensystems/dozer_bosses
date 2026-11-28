@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from "react";
-import EventWorkspace from "./province/EventWorkspace.jsx";
-import useCurrentAid, { DEMO_REFRESH_INTERVAL_MS } from "./emergency/useCurrentAid.js";
+import React, { useEffect, useMemo, useState } from "react";
+import { EmergencyWorkspace } from "./emergency/EmergencyPage.jsx";
+import { useDocument } from "./useMapDocument.js";
+import { EMPTY, ROOT, prepareFeatures } from "./province/data.js";
+import { DEMO_REFRESH_INTERVAL_MS } from "./emergency/useCurrentAid.js";
 
 const JASPER = {
+  eventId: "ab_2024_jasper",
   query: "scenario=jasper-2024",
-  bounds: [-119.4, 52.65, -117.3, 53.9],
+  bounds: [[52.62, -120.32], [54.04, -116.27]],
   // Parks Canada agency record in the archived 2024 NBAC collection.
   perimeterId: "2024_451",
   perimeterLabel: "Jasper Wildfire Complex burned area",
 };
-const INCIDENT_SOURCE = "https://parks.canada.ca/pn-np/ab/jasper/visit/feu-alert-fire/feudeforet-jasper-wildfire";
 
 function useScenarioContext() {
   const [scenario, setScenario] = useState(null);
@@ -27,7 +29,7 @@ function useScenarioContext() {
         const metadata = response.ok ? await response.json() : null;
         if (!controller.signal.aborted) setScenario(metadata);
       } catch {
-        if (!controller.signal.aborted) setScenario(null);
+        if (active === controller) setScenario(null);
       } finally {
         clearTimeout(timeout);
         if (active === controller) active = null;
@@ -45,6 +47,7 @@ function useScenarioContext() {
     return () => {
       clearInterval(interval);
       active?.abort();
+      active = null;
       window.removeEventListener("online", refresh);
       window.removeEventListener("offline", offline);
     };
@@ -52,32 +55,32 @@ function useScenarioContext() {
   return scenario;
 }
 
-export default function JasperMap({ switcher, aidId }) {
-  const feed = useCurrentAid(true, true);
-  const scenario = useScenarioContext();
-  const notice = scenario?.notice;
 
-  return (
-    <div className="atlas province em-page jasper-map">
-      <header className="atlas-heading">
-        <div>
-          <p className="eyebrow">Historical wildfire exercise</p>
-          <h1>{scenario?.title || "Jasper 2024 demonstration"}</h1>
-        </div>
-        {switcher}
-      </header>
-      <aside className="alert jasper-exercise" aria-label="Jasper exercise notice">
-        <strong>Simulation only · Do not use for emergency decisions</strong>
-        <p>The map shows archived wildfire geography and community roles from 2024. Notices, requests and offers in this exercise are simulated.</p>
-        {scenario?.incident && <p><b>{scenario.incident.title}</b>{scenario.incident.status && <> · {scenario.incident.status}</>}</p>}
-        {notice && <p><b>{notice.title}</b><br />{notice.message}</p>}
-        <div className="jasper-exercise-links">
-          <a href={`/mutual-aid?${JASPER.query}`}>Open demonstration Mutual Aid</a>
-          <a href={INCIDENT_SOURCE}>Parks Canada’s 2024 incident timeline ↗</a>
-        </div>
-      </aside>
-      <EventWorkspace key={aidId || "jasper"} eventId="ab_2024_jasper"
-        simulation={{ ...JASPER, aidId, feed }} />
-    </div>
-  );
+const identity = (value) => value;
+const parseArchive = (value) => prepareFeatures(value, true);
+function jasperFootprint(collection) {
+  return parseArchive(collection).filter(f => f.properties.gid === JASPER.perimeterId)
+    .map(f => ({ ...f, properties: { ...f.properties, name: JASPER.perimeterLabel } }));
+}
+function jasperPlaces(collection) {
+  return parseArchive(collection).filter(f => f.properties.events?.some(e => e.eventId === JASPER.eventId));
+}
+// An exercise has no live official feed subscription. Geographic documents are public pack members.
+const noOfficialFeeds = { wildfires: {}, perimeters: {}, orders: {}, alerts: {} };
+export default function JasperMap({ switcher, aidId }) {
+  const metadata = useScenarioContext();
+  const footprint = useDocument(ROOT + "research/perimeters-2024.geojson", jasperFootprint, 0);
+  const places = useDocument(ROOT + "research/communities.geojson", jasperPlaces, 0);
+  const catalog = useDocument(ROOT + "research/context.json", identity, 0);
+  const event = catalog.value?.events?.[JASPER.eventId];
+  const scenario = useMemo(() => ({
+    ...JASPER, metadata, event,
+    footprint: footprint.value || EMPTY,
+    communities: places.value || EMPTY,
+    archiveState: footprint.state,
+    observations: (places.value || EMPTY).map(feature => ({
+      feature, observation: feature.properties.events.find(e => e.eventId === JASPER.eventId),
+    })),
+  }), [metadata, event, places, footprint]);
+  return <EmergencyWorkspace switcher={switcher} aidId={aidId} feeds={noOfficialFeeds} scenario={scenario} />;
 }

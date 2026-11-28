@@ -41,6 +41,7 @@ export function prepareCurrentAid(data) {
       properties: {
         kind, id, provider_type, aid_types, priority, priority_source, availability,
         provider_name: provider_type === "individual" ? "" : provider_name,
+        community: typeof feature.properties.community === "string" ? feature.properties.community : "",
       },
     };
   });

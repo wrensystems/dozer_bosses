@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 
+from .communities import AREA_BY_CELL
+
 
 class SocialMediaRecord(models.Model):
     """A de-identified row from the historical wildfire mutual aid dataset."""
@@ -84,6 +86,8 @@ class AidEntry(models.Model):
         SocialMediaRecord, null=True, blank=True, on_delete=models.PROTECT
     )
     is_demonstration = models.BooleanField(default=False)
+    # Sequence within a fictional Jasper replay, never a research record identifier.
+    replay_number = models.PositiveSmallIntegerField(null=True, blank=True, unique=True, editable=False)
     primary_aid_type = models.CharField(max_length=32)
     aid_types = models.JSONField(default=list, blank=True)
     description = models.TextField(blank=True)
@@ -141,10 +145,12 @@ class AidEntry(models.Model):
         """Return only a coarse point for public display."""
         if self.latitude is None or self.longitude is None:
             return None
-        return {
-            "latitude": round(self.latitude, 1),
-            "longitude": round(self.longitude, 1),
-        }
+        lat, lon = round(self.latitude, 1), round(self.longitude, 1)
+        point = {"latitude": lat, "longitude": lon}
+        # Derive the name from the already public grid cell; never return free-text community.
+        if label := AREA_BY_CELL.get((lat, lon)):
+            point["community"] = label
+        return point
 
     def clean(self):
         super().clean()

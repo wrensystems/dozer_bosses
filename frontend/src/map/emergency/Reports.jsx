@@ -93,9 +93,9 @@ export default function Reports({ feeds, refresh, select }) {
                     : "—"}
                 </strong>
                 <small>
-                  {entry.state === "fresh"
-                    ? "Published"
-                    : stateText[entry.state]}
+                  {entry.value?.features.length === 0
+                    ? (entry.state === "fresh" ? "None reported" : stateText[entry.state] + " · none reported")
+                    : entry.state === "fresh" ? "Published" : stateText[entry.state]}
                 </small>
               </div>
             </div>

@@ -24,6 +24,7 @@ def _map_feature(entry, kind, *, provider_type, provider_name="", availability=N
         "id": f"{kind}-{entry.pk}",
         "geometry": {"type": "Point", "coordinates": [location["longitude"], location["latitude"]]},
         "properties": {
+            **({"community": location["community"]} if "community" in location else {}),
             "kind": kind,
             "id": entry.pk,
             "provider_type": provider_type,

@@ -52,6 +52,16 @@ class PublicAidEntrySerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
+    def to_representation(self, entry):
+        data = super().to_representation(entry)
+        if entry.replay_number is not None and entry._state.db == "jasper":
+            data["replay_source"] = {
+                "event_id": "ab_2024_jasper",
+                "basis": "Aggregate aid patterns",
+                "number": entry.replay_number,
+            }
+        return data
+
     def get_created_at(self, entry):
         if entry.is_demonstration:
             return None

@@ -6,7 +6,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from apps.evacuation.models import EvacuationNotice, Household
-from apps.mutual_aid.models import AidRequest
+from apps.mutual_aid.models import AidOffer, AidRequest
 
 BASE = "/api/demo/jasper/"
 pytestmark = pytest.mark.django_db(databases=["default", "jasper"])
@@ -15,11 +15,48 @@ pytestmark = pytest.mark.django_db(databases=["default", "jasper"])
 def test_shared_scenario_api_exists():
     client = APIClient()
     scenario = client.get(BASE + "scenario/").json()
-    assert scenario["counts"] == {"requests": 3, "offers": 3}
+    assert scenario["counts"] == {"requests": 21, "offers": 18}
     history = scenario["historical_mutual_aid"]
     assert (history["directions"]["request"], history["directions"]["offer"]) == (21, 18)
     assert client.get(BASE + "requests/?is_demonstration=true").json() == []
     assert client.get(BASE + "offers/?is_demonstration=true").json() == []
+
+
+def test_replay_provenance_and_public_staging_areas():
+    client = APIClient()
+    for path, count in (("requests/", 21), ("offers/", 18)):
+        records = client.get(BASE + path).json()
+        assert {r["replay_source"]["number"] for r in records} == set(range(1, count + 1))
+        assert all(r["replay_source"]["basis"] == "Aggregate aid patterns" for r in records)
+        assert all(r["source"] is None for r in records)
+        assert any(r["location"] is None for r in records)
+        assert any(r["location"] and r["location"]["community"] == "Jasper" for r in records)
+    features = client.get(BASE + "mutual-aid/map/").json()["features"]
+    assert len(features) == 33
+    assert {f["properties"]["provider_type"] for f in features} == {"individual", "business", "organization"}
+    assert client.get("/api/mutual-aid/map/").json()["features"] == []
+
+
+def test_legacy_replay_enriches_in_place_and_preserves_participant_records():
+    client = APIClient()
+    initial = client.get(BASE + "scenario/").json()
+    author = participant(BASE)
+    entry = author.post(BASE + "requests/", {"description": "Need medication today"}, format="json").json()
+    # Recreate the original three fixtures per kind with their original IDs and timestamps.
+    for model in (AidRequest, AidOffer):
+        original = model.objects.using("jasper")
+        original.filter(replay_number__gt=3).delete()
+        original.update(replay_number=None)
+    edited = AidOffer.objects.using("jasper").order_by("pk").first()
+    edited.availability = "unavailable"
+    edited.save(using="jasper")
+    refreshed = client.get(BASE + "scenario/").json()
+    assert refreshed["generation"] == initial["generation"]
+    assert refreshed["counts"] == {"requests": 22, "offers": 18}
+    assert client.get(BASE + "scenario/").json()["counts"] == refreshed["counts"]
+    edited.refresh_from_db()
+    assert edited.replay_number == 1 and edited.availability == "unavailable"
+    assert "replay_source" not in author.get(BASE + f'requests/{entry["id"]}/').json()
 
 
 def participant(prefix):

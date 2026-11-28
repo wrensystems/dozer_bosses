@@ -72,7 +72,7 @@ function ActiveEvacuation({ notice, dashboardRoute }) {
 
   if (dashboardRoute && boardAccess && boardAccess === getHouseholdToken()) {
     return (
-      <Shell urgent wide>
+      <Shell urgent wide workspace="dashboard">
         <EvacuationNotice notice={notice}>
           <Link className="btn btn-secondary" to={EVACUATION_PATH}>Return to check-in</Link>
         </EvacuationNotice>
@@ -97,7 +97,7 @@ export default function App() {
   const dashboardRoute = Boolean(useMatch(MUTUAL_AID_PATH));
   const evacuationRoute = Boolean(useMatch(EVACUATION_PATH));
   const { notice, checkFailed } = useActiveNotice(!isAdmin && !inDemo());
-  if (dashboardRoute && inDemo()) return <Shell wide><JasperDashboard /></Shell>;
+  if (dashboardRoute && inDemo()) return <Shell wide workspace="dashboard"><JasperDashboard /></Shell>;
   if (notice && !isAdmin) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
   if (notice === undefined && (dashboardRoute || evacuationRoute)) {
     return (
@@ -109,7 +109,7 @@ export default function App() {
     );
   }
   return (
-    <Shell wide={dashboardRoute || (isAdmin && pathname !== "/admin/login")}>
+    <Shell workspace={dashboardRoute ? "dashboard" : undefined} wide={dashboardRoute || (isAdmin && pathname !== "/admin/login")}>
     <Routes>
       <Route path="/" element={<Navigate to={WELCOME_PATH} replace />} />
       <Route path={WELCOME_PATH} element={<Welcome />} />

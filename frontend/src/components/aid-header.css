@@ -1,0 +1,14 @@
+.aid-masthead { position: sticky; top: 0; z-index: 1001; background: #203e35; color: #faf8ee; border-bottom: 1px solid #153328; }
+.aid-masthead-inner { width: min(calc(100% - 2rem), 1440px); margin: auto; display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; min-height: 3.25rem; }
+.aid-masthead .entry-brand { color: inherit; letter-spacing: -.025em; }
+.aid-masthead .entry-brand-mark { width: 1.6rem; height: 1.6rem; }
+.aid-mode { border: 1px solid #b4a782; background: #f4e4b9; color: #40351b; border-radius: 4px; padding: .14rem .48rem; font: 700 .77rem/1.5 var(--sans); }
+.aid-masthead nav { display: flex; align-self: stretch; margin-left: auto; gap: .2rem; }
+.aid-masthead nav a { display: grid; place-items: center; color: #e7eee8; font-weight: 700; text-decoration: none; padding: .5rem .8rem; border-bottom: 3px solid transparent; min-height: 44px; }
+.aid-masthead nav a[aria-current] { background: #304f44; color: white; border-color: #f4d789; }
+.aid-masthead a:focus-visible { outline: 2px solid #ffdf82; outline-offset: -4px; }
+@media (max-width: 540px) {
+  .aid-masthead-inner { width: calc(100% - 1rem); column-gap: .48rem; }
+  .aid-masthead nav a { padding-inline: .42rem; font-size: .85rem; }
+  .aid-mode { padding-inline: .3rem; font-size: .69rem; }
+}

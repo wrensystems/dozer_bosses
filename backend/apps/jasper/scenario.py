@@ -13,8 +13,7 @@ from config.scenario_db import JASPER_DB, in_jasper, jasper_database
 def seed_scenario():
     if not in_jasper():
         raise RuntimeError("The Jasper scenario requires the isolated demo database.")
-    household = Household.objects.create(city="Jasper")
-    seed_jasper_mutual_aid(household)
+    seed_jasper_mutual_aid()
     notice = EvacuationNotice.objects.create(
         title="Simulated Jasper evacuation notice",
         reason="Wildfire evacuation exercise based on the July 2024 Jasper incident.",
@@ -57,7 +56,7 @@ def scenario_view(view):
         # No staff or session identity is needed by a demonstration participant.
         request.META.pop("HTTP_AUTHORIZATION", None)
         with jasper_database():
-            initialize_or_write = request.method not in ("GET", "HEAD", "OPTIONS") or not EvacuationNotice.objects.exists()
+            initialize_or_write = request.method not in ("GET", "HEAD", "OPTIONS") or not AidRequest.objects.filter(replay_number=1).exists()
             with transaction.atomic(using=JASPER_DB):
                 if initialize_or_write:
                     # Take SQLite's database-wide write reservation first. A reset, first visit
@@ -65,6 +64,8 @@ def scenario_view(view):
                     EvacuationNotice.objects.filter(pk=-1).update(is_active=False)
                     if not EvacuationNotice.objects.exists():
                         seed_scenario()
+                    elif not AidRequest.objects.filter(replay_number=1).exists():
+                        seed_jasper_mutual_aid(upgrade=True)
                 response = view(request, *args, **kwargs)
                 if hasattr(response, "render"):
                     response.render()
