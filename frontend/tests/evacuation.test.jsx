@@ -65,7 +65,7 @@ test("submitting the status form saves answers for the notice", async () => {
   const group = (legend) => screen.getByText(legend).closest("fieldset");
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
-  fireEvent.click(screen.getByLabelText("Water"));
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "No");
   fireEvent.click(submit);
@@ -99,10 +99,10 @@ test("the safety plan can be opened on /evacuation without losing check-in answe
   notice = { id: 5, title: "Wildfire", reason: "Fire", message: "" };
   const { unmount } = renderApp("/evacuation");
   await screen.findByRole("heading", { name: "Wildfire" });
-  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByLabelText("Yes, I've eaten"));
   fireEvent.click(screen.getByText("Open my safety plan"));
   expect(screen.getByText("High school")).toBeVisible();
-  expect(screen.getByLabelText("Food")).toBeChecked();
+  expect(screen.getByLabelText("Yes, I've eaten")).toBeChecked();
   unmount();
   notice = null;
   renderApp("/evacuation");
@@ -119,16 +119,16 @@ test("the evacuation page reassures the user and points them to their safety pla
   expect(await screen.findByText("High school")).toBeVisible();
 });
 
-test("none of the above is only checked once chosen and is exclusive with food and water", async () => {
+test("the no-food-or-drink option is only checked once chosen and is exclusive with food and water", async () => {
   renderApp("/evacuation");
   await screen.findByText(/no active evacuation notice/i);
-  const none = screen.getByLabelText("None of the above");
+  const none = screen.getByLabelText("No, nothing recently");
   expect(none).not.toBeChecked();
-  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(screen.getByLabelText("Yes, I've eaten"));
   fireEvent.click(none);
   expect(none).toBeChecked();
-  expect(screen.getByLabelText("Food")).not.toBeChecked();
-  fireEvent.click(screen.getByLabelText("Water"));
+  expect(screen.getByLabelText("Yes, I've eaten")).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   expect(none).not.toBeChecked();
 });
 

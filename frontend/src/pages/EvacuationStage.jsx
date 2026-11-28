@@ -138,12 +138,12 @@ export default function EvacuationStage({ notice, preview = false }) {
           </div>
         )}
         <fieldset>
-          <legend>What do you have?</legend>
-          <label><input type="checkbox" checked={form.has_food} onChange={(e) => { setNoneChosen(false); set({ has_food: e.target.checked }); }} />Food</label>
-          <label><input type="checkbox" checked={form.has_water} onChange={(e) => { setNoneChosen(false); set({ has_water: e.target.checked }); }} />Water</label>
+          <legend>Have you had something to eat/drink recently?</legend>
+          <label><input type="checkbox" checked={form.has_food} onChange={(e) => { setNoneChosen(false); set({ has_food: e.target.checked }); }} />Yes, I've eaten</label>
+          <label><input type="checkbox" checked={form.has_water} onChange={(e) => { setNoneChosen(false); set({ has_water: e.target.checked }); }} />Yes, I've had water or drinks</label>
           <label>
             <input type="checkbox" checked={none} onChange={() => { setNoneChosen(true); set({ has_food: false, has_water: false }); }} />
-            None of the above
+            No, nothing recently
           </label>
         </fieldset>
         <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
