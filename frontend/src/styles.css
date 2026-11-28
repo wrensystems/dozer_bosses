@@ -160,7 +160,9 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .mock-call p { margin: 0 0 0.5rem; }
 .mock-call .btn { margin: 0; }
 .stepper-label.sticky-title, .review-view .plan-head { position: sticky; top: 0; z-index: 10; background: var(--surface); }
-.stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
+/* Same width and gutters as the .card form below (1.5rem, 1rem on phones) */
+.stepper-label.sticky-title { margin: 0 0 0.75rem; padding: 0.6rem 1.5rem; box-sizing: border-box; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.1); }
+@media (max-width: 480px) { .card { padding: 1rem; } .stepper-label.sticky-title { padding: 0.6rem 1rem; } }
 .review-view .plan-head { padding: 0.4rem 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.08); }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }
 
