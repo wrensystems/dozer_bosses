@@ -1,7 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from config.scenario_db import atomic_for_resident_data, in_jasper
+from config.scenario_db import atomic_for_resident_data
 
 from .models import (
     Dependent,
@@ -81,10 +81,10 @@ class HouseholdSerializer(serializers.ModelSerializer):
     @atomic_for_resident_data
     def create(self, validated_data):
         home = Household.objects.create()
-        if in_jasper():
-            # A synthetic townsite point; no submitted address or device position is geocoded.
-            home.latitude = 52.87 + (home.pk % 9) * 0.0005
-            home.longitude = -118.086 + (home.pk % 13) * 0.0005
+        # A synthetic townsite point (demo placeholder); no submitted address or device position is geocoded,
+        # but it lets survey households appear on the IC map.
+        home.latitude = 52.87 + (home.pk % 9) * 0.0005
+        home.longitude = -118.086 + (home.pk % 13) * 0.0005
         return self.update(home, validated_data)
 
     @atomic_for_resident_data
