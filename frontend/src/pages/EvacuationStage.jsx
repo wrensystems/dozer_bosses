@@ -102,7 +102,7 @@ export default function EvacuationStage({ notice, preview = false }) {
       <div className="alert" role="alert">
         <span className="eyebrow">Evacuation alert</span>
         <h1>{notice.title}</h1>
-        {notice.reason && <p className="alert-reason"><strong>Why you are being asked to leave:</strong> {notice.reason}</p>}
+        {notice.reason && <p className="alert-reason">{notice.reason}</p>}
         {notice.message && <p>{notice.message}</p>}
         {[["orders", "Evacuation order area"], ["road_closures", "Road closures"], ["reception_centres", "Where to register"]].map(([key, label]) =>
           notice[key]?.length ? (
