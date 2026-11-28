@@ -1,5 +1,5 @@
 # Shared helpers for the notice scripts (sourced, not run directly).
-case "${NOTICE_SCOPE:-jasper}" in
+case "${NOTICE_SCOPE:-live}" in
   jasper)
     API_BASE="${API_BASE:-http://localhost:3000/api}"
     API_BASE="${API_BASE%/}"
@@ -11,9 +11,16 @@ case "${NOTICE_SCOPE:-jasper}" in
     IC_PASSWORD="${IC_PASSWORD:-jasper-exercise}"
     ;;
   live)
-    : "${API_BASE:?Set API_BASE to the live deployment API root}"
-    : "${IC_USERNAME:?Set IC_USERNAME to the live Incident Commander username}"
-    : "${IC_PASSWORD:?Set IC_PASSWORD to the live Incident Commander password}"
+    # Same scope the evacuee app reads (no ?scenario param). Local stacks get the seeded dev Incident Commander.
+    API_BASE="${API_BASE:-http://localhost:3000/api}"
+    case "$API_BASE" in
+      http://localhost:*|http://127.0.0.1:*)
+        IC_USERNAME="${IC_USERNAME:-commander}"
+        IC_PASSWORD="${IC_PASSWORD:-commander12345}" ;;
+      *)
+        : "${IC_USERNAME:?Set IC_USERNAME to the live Incident Commander username}"
+        : "${IC_PASSWORD:?Set IC_PASSWORD to the live Incident Commander password}" ;;
+    esac
     API_BASE="${API_BASE%/}"
     ;;
   *) echo "NOTICE_SCOPE must be jasper or live." >&2; exit 1 ;;
