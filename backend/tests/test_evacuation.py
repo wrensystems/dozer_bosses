@@ -78,3 +78,21 @@ def test_extended_safety_plan_round_trips():
     token = create_household({"safety_plan": plan})["access_token"]
     got = resident_client(token).get("/api/households/me/").data["safety_plan"]
     assert all(got[k] == v for k, v in plan.items())
+
+
+def test_device_checkin_saved_without_notice_prefilled_and_updatable():
+    client = resident_client(create_household()["access_token"])
+    assert client.get("/api/households/me/checkin/").data is None
+    assert client.put("/api/households/me/checkin/", FORM, format="json").status_code == 200
+    client.put("/api/households/me/checkin/", {**FORM, "is_safe": False}, format="json")
+    assert client.get("/api/households/me/checkin/").data["is_safe"] is False
+    assert APIClient().put("/api/households/me/checkin/", FORM, format="json").status_code in (401, 403, 404)
+
+
+def test_admin_reads_device_checkins_linked_to_device_id(admin):
+    token = create_household()["access_token"]
+    resident_client(token).put("/api/households/me/checkin/", {**FORM, "needs_medical": True}, format="json")
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["device_id"] == token and rows[0]["needs_attention"] is True
+    assert APIClient().get("/api/admin/checkins/").status_code in (401, 403)

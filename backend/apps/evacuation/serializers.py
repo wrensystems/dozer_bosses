@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import (
     Dependent,
+    DeviceCheckIn,
     EvacuationNotice,
     EvacuationResponse,
     Household,
@@ -159,4 +160,25 @@ class AdminEvacuationResponseSerializer(EvacuationResponseSerializer):
     class Meta(EvacuationResponseSerializer.Meta):
         fields = EvacuationResponseSerializer.Meta.fields + [
             "needs_attention", "household_id", "contact_name", "phone", "street_address",
+        ]
+
+
+class DeviceCheckInSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeviceCheckIn
+        fields = ["id", "is_safe", "has_food", "has_water", "needs_medical", "has_transportation", "updated_at"]
+        read_only_fields = ["id", "updated_at"]
+
+
+class AdminDeviceCheckInSerializer(DeviceCheckInSerializer):
+    needs_attention = serializers.BooleanField(read_only=True)
+    household_id = serializers.IntegerField(source="household.id", read_only=True)
+    device_id = serializers.UUIDField(source="household.access_token", read_only=True)
+    contact_name = serializers.CharField(source="household.contact_name", read_only=True)
+    phone = serializers.CharField(source="household.phone", read_only=True)
+    street_address = serializers.CharField(source="household.street_address", read_only=True)
+
+    class Meta(DeviceCheckInSerializer.Meta):
+        fields = DeviceCheckInSerializer.Meta.fields + [
+            "needs_attention", "household_id", "device_id", "contact_name", "phone", "street_address",
         ]

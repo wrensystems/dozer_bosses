@@ -5,15 +5,19 @@ import App from "../src/App.jsx";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 
 // Fake API: active notice toggled by the test, household + response stored in memory.
-let notice, response, household, puts;
+let notice, response, household, puts, checkins, checkin;
 function fakeServer() {
-  notice = null; response = null; puts = [];
+  notice = null; response = null; puts = []; checkins = []; checkin = null;
   household = { id: 1, access_token: "tok", safety_plan: { muster_point: "High school", safe_exits: "Back door" } };
   globalThis.fetch = vi.fn(async (url, opts = {}) => {
     const body = opts.body ? JSON.parse(opts.body) : null;
     const ok = (data, status = 200) => ({ ok: true, status, json: async () => data });
     const nf = { ok: false, status: 404, json: async () => ({}) };
     if (url === "/api/notices/active/") return ok(notice);
+    if (url === "/api/households/me/checkin/") {
+      if (opts.method === "PUT") { checkins.push(body); checkin = { ...body, id: 1 }; }
+      return ok(checkin);
+    }
     if (url === "/api/notices/active/response/") {
       if (!notice) return nf;
       if (opts.method === "PUT") {
@@ -76,12 +80,18 @@ test("a direct load of /evacuation with an active notice shows the evacuation pa
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
 });
 
-test("/evacuation without an active notice shows a read-only preview instead of redirecting", async () => {
+test("/evacuation without an active notice lets the user answer the sample questions and saves them", async () => {
   renderApp("/evacuation");
   expect(await screen.findByText(/no active evacuation notice/i)).toBeInTheDocument();
-  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
-  expect(screen.getByLabelText("Food")).toBeDisabled();
+  const pick = (legend, label) =>
+    fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
+  pick("Are you in a safe location?", "No");
+  pick("Do you need medical attention?", "Yes");
+  pick("Do you have transportation?", "Yes");
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(checkins).toHaveLength(1));
+  expect(checkins[0]).toMatchObject({ is_safe: false, needs_medical: true, has_transportation: true });
   expect(puts).toHaveLength(0);
 });
 

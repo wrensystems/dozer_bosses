@@ -10,9 +10,11 @@ from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAdminUser
 
-from .models import EvacuationNotice, EvacuationResponse, Household
+from .models import DeviceCheckIn, EvacuationNotice, EvacuationResponse, Household
 from .serializers import (
+    AdminDeviceCheckInSerializer,
     AdminHouseholdDetailSerializer,
+    DeviceCheckInSerializer,
     AdminEvacuationResponseSerializer,
     AdminHouseholdSummarySerializer,
     EvacuationNoticeSerializer,
@@ -93,6 +95,32 @@ class MyEvacuationResponseView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save(notice=notice, household=household)
         return Response(serializer.data)
+
+
+class MyCheckInView(APIView):
+    """The device's latest check-in answers; works with or without an active notice."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        row = DeviceCheckIn.objects.filter(household=household_from_request(request)).first()
+        return Response(DeviceCheckInSerializer(row).data if row else None)
+
+    def put(self, request):
+        household = household_from_request(request)
+        serializer = DeviceCheckInSerializer(DeviceCheckIn.objects.filter(household=household).first(), data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(household=household)
+        return Response(serializer.data)
+
+
+class AdminCheckInViewSet(viewsets.ReadOnlyModelViewSet):
+    """Admin read access to device-linked check-in answers (device_id is the household access token)."""
+
+    permission_classes = [IsAdminUser]
+    queryset = DeviceCheckIn.objects.select_related("household").order_by("-updated_at")
+    serializer_class = AdminDeviceCheckInSerializer
 
 
 class AdminNoticeViewSet(

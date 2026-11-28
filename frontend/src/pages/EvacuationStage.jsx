@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  getMyEvacuationResponse, getMyHousehold, saveMyEvacuationResponse,
+  getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
@@ -28,16 +28,14 @@ export default function EvacuationStage({ notice, preview = false }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!preview) {
-      getMyEvacuationResponse()
-        .then((r) => {
-          if (r) {
-            setForm(r);
-            setSubmitted(true);
-          }
-        })
-        .catch(() => {});
-    }
+    (preview ? getMyCheckIn() : getMyEvacuationResponse())
+      .then((r) => {
+        if (r) {
+          setForm(r);
+          setSubmitted(true);
+        }
+      })
+      .catch(() => {});
     getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
   }, [notice.id, preview]);
 
@@ -50,10 +48,9 @@ export default function EvacuationStage({ notice, preview = false }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (preview) return;
     setError("");
     try {
-      setForm(await saveMyEvacuationResponse(form));
+      setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)(form));
       setSubmitted(true);
     } catch {
       setError("We could not send your answers just yet. Please try again.");
@@ -64,7 +61,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     <div className="page">
       {preview && (
         <p className="preview-banner" role="status">
-          <strong>No active evacuation notice.</strong> This is a read-only preview of what you will see if one is issued.
+          <strong>No active evacuation notice.</strong> This is a sample of what you will see if one is issued. You can try the questions now; your answers are saved to this device for your admin.
         </p>
       )}
       <div className="alert" role="alert">
@@ -84,7 +81,7 @@ export default function EvacuationStage({ notice, preview = false }) {
       <h2>Let us know how you are</h2>
       <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
       <form onSubmit={submit}>
-        <fieldset className="plain" disabled={preview}>
+        <fieldset className="plain">
         <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
         <fieldset>
           <legend>What do you have?</legend>
@@ -99,7 +96,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={preview || !complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
         </fieldset>
       </form>
     </div>

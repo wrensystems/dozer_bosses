@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Dependent,
+    DeviceCheckIn,
     EvacuationNotice,
     EvacuationResponse,
     Household,
@@ -54,3 +55,8 @@ class EvacuationNoticeAdmin(admin.ModelAdmin):
     list_display = ("id", "title", "is_active", "created_at", "ended_at")
     list_filter = ("is_active",)
     inlines = [ResponseInline]
+
+
+@admin.register(DeviceCheckIn)
+class DeviceCheckInAdmin(admin.ModelAdmin):
+    list_display = ("household", "is_safe", "needs_medical", "has_transportation", "updated_at")
