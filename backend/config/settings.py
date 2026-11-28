@@ -58,6 +58,14 @@ DATABASES = {
     }
 }
 
+# The sandbox has its own schema and IDs, next to the live SQLite file on the same volume.
+DATABASES["jasper"] = {
+    "ENGINE": "django.db.backends.sqlite3",
+    "NAME": str(DATABASES["default"]["NAME"]) + ".jasper.sqlite3",
+    "OPTIONS": {"timeout": 20},
+}
+DATABASE_ROUTERS = ["config.scenario_db.ScenarioRouter"]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},

@@ -20,7 +20,7 @@ router.register("admin/households", AdminHouseholdViewSet, basename="admin-house
 router.register("admin/checkins", AdminCheckInViewSet, basename="admin-checkin")
 router.register("admin/notices", AdminNoticeViewSet, basename="admin-notice")
 
-urlpatterns = [
+resident_patterns = [
     path("households/", HouseholdCreateView.as_view()),
     path("households/me/", MyHouseholdView.as_view()),
     path("notices/active/", ActiveNoticeView.as_view()),
@@ -30,5 +30,9 @@ urlpatterns = [
     path("admin/map/households/", IncidentMapHouseholdsView.as_view()),
     path("admin/send-to-area/", SendToAreaView.as_view()),
     path("admin/sms/", SmsLogView.as_view()),
+]
+
+urlpatterns = [
+    *resident_patterns,
     path("", include(router.urls)),
 ]

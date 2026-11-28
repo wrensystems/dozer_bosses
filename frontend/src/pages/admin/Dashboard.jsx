@@ -14,18 +14,18 @@ export default function Dashboard() {
         </Link>
       )}
       <div className="dashboard-buttons">
-        <Link className="btn btn-primary dashboard-btn" to="/admin/requests">
+        <Link className="btn btn-primary dashboard-btn" to="/mutual-aid">
           Requests
         </Link>
-        <Link className="btn btn-primary dashboard-btn" to="/admin/users">
+        <Link className="btn btn-primary dashboard-btn" to="/admin">
           Users
         </Link>
-        <Link className="btn btn-primary dashboard-btn" to="/admin/announcements">
+        <Link className="btn btn-primary dashboard-btn" to="/admin/notices">
           Announcements
         </Link>
-        <Link className="btn btn-primary dashboard-btn" to="/admin/documentation">
+        <a className="btn btn-primary dashboard-btn" href="https://github.com/hackathon-white-crab-70/dozer_bosses#readme">
           Documentation
-        </Link>
+        </a>
       </div>
       <div className="actions">
         <button className="btn btn-secondary" onClick={logout}>Sign out</button>

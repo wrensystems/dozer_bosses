@@ -105,6 +105,11 @@ class MyEvacuationResponseView(APIView):
         existing = EvacuationResponse.objects.filter(notice=notice, household=household).first()
         serializer = EvacuationResponseSerializer(existing, data=request.data)
         serializer.is_valid(raise_exception=True)
+        if "notice" in request.data and str(request.data["notice"]) != str(notice.pk):
+            return Response(
+                {"detail": "The active notice changed. Review the new notice and check in again."},
+                status=status.HTTP_409_CONFLICT,
+            )
         serializer.save(notice=notice, household=household)
         return Response(serializer.data)
 

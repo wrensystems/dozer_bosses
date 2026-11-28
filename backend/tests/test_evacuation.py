@@ -66,6 +66,27 @@ def test_response_requires_valid_household_token(admin):
     assert APIClient().put("/api/notices/active/response/", FORM, format="json").status_code == 404
 
 
+def test_stale_check_in_cannot_be_saved_for_a_replacement_notice(admin):
+    resident = resident_client(create_household()["access_token"])
+    original = admin.post("/api/admin/notices/", {"title": "Flood", "reason": "Rising water"}, format="json").data["id"]
+    replacement = admin.post("/api/admin/notices/", {"title": "Wildfire", "reason": "Approaching fire"}, format="json").data["id"]
+    url = "/api/notices/active/response/"
+
+    rejected = resident.put(url, {**FORM, "notice": original}, format="json")
+    assert rejected.status_code == 409
+    assert resident.get(url).data is None
+    accepted = resident.put(url, {**FORM, "notice": replacement}, format="json")
+    assert accepted.status_code == 200
+    assert accepted.data["notice"] == replacement
+
+
+def test_malformed_check_in_still_returns_a_validation_error(admin):
+    resident = resident_client(create_household()["access_token"])
+    admin.post("/api/admin/notices/", {"title": "Flood", "reason": "Rising water"}, format="json")
+    res = resident.put("/api/notices/active/response/", ["notice"], format="json")
+    assert res.status_code == 400
+
+
 def test_admin_sees_responses_with_attention_flags(admin):
     ok = resident_client(create_household()["access_token"])
     bad = resident_client(create_household()["access_token"])

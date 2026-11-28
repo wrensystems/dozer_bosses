@@ -55,7 +55,7 @@ export async function saveMyEvacuationResponse(form) {
   try {
     return await api("/notices/active/response/", { method: "PUT", body: form });
   } catch (e) {
-    if (e.status !== 404 || !getHouseholdToken()) throw e;
+    if (e.status !== 404 || e.data?.detail !== "Household not found." || !getHouseholdToken()) throw e;
     // Stored household no longer exists server-side: register a blank one and retry once.
     setHouseholdToken(null);
     await saveMyHousehold({});

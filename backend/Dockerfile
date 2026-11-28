@@ -9,4 +9,4 @@ RUN sed 's/\r$//' docker-entrypoint.sh > /usr/local/bin/app-entrypoint.sh \
     && DJANGO_DEBUG=0 python manage.py collectstatic --noinput
 EXPOSE 8000
 ENTRYPOINT ["sh", "/usr/local/bin/app-entrypoint.sh"]
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "6", "--timeout", "60"]
