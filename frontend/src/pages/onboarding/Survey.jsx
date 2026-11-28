@@ -149,7 +149,7 @@ export default function Survey() {
         </button>
         {safetyPlanFilled(data, reached) && <Link className="btn btn-primary" to="/safetyPlan">Review my safety plan</Link>}
       </div>
-      <Stepper current={step} data={data} reached={reached} onSelect={goTo} />
+      <Stepper current={step} data={data} reached={reached} onSelect={goTo} stickyTitle={!reviewing} />
       {reviewing ? (
         <ReviewPanel data={data} reached={reached} onEdit={goTo} onBack={() => setReviewing(false)}
           onFinish={finish} canFinish={canFinish} error={error} />
