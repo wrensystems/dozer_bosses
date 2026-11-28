@@ -31,7 +31,7 @@ function PhoneIcon({ ringing }) {
 }
 
 export default function EvacuationStage({ notice, preview = false }) {
-  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null });
+  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null, using_evacuation_route: null });
   const [submitted, setSubmitted] = useState(false);
   const [noneChosen, setNoneChosen] = useState(false);
   // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
@@ -78,7 +78,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = form.needs_emergency_services !== null && form.has_transportation !== null;
+  const complete = form.needs_emergency_services !== null && form.has_transportation !== null && form.using_evacuation_route !== null;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -152,6 +152,7 @@ export default function EvacuationStage({ notice, preview = false }) {
           </label>
         </fieldset>
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
+        <YesNo legend="Are you using your evacuation route?" name="route" value={form.using_evacuation_route ?? null} onChange={(v) => set({ using_evacuation_route: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
         <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>

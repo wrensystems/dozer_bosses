@@ -75,9 +75,10 @@ test("submitting the status form saves answers for the notice", async () => {
   pick("Do you need emergency services?", "Yes");
   fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   pick("Do you have transportation?", "No");
+  pick("Are you using your evacuation route?", "Yes");
   fireEvent.click(submit);
   await waitFor(() => expect(puts).toHaveLength(1));
-  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false });
+  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, has_transportation: false, using_evacuation_route: true });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
 });
 
@@ -95,6 +96,7 @@ test("/evacuation without an active notice lets the user answer the sample quest
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "Yes");
   pick("Do you have transportation?", "Yes");
+  pick("Are you using your evacuation route?", "Yes");
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   await waitFor(() => expect(checkins).toHaveLength(1));
   expect(checkins[0]).toMatchObject({ needs_emergency_services: true, has_transportation: true });
@@ -194,6 +196,7 @@ test("the check-in form no longer asks about medical attention and submits witho
     fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
   pick("Do you need emergency services?", "No");
   pick("Do you have transportation?", "Yes");
+  pick("Are you using your evacuation route?", "Yes");
   expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
 
@@ -221,6 +224,7 @@ async function submitForm() {
   fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
   fireEvent.click(screen.getByLabelText("Yes, I've had water or drinks"));
   fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(group("Are you using your evacuation route?").querySelectorAll("input[type=radio]")[0]);
   fireEvent.click(screen.getByRole("button", { name: "Submit" }));
   return screen.findByRole("dialog");
 }

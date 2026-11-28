@@ -189,7 +189,7 @@ class EvacuationResponseSerializer(MockCallMixin):
         model = EvacuationResponse
         fields = [
             "id", "notice", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food",
-            "has_water", "needs_medical", "has_transportation", "updated_at",
+            "has_water", "needs_medical", "has_transportation", "using_evacuation_route", "updated_at",
         ]
         read_only_fields = ["id", "notice", "mock_911_at", "updated_at"]
 
@@ -216,7 +216,7 @@ class DeviceCheckInSerializer(MockCallMixin):
         model = DeviceCheckIn
         fields = [
             "id", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food", "has_water",
-            "needs_medical", "has_transportation", "updated_at",
+            "needs_medical", "has_transportation", "using_evacuation_route", "updated_at",
         ]
         read_only_fields = ["id", "mock_911_at", "updated_at"]
 

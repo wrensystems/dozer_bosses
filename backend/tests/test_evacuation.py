@@ -127,3 +127,13 @@ def test_location_is_saved_only_with_explicit_consent_and_exposed_to_admins(admi
     assert client.put("/api/households/me/location/", {**spot, "latitude": 200, "consent": True}, format="json").status_code == 400
     assert client.delete("/api/households/me/location/").status_code == 204
     assert client.get("/api/households/me/location/").data is None
+
+
+def test_using_evacuation_route_is_stored_and_old_rows_stay_unanswered(admin):
+    token = create_household({})["access_token"]
+    client = resident_client(token)
+    assert client.put("/api/households/me/checkin/", FORM, format="json").data["using_evacuation_route"] is None
+    assert client.put("/api/households/me/checkin/", {**FORM, "using_evacuation_route": True}, format="json").data["using_evacuation_route"] is True
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["using_evacuation_route"] is True

@@ -159,6 +159,8 @@ class DeviceCheckIn(models.Model):
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
     has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
@@ -189,6 +191,8 @@ class EvacuationResponse(models.Model):
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
     has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
