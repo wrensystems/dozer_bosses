@@ -1,5 +1,12 @@
+<<<<<<< HEAD
 __pycache__/
 *.pyc
 .venv/
 db.sqlite3
 .pytest_cache/
+=======
+.venv
+__pycache__
+db.sqlite3
+staticfiles
+>>>>>>> 65c2aa097ad2d9af0de287b5d090a90cf3359869

@@ -1,13 +1,57 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
-import LoginPage from "../src/pages/LoginPage.jsx";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { AuthProvider } from "../src/auth/AuthContext.jsx";
+import App from "../src/App.jsx";
 
-test("renders the three entry options", () => {
-  render(<LoginPage />);
+function renderAt(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </MemoryRouter>
+  );
+}
 
-  expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
-    "I'm in an emergency",
-    "I'm an admin",
-    "Login/Signup",
-  ]);
+beforeEach(() => localStorage.clear());
+
+test("app opens on the welcome screen with no login, and Get started leads to the questionnaire", async () => {
+  renderAt("/");
+  expect(await screen.findByRole("heading", { name: /leave a wildfire safely/i })).toBeInTheDocument();
+  expect(screen.queryByText(/sign in/i)).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: /get started/i }));
+  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+});
+
+test("/welcomeScreen shows the welcome screen", async () => {
+  renderAt("/welcomeScreen");
+  expect(await screen.findByRole("heading", { name: /stay up to date/i })).toBeInTheDocument();
+});
+
+test("admin area requires staff sign in", () => {
+  renderAt("/admin");
+  expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
+  expect(document.querySelector(".entry-page")).not.toBeNull();
+});
+
+test.each(["/initalSurvey", "/initialSurvey"])("%s shows the questionnaire", async (path) => {
+  renderAt(path);
+  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+});
+
+test("welcome screen lists four numbered items", async () => {
+  renderAt("/welcomeScreen");
+  const items = await screen.findAllByRole("listitem");
+  expect(items).toHaveLength(4);
+  expect(items.map((li) => li.querySelector(".benefit-num").textContent)).toEqual(["1", "2", "3", "4"]);
+});
+
+test("help button is available on any page and opens a closable summary", async () => {
+  renderAt("/admin/login");
+  fireEvent.click(screen.getByRole("button", { name: /help/i }));
+  const dialog = screen.getByRole("dialog", { name: /how IAPGo helps/i });
+  expect(dialog.querySelectorAll("li")).toHaveLength(4);
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
