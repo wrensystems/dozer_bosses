@@ -16,11 +16,14 @@ export default function Welcome() {
       <p className="lead">
         Evacuation Planner helps you and your family prepare before a wildfire, so you know where to go and what to bring if you are told to leave. It takes about 20 minutes and your answers are saved as you go.
       </p>
-      <ul className="benefits">
-        {BENEFITS.map(([title, text]) => (
-          <li key={title}><h2>{title}</h2><p>{text}</p></li>
+      <ol className="benefits">
+        {BENEFITS.map(([title, text], i) => (
+          <li key={title}>
+            <span className="benefit-num" aria-hidden="true">{i + 1}</span>
+            <div><h2>{title}</h2><p>{text}</p></div>
+          </li>
         ))}
-      </ul>
+      </ol>
       <Link className="btn btn-primary" to="/initalSurvey">Get started</Link>
     </div>
   );

@@ -39,3 +39,10 @@ test.each(["/initalSurvey", "/initialSurvey"])("%s shows the questionnaire", asy
   renderAt(path);
   expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
 });
+
+test("welcome screen lists four numbered items", async () => {
+  renderAt("/welcomeScreen");
+  const items = await screen.findAllByRole("listitem");
+  expect(items).toHaveLength(4);
+  expect(items.map((li) => li.querySelector(".benefit-num").textContent)).toEqual(["1", "2", "3", "4"]);
+});
