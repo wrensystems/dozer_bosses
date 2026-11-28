@@ -94,10 +94,10 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .calm-card { margin: 0 0 1.5rem; padding: 1.1rem 1.25rem; background: #eaf3ef; border: 1px solid #b7d3c8; border-radius: var(--radius); }
 .calm-card h2 { margin: 0 0 0.4rem; color: var(--ink-dark); }
 .calm-card p { margin: 0 0 0.9rem; font-size: 1.05rem; line-height: 1.5; }
-.plan-toggle { margin: 0 0 1.5rem; border: 2px solid var(--accent); border-radius: var(--radius); background: #fff; }
-.plan-toggle summary { padding: 0.9rem 1.1rem; font-weight: 700; font-size: 1.05rem; color: var(--accent-dark); cursor: pointer; }
-.plan-toggle[open] summary { border-bottom: 1px solid var(--accent); }
-.plan-toggle .safety-plan { padding: 0 1.1rem 1rem; }
+.plan-toggle { margin: 0; border: 1px solid #b7d3c8; border-radius: var(--radius); background: #fff; }
+.plan-toggle summary { padding: 0.8rem 1rem; font-weight: 700; color: var(--ink-dark); cursor: pointer; }
+.plan-toggle[open] summary { border-bottom: 1px solid #b7d3c8; }
+.plan-toggle .safety-plan { padding: 0 1rem 1rem; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .alert .alert-reason { font-size: 1.05rem; }
 .alert p { margin: 0.25rem 0 0.75rem; }

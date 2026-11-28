@@ -26,7 +26,6 @@ export default function EvacuationStage({ notice, preview = false }) {
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
-  const [planOpen, setPlanOpen] = useState(false);
 
   useEffect(() => {
     if (!preview) {
@@ -77,12 +76,11 @@ export default function EvacuationStage({ notice, preview = false }) {
       <section className="calm-card" aria-label="A moment to breathe">
         <h2>Stay calm. Take a deep breath.</h2>
         <p>You have a plan, and you are not alone. Breathe in slowly, breathe out, then focus on your safety plan one step at a time.</p>
-        <button type="button" className="btn btn-primary" onClick={() => setPlanOpen(true)}>Open my safety plan</button>
+        <details className="plan-toggle">
+          <summary>Open my safety plan</summary>
+          <SafetyPlanView plan={plan} pets={pets} />
+        </details>
       </section>
-      <details className="plan-toggle" open={planOpen} onToggle={(e) => setPlanOpen(e.currentTarget.open)}>
-        <summary>View my safety plan</summary>
-        <SafetyPlanView plan={plan} pets={pets} />
-      </details>
       <h2>Let us know how you are</h2>
       <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
       <form onSubmit={submit}>
