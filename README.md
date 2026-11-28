@@ -28,6 +28,14 @@ scripts/reset-notice.sh   # ends every active notice in the exercise
 
 The scripts use `/api/demo/jasper` on the local Docker stack by default. To use the dev stack, set `API_BASE=http://localhost:5173/api` or `API_BASE=http://localhost:8000/api`. Set `NOTICE_TITLE`, `NOTICE_REASON`, or `NOTICE_MESSAGE` to customize the notice. Each script prints the HTTP result and exits non-zero if login or a request fails.
 
+**Stuck on `/evacuation` (evacuee app without `?scenario=jasper-2024`)?** A *live* notice is still active, and the script above only touches the Jasper exercise. The old live `commander` account is retired, so clear live and exercise notices without a login:
+
+```bash
+docker compose exec backend python manage.py end_notices        # dev stack: docker compose -f docker-compose.dev.yml exec backend ...
+```
+
+Then reload the app; if the page still shows the old notice, clear the site's localStorage once.
+
 To operate on live notices, explicitly set `NOTICE_SCOPE=live`, `API_BASE` to the deployment's live API root, and `IC_USERNAME` and `IC_PASSWORD` to a provisioned Incident Commander account.
 
 ### Run the Jasper 2024 demonstration
