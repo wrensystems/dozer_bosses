@@ -172,6 +172,7 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 /* Welcome screen */
 .welcome .lead { font-size: 1.1rem; }
 .welcome .benefits { display: grid; gap: 1rem; margin: 1.5rem 0; padding: 0; list-style: none; }
-.welcome .benefits li { padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.welcome .benefits li { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); }
 .welcome .benefits h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
 .welcome .benefits p { margin: 0; color: var(--muted); }
+.welcome .benefit-num { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; }
