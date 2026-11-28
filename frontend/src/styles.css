@@ -294,3 +294,15 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 /* Polygon editing handles */
 .poly-vertex { background: #fff; border: 3px solid #b3261e; border-radius: 50%; cursor: grab; }
 .poly-mid { background: #b3261e; opacity: 0.55; border: 2px solid #fff; border-radius: 50%; cursor: copy; }
+/* Evacuee dashboard (mobile-first) */
+.evacuee-dashboard { padding-bottom: 5.5rem; }
+.evacuee-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+.evacuee-tile { display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; min-height: 7rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
+.evacuee-tile strong { font-family: var(--serif); font-size: 1.1rem; }
+.evacuee-tile span { font-size: 0.85rem; }
+.evacuee-tile.disabled { opacity: 0.55; background: var(--bg); cursor: not-allowed; }
+.evacuee-bar { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem; margin-bottom: 1rem; border-radius: var(--radius); background: var(--accent-soft); }
+.evacuee-panel { margin: 1rem 0; }
+.evacuee-tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--surface); border-top: 1px solid var(--line); z-index: 20; }
+.evacuee-tabs button { flex: 1; padding: 0.7rem 0.3rem; border: 0; background: none; font: inherit; font-size: 0.75rem; color: var(--ink); cursor: pointer; }
+.evacuee-tabs button.active { color: var(--accent-dark); font-weight: 700; border-top: 3px solid var(--accent); }
