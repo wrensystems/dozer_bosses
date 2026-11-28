@@ -51,3 +51,9 @@ test("profile saves contact info", async () => {
   expect(await screen.findByText("Saved.")).toBeInTheDocument();
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ phone: "999" }));
 });
+
+test("dashboard links to the mutual aid dashboard", async () => {
+  setup();
+  await screen.findByRole("heading", { name: "Hi Ada!" });
+  expect(screen.getByRole("link", { name: "Open the mutual aid dashboard" })).toHaveAttribute("href", "/mutual-aid");
+});
