@@ -1,0 +1,88 @@
+import React, { useEffect, useState } from "react";
+import {
+  getMyEvacuationResponse, getMyHousehold, saveMyEvacuationResponse,
+} from "../api/client.js";
+import SafetyPlanView from "../components/SafetyPlanView.jsx";
+
+const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
+
+function YesNo({ legend, name, value, onChange }) {
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      {["yes", "no"].map((opt) => (
+        <label key={opt}>
+          <input type="radio" name={name} checked={yesNo(value) === opt} onChange={() => onChange(opt === "yes")} />
+          {opt === "yes" ? "Yes" : "No"}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+export default function EvacuationStage({ notice }) {
+  const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
+  const [submitted, setSubmitted] = useState(false);
+  const [plan, setPlan] = useState(null);
+  const [pets, setPets] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getMyEvacuationResponse()
+      .then((r) => {
+        if (r) {
+          setForm(r);
+          setSubmitted(true);
+        }
+      })
+      .catch(() => {});
+    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
+  }, [notice.id]);
+
+  const none = !form.has_food && !form.has_water;
+  const set = (changes) => {
+    setSubmitted(false);
+    setForm({ ...form, ...changes });
+  };
+  const complete = form.is_safe !== null && form.needs_medical !== null && form.has_transportation !== null;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    try {
+      setForm(await saveMyEvacuationResponse(form));
+      setSubmitted(true);
+    } catch {
+      setError("Could not send your status. Please try again.");
+    }
+  };
+
+  return (
+    <div className="page">
+      <div className="alert" role="alert">
+        <span className="eyebrow">Evacuation alert</span>
+        <h1>{notice.title}</h1>
+        {notice.message && <p>{notice.message}</p>}
+      </div>
+      <h2>Check in</h2>
+      <form onSubmit={submit}>
+        <YesNo legend="Are you safe?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
+        <fieldset>
+          <legend>What do you have?</legend>
+          <label><input type="checkbox" checked={form.has_food} onChange={(e) => set({ has_food: e.target.checked })} />Food</label>
+          <label><input type="checkbox" checked={form.has_water} onChange={(e) => set({ has_water: e.target.checked })} />Water</label>
+          <label>
+            <input type="checkbox" checked={none} onChange={() => set({ has_food: false, has_water: false })} />
+            None of the above
+          </label>
+        </fieldset>
+        <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
+        <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
+        {error && <p className="error" role="alert">{error}</p>}
+        {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
+        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
+      </form>
+      <SafetyPlanView plan={plan} pets={pets} />
+    </div>
+  );
+}

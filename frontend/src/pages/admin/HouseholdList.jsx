@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext.jsx";
 import { listHouseholds } from "../../api/client.js";
 
 export default function HouseholdList() {
+  const { logout } = useAuth();
   const [rows, setRows] = useState([]);
   const [error, setError] = useState("");
 
@@ -11,17 +13,21 @@ export default function HouseholdList() {
   }, []);
 
   return (
-    <div className="container wide">
+    <div className="page">
       <h1>Registered households</h1>
+      <div className="actions">
+      <Link className="btn btn-primary" to="/admin/notices">Evacuation notices</Link>
+      <button className="btn btn-secondary" onClick={logout}>Sign out</button>
+      </div>
       {error && <p className="error">{error}</p>}
-      <table>
+      <div className="table-wrap"><table>
         <thead>
-          <tr><th>User</th><th>Contact</th><th>Address</th><th>Members</th><th>Dependents</th><th>Survey</th></tr>
+          <tr><th>Household</th><th>Contact</th><th>Address</th><th>Members</th><th>Dependents</th><th>Survey</th></tr>
         </thead>
         <tbody>
           {rows.map((h) => (
             <tr key={h.id}>
-              <td><Link to={`/admin/households/${h.id}`}>{h.username}</Link></td>
+              <td><Link to={`/admin/households/${h.id}`}>Household #{h.id}</Link></td>
               <td>{h.contact_name} {h.phone}</td>
               <td>{h.street_address}, {h.city}</td>
               <td>{h.member_count}</td>
@@ -30,7 +36,7 @@ export default function HouseholdList() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

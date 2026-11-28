@@ -1,16 +1,23 @@
 const TOKEN_KEY = "evac_token";
+const HOUSEHOLD_KEY = "evac_household_token";
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) =>
   t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
 
+export const getHouseholdToken = () => localStorage.getItem(HOUSEHOLD_KEY);
+export const setHouseholdToken = (t) =>
+  t ? localStorage.setItem(HOUSEHOLD_KEY, t) : localStorage.removeItem(HOUSEHOLD_KEY);
+
 export async function api(path, { method = "GET", body } = {}) {
   const token = getToken();
+  const householdToken = getHouseholdToken();
   const res = await fetch(`/api${path}`, {
     method,
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Token ${token}` } : {}),
+      ...(householdToken ? { "X-Household-Token": householdToken } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
@@ -21,9 +28,42 @@ export async function api(path, { method = "GET", body } = {}) {
 
 export const login = (username, password) =>
   api("/auth/login/", { method: "POST", body: { username, password } });
-export const register = (username, email, password) =>
-  api("/auth/register/", { method: "POST", body: { username, email, password } });
+
+// Residents are anonymous: the first save creates a household and we keep its token.
 export const getMyHousehold = () => api("/households/me/");
-export const saveMyHousehold = (data) => api("/households/me/", { method: "PUT", body: data });
+export async function saveMyHousehold(data) {
+  if (data.id && getHouseholdToken()) {
+    try {
+      return await api("/households/me/", { method: "PUT", body: data });
+    } catch (e) {
+      // Household vanished server-side (e.g. database reset): re-create it from local answers.
+      if (e.status !== 404) throw e;
+    }
+  }
+  const created = await api("/households/", { method: "POST", body: data });
+  setHouseholdToken(created.access_token);
+  return created;
+}
 export const listHouseholds = () => api("/admin/households/");
 export const getHousehold = (id) => api(`/admin/households/${id}/`);
+
+// Evacuation notices: residents poll for the active one and check in; admins issue/end them.
+export const getActiveNotice = () => api("/notices/active/");
+export const getMyEvacuationResponse = () => api("/notices/active/response/");
+export async function saveMyEvacuationResponse(form) {
+  if (!getHouseholdToken()) await saveMyHousehold({});
+  try {
+    return await api("/notices/active/response/", { method: "PUT", body: form });
+  } catch (e) {
+    if (e.status !== 404 || !getHouseholdToken()) throw e;
+    // Stored household no longer exists server-side: register a blank one and retry once.
+    setHouseholdToken(null);
+    await saveMyHousehold({});
+    return api("/notices/active/response/", { method: "PUT", body: form });
+  }
+}
+export const listNotices = () => api("/admin/notices/");
+export const createNotice = (title, message) =>
+  api("/admin/notices/", { method: "POST", body: { title, message } });
+export const deactivateNotice = (id) => api(`/admin/notices/${id}/deactivate/`, { method: "POST" });
+export const listNoticeResponses = (id) => api(`/admin/notices/${id}/responses/`);

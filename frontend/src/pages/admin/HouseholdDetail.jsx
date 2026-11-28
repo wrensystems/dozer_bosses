@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { petLine } from "../onboarding/surveyModel.js";
+import SafetyPlanView from "../../components/SafetyPlanView.jsx";
 import { getHousehold } from "../../api/client.js";
 
 export default function HouseholdDetail() {
@@ -10,9 +12,9 @@ export default function HouseholdDetail() {
     getHousehold(id).then(setH);
   }, [id]);
 
-  if (!h) return <div className="container">Loading...</div>;
+  if (!h) return <div className="page">Loading...</div>;
   return (
-    <div className="container wide">
+    <div className="page">
       <Link to="/admin">&larr; All households</Link>
       <h1>{h.contact_name || "Household"} #{h.id}</h1>
       <p>{h.street_address}, {h.city} {h.state} {h.postal_code}</p>
@@ -21,11 +23,11 @@ export default function HouseholdDetail() {
       <ul>{h.members.map((m) => <li key={m.id}>{m.name} ({m.age}) {m.relationship}</li>)}</ul>
       <h2>Registered dependents</h2>
       <ul>{h.dependents.map((d) => <li key={d.id}>{d.name} ({d.age ?? "?"}) - {d.category}. {d.needs}</li>)}</ul>
+      <h2>Pets</h2>
+      <ul>{(h.pets ?? []).map((p) => <li key={p.id}>{petLine(p)}</li>)}</ul>
       <h2>Vehicles</h2>
       <ul>{h.vehicles.map((v) => <li key={v.id}>{v.description} - {v.capacity} seats ({v.status})</li>)}</ul>
-      <h2>Safety plan</h2>
-      <p>Muster point: {h.safety_plan?.muster_point}</p>
-      <p>Routes: {h.safety_plan?.evacuation_routes}</p>
+      <SafetyPlanView plan={h.safety_plan} pets={h.pets} />
     </div>
   );
 }

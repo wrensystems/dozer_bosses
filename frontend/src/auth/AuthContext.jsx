@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from "react";
 import * as client from "../api/client.js";
 
+// Only used for the admin (staff) side; residents are anonymous.
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
@@ -10,18 +11,15 @@ export function AuthProvider({ children }) {
     return raw ? JSON.parse(raw) : null;
   });
 
-  const finish = ({ token, user: u }) => {
-    client.setToken(token);
-    localStorage.setItem("evac_user", JSON.stringify(u));
-    setUser(u);
-    return u;
-  };
-
   const value = {
     user,
-    login: async (username, password) => finish(await client.login(username, password)),
-    register: async (username, email, password) =>
-      finish(await client.register(username, email, password)),
+    login: async (username, password) => {
+      const { token, user: u } = await client.login(username, password);
+      client.setToken(token);
+      localStorage.setItem("evac_user", JSON.stringify(u));
+      setUser(u);
+      return u;
+    },
     logout: () => {
       client.setToken(null);
       localStorage.removeItem("evac_user");
