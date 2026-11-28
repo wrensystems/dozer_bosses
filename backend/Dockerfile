@@ -4,7 +4,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN chmod +x docker-entrypoint.sh && DJANGO_DEBUG=0 python manage.py collectstatic --noinput
+RUN sed 's/\r$//' docker-entrypoint.sh > /usr/local/bin/app-entrypoint.sh \
+    && chmod +x /usr/local/bin/app-entrypoint.sh \
+    && DJANGO_DEBUG=0 python manage.py collectstatic --noinput
 EXPOSE 8000
-ENTRYPOINT ["sh", "./docker-entrypoint.sh"]
+ENTRYPOINT ["sh", "/usr/local/bin/app-entrypoint.sh"]
 CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000"]
