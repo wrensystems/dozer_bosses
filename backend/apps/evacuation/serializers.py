@@ -7,7 +7,7 @@ from .models import Dependent, Household, HouseholdMember, SafetyPlan, Vehicle
 class MemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = HouseholdMember
-        fields = ["id", "name", "age", "relationship"]
+        fields = ["id", "name", "age", "relationship", "phone", "email"]
 
 
 class DependentSerializer(serializers.ModelSerializer):

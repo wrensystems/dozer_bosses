@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getMyHousehold, saveMyHousehold } from "../../api/client.js";
+import { buildPayload } from "./payload.js";
 import {
   AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS,
   SafetyPlanStep, VEHICLE_FIELDS,
@@ -24,7 +25,8 @@ export default function Survey() {
 
   const save = async (done) => {
     try {
-      await saveMyHousehold({ ...data, survey_completed: done || data.survey_completed });
+      const saved = await saveMyHousehold(buildPayload(data, done));
+      setData(saved);
       return true;
     } catch {
       setError("Could not save. Please try again.");
@@ -40,9 +42,10 @@ export default function Survey() {
 
   const steps = [
     <ContactStep data={data} onChange={setData} />,
+    <ListStep title="Who lives in your home? (names and contact info)" items={data.members ?? []}
+      onChange={(members) => patch({ members })}
+      blank={{ name: "", age: "", relationship: "", phone: "", email: "" }} fields={MEMBER_FIELDS} />,
     <AddressStep data={data} onChange={setData} />,
-    <ListStep title="Household members" items={data.members ?? []} onChange={(members) => patch({ members })}
-      blank={{ name: "", age: "", relationship: "" }} fields={MEMBER_FIELDS} />,
     <ListStep title="Register other family (elderly, children)" items={data.dependents ?? []}
       onChange={(dependents) => patch({ dependents })}
       blank={{ name: "", age: "", category: "other", location: "", needs: "" }} fields={DEPENDENT_FIELDS} />,
@@ -53,6 +56,9 @@ export default function Survey() {
 
   return (
     <div className="container">
+      {step === 0 && !data.survey_completed && (
+        <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
+      )}
       <p>Step {step + 1} of {STEP_COUNT}</p>
       {steps[step]}
       {error && <p className="error">{error}</p>}

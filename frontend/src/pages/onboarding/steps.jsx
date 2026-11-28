@@ -64,6 +64,8 @@ export const MEMBER_FIELDS = [
   { key: "name", label: "Name" },
   { key: "age", label: "Age", type: "number" },
   { key: "relationship", label: "Relationship" },
+  { key: "phone", label: "Phone", type: "tel" },
+  { key: "email", label: "Email", type: "email" },
 ];
 export const DEPENDENT_FIELDS = [
   { key: "name", label: "Name" },
