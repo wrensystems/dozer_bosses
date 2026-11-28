@@ -147,12 +147,30 @@ class EvacuationNotice(models.Model):
         return f"{self.title} ({'active' if self.is_active else 'ended'})"
 
 
+class DeviceCheckIn(models.Model):
+    """Latest check-in answers from a device (its anonymous household), saved even when no notice is active."""
+
+    household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="device_checkin")
+    needs_emergency_services = models.BooleanField()
+    mock_911_at = models.DateTimeField(null=True, blank=True, help_text="When the on-screen MOCK 911 call ran. Nobody is actually called.")
+    has_food = models.BooleanField(default=False)
+    has_water = models.BooleanField(default=False)
+    needs_medical = models.BooleanField(default=False)
+    has_transportation = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def needs_attention(self):
+        return self.needs_emergency_services or self.needs_medical or (not self.has_transportation)
+
+
 class EvacuationResponse(models.Model):
     """A household's status check-in for one notice (the in-evacuation form)."""
 
     notice = models.ForeignKey(EvacuationNotice, on_delete=models.CASCADE, related_name="responses")
     household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="evacuation_responses")
-    is_safe = models.BooleanField()
+    needs_emergency_services = models.BooleanField()
+    mock_911_at = models.DateTimeField(null=True, blank=True, help_text="When the on-screen MOCK 911 call ran. Nobody is actually called.")
     has_food = models.BooleanField(default=False)
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
@@ -166,4 +184,4 @@ class EvacuationResponse(models.Model):
 
     @property
     def needs_attention(self):
-        return (not self.is_safe) or self.needs_medical or (not self.has_transportation)
+        return self.needs_emergency_services or self.needs_medical or (not self.has_transportation)

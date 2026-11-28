@@ -1,19 +1,23 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import App from "../src/App.jsx";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 
 // Fake API: active notice toggled by the test, household + response stored in memory.
-let notice, response, household, puts;
+let notice, response, household, puts, checkins, checkin;
 function fakeServer() {
-  notice = null; response = null; puts = [];
+  notice = null; response = null; puts = []; checkins = []; checkin = null;
   household = { id: 1, access_token: "tok", safety_plan: { muster_point: "High school", safe_exits: "Back door" } };
   globalThis.fetch = vi.fn(async (url, opts = {}) => {
     const body = opts.body ? JSON.parse(opts.body) : null;
     const ok = (data, status = 200) => ({ ok: true, status, json: async () => data });
     const nf = { ok: false, status: 404, json: async () => ({}) };
     if (url === "/api/notices/active/") return ok(notice);
+    if (url === "/api/households/me/checkin/") {
+      if (opts.method === "PUT") { checkins.push(body); checkin = { ...body, id: 1 }; }
+      return ok(checkin);
+    }
     if (url === "/api/notices/active/response/") {
       if (!notice) return nf;
       if (opts.method === "PUT") {
@@ -42,7 +46,7 @@ test("an active notice switches the resident app into the evacuation stage with 
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(/evacuation alert/i);
   expect(screen.getByRole("alert")).toHaveTextContent("Fire moving toward Elm Rd");
-  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
+  expect(screen.getByText("Do you need emergency services?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
 });
@@ -60,13 +64,13 @@ test("submitting the status form saves answers for the notice", async () => {
   expect(submit).toBeDisabled();
   const group = (legend) => screen.getByText(legend).closest("fieldset");
   const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
-  pick("Are you in a safe location?", "No");
+  pick("Do you need emergency services?", "Yes");
   fireEvent.click(screen.getByLabelText("Water"));
   pick("Do you need medical attention?", "Yes");
   pick("Do you have transportation?", "No");
   fireEvent.click(submit);
   await waitFor(() => expect(puts).toHaveLength(1));
-  expect(puts[0]).toMatchObject({ is_safe: false, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
+  expect(puts[0]).toMatchObject({ needs_emergency_services: true, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
   expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
 });
 
@@ -76,12 +80,18 @@ test("a direct load of /evacuation with an active notice shows the evacuation pa
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
 });
 
-test("/evacuation without an active notice shows a read-only preview instead of redirecting", async () => {
+test("/evacuation without an active notice lets the user answer the sample questions and saves them", async () => {
   renderApp("/evacuation");
   expect(await screen.findByText(/no active evacuation notice/i)).toBeInTheDocument();
-  expect(screen.getByText("Are you in a safe location?")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
-  expect(screen.getByLabelText("Food")).toBeDisabled();
+  const pick = (legend, label) =>
+    fireEvent.click(screen.getByText(legend).closest("fieldset").querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
+  pick("Do you need emergency services?", "Yes");
+  pick("Do you need medical attention?", "Yes");
+  pick("Do you have transportation?", "Yes");
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(checkins).toHaveLength(1));
+  expect(checkins[0]).toMatchObject({ needs_emergency_services: true, needs_medical: true, has_transportation: true });
   expect(puts).toHaveLength(0);
 });
 
@@ -107,4 +117,37 @@ test("the evacuation page reassures the user and points them to their safety pla
   expect(screen.getByRole("heading", { name: /stay calm\. take a deep breath/i })).toBeInTheDocument();
   fireEvent.click(screen.getByText("Open my safety plan"));
   expect(await screen.findByText("High school")).toBeVisible();
+});
+
+test("none of the above is only checked once chosen and is exclusive with food and water", async () => {
+  renderApp("/evacuation");
+  await screen.findByText(/no active evacuation notice/i);
+  const none = screen.getByLabelText("None of the above");
+  expect(none).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText("Food"));
+  fireEvent.click(none);
+  expect(none).toBeChecked();
+  expect(screen.getByLabelText("Food")).not.toBeChecked();
+  fireEvent.click(screen.getByLabelText("Water"));
+  expect(none).not.toBeChecked();
+});
+
+test("answering Yes to emergency services runs a labelled mock 911 countdown that can be cancelled", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    renderApp("/evacuation");
+    await screen.findByText(/no active evacuation notice/i);
+    const yes = () => screen.getByText("Do you need emergency services?").closest("fieldset").querySelectorAll("input[type=radio]")[0];
+    fireEvent.click(yes());
+    expect(screen.getByText(/this is a mock call/i)).toBeInTheDocument();
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /cancel mock call/i }));
+    expect(screen.queryByText(/simulating a call/i)).toBeNull();
+    fireEvent.click(screen.getByLabelText("No", { selector: 'input[name="emergency"]' }));
+    fireEvent.click(yes());
+    for (let i = 0; i < 6; i++) await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(screen.getByText(/mock call\. No one was called/i)).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });

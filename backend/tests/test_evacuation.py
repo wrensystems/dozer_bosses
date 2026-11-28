@@ -6,7 +6,7 @@ from apps.evacuation.models import EvacuationNotice
 from tests.test_households import auth_client, create_household, resident_client
 
 pytestmark = pytest.mark.django_db
-FORM = {"is_safe": True, "has_food": True, "has_water": False, "needs_medical": False, "has_transportation": True}
+FORM = {"needs_emergency_services": False, "has_food": True, "has_water": False, "needs_medical": False, "has_transportation": True}
 
 
 @pytest.fixture
@@ -51,8 +51,8 @@ def test_resident_response_saved_per_notice_and_updatable(admin):
     notice = admin.post("/api/admin/notices/", {"title": "Flood", "reason": "r"}, format="json").data
     assert resident.get("/api/notices/active/response/").data is None
     assert resident.put("/api/notices/active/response/", FORM, format="json").status_code == 200
-    resident.put("/api/notices/active/response/", {**FORM, "is_safe": False}, format="json")
-    assert resident.get("/api/notices/active/response/").data["is_safe"] is False
+    resident.put("/api/notices/active/response/", {**FORM, "needs_emergency_services": True}, format="json")
+    assert resident.get("/api/notices/active/response/").data["needs_emergency_services"] is True
     assert EvacuationNotice.objects.get(pk=notice["id"]).responses.count() == 1
 
 
@@ -66,7 +66,7 @@ def test_admin_sees_responses_with_attention_flags(admin):
     bad = resident_client(create_household()["access_token"])
     notice = admin.post("/api/admin/notices/", {"title": "Fire", "reason": "r"}, format="json").data
     ok.put("/api/notices/active/response/", FORM, format="json")
-    bad.put("/api/notices/active/response/", {**FORM, "is_safe": False, "has_transportation": False}, format="json")
+    bad.put("/api/notices/active/response/", {**FORM, "needs_emergency_services": True, "has_transportation": False}, format="json")
     rows = admin.get(f"/api/admin/notices/{notice['id']}/responses/").data
     assert {r["needs_attention"] for r in rows} == {True, False}
     assert rows[0]["needs_attention"] is True  # most recent first, here the unsafe one
@@ -78,3 +78,34 @@ def test_extended_safety_plan_round_trips():
     token = create_household({"safety_plan": plan})["access_token"]
     got = resident_client(token).get("/api/households/me/").data["safety_plan"]
     assert all(got[k] == v for k, v in plan.items())
+
+
+def test_device_checkin_saved_without_notice_prefilled_and_updatable():
+    client = resident_client(create_household()["access_token"])
+    assert client.get("/api/households/me/checkin/").data is None
+    assert client.put("/api/households/me/checkin/", FORM, format="json").status_code == 200
+    client.put("/api/households/me/checkin/", {**FORM, "needs_emergency_services": True}, format="json")
+    assert client.get("/api/households/me/checkin/").data["needs_emergency_services"] is True
+    assert APIClient().put("/api/households/me/checkin/", FORM, format="json").status_code in (401, 403, 404)
+
+
+def test_admin_reads_device_checkins_linked_to_device_id(admin):
+    token = create_household()["access_token"]
+    resident_client(token).put("/api/households/me/checkin/", {**FORM, "needs_medical": True}, format="json")
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["device_id"] == token and rows[0]["needs_attention"] is True
+    assert APIClient().get("/api/admin/checkins/").status_code in (401, 403)
+
+
+def test_mock_911_call_is_recorded_for_admins_only_when_services_needed(admin):
+    token = create_household()["access_token"]
+    client = resident_client(token)
+    sent = {**FORM, "needs_emergency_services": True, "mock_911_requested": True}
+    assert client.put("/api/households/me/checkin/", sent, format="json").data["mock_911_at"]
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["mock_911_at"] and rows[0]["device_id"] == token
+    # Residents cannot forge the timestamp, and answering "No" clears it.
+    client.put("/api/households/me/checkin/", {**FORM, "mock_911_at": "2020-01-01T00:00:00Z"}, format="json")
+    assert client.get("/api/households/me/checkin/").data["mock_911_at"] is None

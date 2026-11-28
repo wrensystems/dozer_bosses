@@ -156,6 +156,9 @@ tr.flag { background: var(--accent-soft); font-weight: 700; }
 .stepper-dot.skipped { color: var(--ink); }
 .stepper-dot.current { background: var(--surface); color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
 .stepper-label { margin: 0.5rem 0 0; font-family: var(--serif); font-size: 1.3rem; }
+.mock-call { margin: 0.75rem 0; padding: 0.9rem 1rem; background: #fff8e6; border: 2px dashed #b7791f; border-radius: var(--radius); }
+.mock-call p { margin: 0 0 0.5rem; }
+.mock-call .btn { margin: 0; }
 .stepper-label .eyebrow { margin-bottom: 0.1rem; }
 
 label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
