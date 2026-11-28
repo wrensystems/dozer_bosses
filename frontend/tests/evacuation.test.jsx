@@ -249,3 +249,26 @@ test("Not now saves no location and denied geolocation shows a calm message", as
   fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("the check-in lists household members, dependents and pets as a checklist and sends who is accounted for", async () => {
+  notice = { id: 5, title: "Wildfire", message: "" };
+  household.members = [{ name: "Dana" }];
+  household.dependents = [{ name: "Grandma Rose" }];
+  household.pets = [{ name: "Biscuit", species: "dog" }];
+  renderApp("/evacuation");
+  await screen.findByRole("heading", { name: "Wildfire" });
+  const fieldset = (await screen.findByLabelText("Biscuit (dog)")).closest("fieldset");
+  const legends = [...document.querySelectorAll("form legend")].map((l) => l.textContent);
+  expect(legends.slice(-2)).toEqual(["Is your family and pets accounted for?", "Are you using your evacuation route?"]);
+  fireEvent.click(screen.getByLabelText("Dana"));
+  fireEvent.click(screen.getByLabelText("Biscuit (dog)"));
+  expect(fieldset).toHaveTextContent("Grandma Rose");
+  const group = (legend) => screen.getByText(legend).closest("fieldset");
+  fireEvent.click(group("Do you need emergency services?").querySelectorAll("input[type=radio]")[1]);
+  fireEvent.click(group("Do you have transportation?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(group("Are you using your evacuation route?").querySelectorAll("input[type=radio]")[0]);
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(puts).toHaveLength(1));
+  expect(puts[0].family_roster).toEqual(["Dana", "Grandma Rose", "Biscuit (dog)"]);
+  expect(puts[0].family_accounted).toEqual(["Dana", "Biscuit (dog)"]);
+});

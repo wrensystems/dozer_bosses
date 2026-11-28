@@ -70,7 +70,7 @@ export default function Notices() {
         <>
           <h2>Responses ({responses.length})</h2>
           <div className="table-wrap"><table>
-            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Ate recently</th><th>Drank recently</th><th>Transport</th><th>Using route</th><th>Location</th></tr></thead>
+            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Ate recently</th><th>Drank recently</th><th>Transport</th><th>Using route</th><th>Family &amp; pets accounted</th><th>Location</th></tr></thead>
             <tbody>
               {responses.map((r) => (
                 <tr key={r.id} className={r.needs_attention ? "flag" : ""}>
@@ -81,6 +81,7 @@ export default function Notices() {
                   <td>{r.has_water ? "Yes" : "No"}</td>
                   <td>{r.has_transportation ? "Yes" : "NO"}</td>
                   <td>{r.using_evacuation_route === null || r.using_evacuation_route === undefined ? "Not answered" : r.using_evacuation_route ? "Yes" : "NO"}</td>
+                  <td>{r.accounted_summary ? <>{r.accounted_summary}{r.not_accounted.length > 0 && <><br />Missing: {r.not_accounted.join(", ")}</>}</> : "Not answered"}</td>
                   <td>{r.location ? `${r.location.latitude.toFixed(5)}, ${r.location.longitude.toFixed(5)}` : "Not shared"}</td>
                 </tr>
               ))}

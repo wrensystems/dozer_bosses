@@ -137,3 +137,15 @@ def test_using_evacuation_route_is_stored_and_old_rows_stay_unanswered(admin):
     rows = admin.get("/api/admin/checkins/").data
     rows = rows["results"] if isinstance(rows, dict) else rows
     assert rows[0]["using_evacuation_route"] is True
+
+
+def test_family_accounted_summary_and_missing_names_for_admins(admin):
+    client = resident_client(create_household({"contact_name": "Dana"})["access_token"])
+    old = client.put("/api/households/me/checkin/", FORM, format="json").data
+    assert old["family_roster"] == [] and old["accounted_summary"] == ""
+    body = {**FORM, "family_roster": ["Dana", "Rose", "Biscuit (dog)"], "family_accounted": ["Dana", "Biscuit (dog)"]}
+    saved = client.put("/api/households/me/checkin/", body, format="json").data
+    assert saved["family_accounted"] == ["Dana", "Biscuit (dog)"]
+    rows = admin.get("/api/admin/checkins/").data
+    rows = rows["results"] if isinstance(rows, dict) else rows
+    assert rows[0]["accounted_summary"] == "2 of 3 accounted" and rows[0]["not_accounted"] == ["Rose"]

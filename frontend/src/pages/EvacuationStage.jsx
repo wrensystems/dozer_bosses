@@ -22,6 +22,15 @@ function YesNo({ legend, name, value, onChange }) {
   );
 }
 
+const SAMPLE_ROSTER = ["Alex (sample)", "Sam (sample)", "Biscuit the dog (sample)"];
+const named = (list) => (list ?? []).filter((x) => x.name && x.name.trim());
+// Everyone from the initial survey: members, registered dependents and pets, by name.
+const rosterFrom = (h) => [
+  ...named(h.members).map((m) => m.name.trim()),
+  ...named(h.dependents).map((d) => d.name.trim()),
+  ...named(h.pets).map((p) => `${p.name.trim()}${p.species ? ` (${p.species})` : ""}`),
+];
+
 function PhoneIcon({ ringing }) {
   return (
     <svg className={`phone-icon${ringing ? " ringing" : ""}`} viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false">
@@ -31,7 +40,7 @@ function PhoneIcon({ ringing }) {
 }
 
 export default function EvacuationStage({ notice, preview = false }) {
-  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null, using_evacuation_route: null });
+  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null, using_evacuation_route: null, family_accounted: [], family_roster: [] });
   const [submitted, setSubmitted] = useState(false);
   const [noneChosen, setNoneChosen] = useState(false);
   // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
@@ -57,6 +66,7 @@ export default function EvacuationStage({ notice, preview = false }) {
   };
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
+  const [people, setPeople] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -70,7 +80,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         }
       })
       .catch(() => {});
-    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
+    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); setPeople(rosterFrom(h)); }).catch(() => {});
   }, [notice.id, preview]);
 
   const none = noneChosen && !form.has_food && !form.has_water;
@@ -78,13 +88,19 @@ export default function EvacuationStage({ notice, preview = false }) {
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
+  const roster = people.length ? people : preview ? SAMPLE_ROSTER : ["Everyone in my family and pets"];
+  const noneRegistered = !people.length && !preview;
+  const toggleAccounted = (name) => {
+    const has = form.family_accounted.includes(name);
+    set({ family_accounted: has ? form.family_accounted.filter((n) => n !== name) : [...form.family_accounted, name] });
+  };
   const complete = form.needs_emergency_services !== null && form.has_transportation !== null && form.using_evacuation_route !== null;
 
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     try {
-      setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, mock_911_requested: mockCalled }));
+      setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, family_roster: roster, mock_911_requested: mockCalled }));
       setSubmitted(true);
       setAskLocation(true);
     } catch {
@@ -152,6 +168,13 @@ export default function EvacuationStage({ notice, preview = false }) {
           </label>
         </fieldset>
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
+        <fieldset>
+          <legend>Is your family and pets accounted for?</legend>
+          {noneRegistered && <p className="muted">You have not registered family or pets yet, so tick this once everyone is with you.</p>}
+          {roster.map((name) => (
+            <label key={name}><input type="checkbox" checked={form.family_accounted.includes(name)} onChange={() => toggleAccounted(name)} />{name}</label>
+          ))}
+        </fieldset>
         <YesNo legend="Are you using your evacuation route?" name="route" value={form.using_evacuation_route ?? null} onChange={(v) => set({ using_evacuation_route: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
