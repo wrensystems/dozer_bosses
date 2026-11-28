@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getHouseholdToken, getMyHousehold, saveMyHousehold, setHouseholdToken } from "../../api/client.js";
 import { buildPayload } from "./payload.js";
 import {
@@ -7,7 +7,7 @@ import {
   SafetyPlanSectionStep, VEHICLE_FIELDS,
 } from "./steps.jsx";
 import { PLAN_SOURCE, SAFETY_SECTIONS } from "./safetyPlanSections.js";
-import { BASE_STEP_COUNT, STEPS, stepStatus } from "./surveyModel.js";
+import { BASE_STEP_COUNT, STEPS, safetyPlanFilled, stepStatus } from "./surveyModel.js";
 import Stepper from "../../components/Stepper.jsx";
 import ReviewPanel from "../../components/ReviewPanel.jsx";
 
@@ -147,6 +147,7 @@ export default function Survey() {
         <button type="button" className="btn btn-secondary" aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)}>
           {reviewing ? "Close review" : "Review my information"}
         </button>
+        {safetyPlanFilled(data, reached) && <Link className="btn btn-primary" to="/safetyPlan">Review my safety plan</Link>}
       </div>
       <Stepper current={step} data={data} reached={reached} onSelect={goTo} />
       {reviewing ? (

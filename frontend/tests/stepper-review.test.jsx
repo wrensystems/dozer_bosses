@@ -76,3 +76,15 @@ test("pets can be added on the other-family step and appear in the review", asyn
   fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
   expect(screen.getByText("Rex, dog, needs carrier")).toBeInTheDocument();
 });
+
+test("only steps with data are filled; empty ones stay white", async () => {
+  renderSurvey();
+  fireEvent.change(await screen.findByLabelText("Primary contact name"), { target: { value: "Ada" } });
+  fireEvent.change(screen.getByLabelText("Phone"), { target: { value: "5550100" } });
+  const dots = screen.getAllByRole("button", { name: /^Step \d+:/ });
+  expect(dots.filter((d) => d.className.includes("done"))).toHaveLength(0); // contact is the current step
+  fireEvent.click(dots[3]);
+  const after = screen.getAllByRole("button", { name: /^Step \d+:/ });
+  expect(after[0].className).toMatch(/done/);
+  expect(after.filter((d) => d.className.includes("done"))).toHaveLength(1);
+});

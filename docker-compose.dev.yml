@@ -7,6 +7,7 @@ services:
       DJANGO_DEBUG: "1"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
       DJANGO_DB_PATH: /data/db.sqlite3
+      SEED_DEMO_DATA: "1"
       DJANGO_SUPERUSER_USERNAME: admin
       DJANGO_SUPERUSER_PASSWORD: admin12345
       DJANGO_SUPERUSER_EMAIL: admin@example.com

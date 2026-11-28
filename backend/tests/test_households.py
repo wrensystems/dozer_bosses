@@ -123,3 +123,17 @@ def test_pets_round_trip_and_are_replaced_on_save():
     assert len(client.put("/api/households/me/", got, format="json").data["pets"]) == 1
     staff = auth_client(User.objects.create_user("s", password="x", is_staff=True))
     assert staff.get(f"/api/admin/households/{got['id']}/").data["pets"][0]["name"] == "Rex"
+
+
+def test_seed_demo_is_idempotent_and_complete():
+    from django.core.management import call_command
+    from apps.evacuation.management.commands.seed_demo import DEMO_TOKEN
+    call_command("seed_demo")
+    call_command("seed_demo")
+    client = APIClient()
+    client.credentials(HTTP_X_HOUSEHOLD_TOKEN=str(DEMO_TOKEN))
+    r = client.get("/api/households/me/")
+    assert r.status_code == 200
+    d = r.data
+    assert len(d["members"]) == 3 and len(d["pets"]) == 1 and len(d["vehicles"]) == 2
+    assert d["safety_plan"]["muster_point"] and d["safety_plan"]["gas_valve_location"]

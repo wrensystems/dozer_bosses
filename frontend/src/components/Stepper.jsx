@@ -7,7 +7,9 @@ export default function Stepper({ current, data, reached, onSelect }) {
   useEffect(() => {
     currentRef.current?.scrollIntoView?.({ inline: "center", block: "nearest" });
   }, [current]);
-  const fill = (current / (STEPS.length - 1)) * 100;
+  // The line fills only up to the last step that actually holds data.
+  const lastDone = STEPS.reduce((n, _, i) => (stepStatus(i, data, reached) === "done" ? i : n), -1);
+  const fill = (Math.max(lastDone, 0) / (STEPS.length - 1)) * 100;
   return (
     <nav className="stepper" aria-label="Questionnaire progress">
       <ol>
@@ -15,7 +17,7 @@ export default function Stepper({ current, data, reached, onSelect }) {
         {STEPS.map((s, i) => {
           const status = stepStatus(i, data, reached);
           const isCurrent = i === current;
-          const cls = ["stepper-dot", isCurrent ? "current" : status === "done" && i !== current ? "done" : "", i > reached && !isCurrent ? "upcoming" : ""].join(" ");
+          const cls = ["stepper-dot", isCurrent ? "current" : status === "done" ? "done" : status === "skipped" ? "skipped" : "upcoming"].join(" ");
           return (
             <li key={s.id}>
               <button
