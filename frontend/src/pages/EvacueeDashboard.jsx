@@ -106,7 +106,7 @@ function Services() {
 
 export default function EvacueeDashboard() {
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.id === params.get("tab")) ? params.get("tab") : null;
+  const tab = [...TABS, { id: "family" }].some((t) => t.id === params.get("tab")) ? params.get("tab") : null;
   const [household, setHousehold] = useState(getHouseholdToken() ? undefined : null);
   const [notice, setNotice] = useState(null);
   const [error, setError] = useState("");
@@ -120,6 +120,7 @@ export default function EvacueeDashboard() {
   const name = firstName(household);
   const go = (id) => setParams(id ? { tab: id } : {});
   const view = tab === "profile" ? (household ? <Profile household={household} onSaved={setHousehold} /> : <p>Complete the questionnaire first. <Link to="/initalSurvey">Get started</Link></p>)
+    : tab === "family" ? (household ? <Family household={household} /> : <p>Complete the questionnaire first. <Link to="/initalSurvey">Get started</Link></p>)
     : tab === "status" ? <Status notice={notice} household={household} />
     : tab === "services" ? <Services />
     : null;

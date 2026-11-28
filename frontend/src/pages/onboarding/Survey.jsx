@@ -103,7 +103,7 @@ export default function Survey() {
     if (!(await save(true))) return;
     localStorage.removeItem(STEP_KEY);
     localStorage.removeItem(REACHED_KEY);
-    navigate("/done");
+    navigate("/evacueeDashboard");
   };
   const canFinish = STEPS.every((_, i) => stepStatus(i, data, reached) !== "todo");
 
@@ -112,7 +112,7 @@ export default function Survey() {
     if (step === STEP_COUNT - 1) {
       localStorage.removeItem(STEP_KEY);
       localStorage.removeItem(REACHED_KEY);
-      navigate("/done");
+      navigate("/evacueeDashboard");
     }
     else setStep(step + 1);
   };
