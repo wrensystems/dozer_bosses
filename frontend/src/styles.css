@@ -90,6 +90,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .notice { padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line-strong); border-left: 4px solid var(--ink); border-radius: var(--radius); }
 .alert { margin-bottom: 1.5rem; padding: 1rem 1.25rem; background: var(--accent-soft); border: 2px solid var(--accent); border-radius: var(--radius); }
 .alert h1, .alert h2 { margin: 0.25rem 0; color: var(--accent-dark); }
+.alert .alert-reason { font-size: 1.05rem; }
 .alert p { margin: 0.25rem 0 0.75rem; }
 .urgent .entry-header { border-bottom: 4px solid var(--accent); }
 

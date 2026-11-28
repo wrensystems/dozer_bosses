@@ -16,6 +16,7 @@ import useActiveNotice from "./hooks/useActiveNotice.js";
 // Spelling is intentional: this is the URL the team asked for.
 const SURVEY_PATH = "/initalSurvey";
 const WELCOME_PATH = "/welcomeScreen";
+const EVACUATION_PATH = "/evacuation";
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
@@ -26,8 +27,11 @@ export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
   const notice = useActiveNotice(!isAdmin);
-  // An active notice switches residents into the evacuation stage regardless of route.
-  if (notice && !isAdmin) return <Shell urgent><EvacuationStage notice={notice} /></Shell>;
+  // An active notice sends residents to /evacuation regardless of route; without one that page redirects to the welcome screen.
+  if (notice && !isAdmin) {
+    if (pathname !== EVACUATION_PATH) return <Navigate to={EVACUATION_PATH} replace />;
+    return <Shell urgent><EvacuationStage notice={notice} /></Shell>;
+  }
   return (
     <Shell wide={isAdmin && pathname !== "/admin/login"}>
     <Routes>
