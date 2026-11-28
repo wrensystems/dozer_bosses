@@ -144,7 +144,7 @@ export default function EvacueeDashboard() {
             <Tile to="/evacueeDashboard?tab=family" title="Family/Dependents" hint="People and pets I registered" />
             <Tile to="/evacuation" title="Info on Fire/Updates" hint="Official updates from authorities" />
           </div>
-          <section className="evacuee-bar" aria-label="Additional Services"><strong>Additional Services</strong><span>More supports coming soon.</span><Link to="/mutual-aid">Mutual aid dashboard</Link></section>
+          <section className="evacuee-bar" aria-label="Additional Services"><strong>Additional Services</strong><span>More supports coming soon.</span><Link className="btn btn-secondary" to="/mutual-aid">Open the mutual aid dashboard</Link></section>
           <section className="evacuee-panel" aria-label="Latest official update">
             <h2>Latest official update</h2>
             {notice ? <p>{notice.title}: {notice.reason}</p> : <p>{EVACUATION_SCENARIO.title}: {EVACUATION_SCENARIO.reason} <small>(example scenario; {EVACUATION_SCENARIO.source.as_of})</small></p>}
