@@ -1,11 +1,20 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
 
 class Household(models.Model):
+    # Residents are anonymous for now: they are identified by access_token, which the
+    # client stores. owner stays optional for a future account system.
     owner = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="household"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="household",
+        null=True,
+        blank=True,
     )
+    access_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     contact_name = models.CharField(max_length=120, blank=True)
     phone = models.CharField(max_length=32, blank=True)
     alternate_phone = models.CharField(max_length=32, blank=True)
@@ -19,7 +28,7 @@ class Household(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Household of {self.owner}"
+        return f"Household #{self.pk}"
 
 
 class HouseholdMember(models.Model):
@@ -27,6 +36,8 @@ class HouseholdMember(models.Model):
     name = models.CharField(max_length=120)
     age = models.PositiveSmallIntegerField()
     relationship = models.CharField(max_length=64, blank=True)
+    phone = models.CharField(max_length=32, blank=True)
+    email = models.EmailField(blank=True)
 
 
 class Dependent(models.Model):
@@ -47,8 +58,48 @@ class Dependent(models.Model):
 
 class SafetyPlan(models.Model):
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="safety_plan")
-    muster_point = models.CharField(max_length=255, blank=True)
+    # Field groups follow the Government of Canada "Make an emergency plan" form (steps 1-8)
+    plan_title = models.CharField(max_length=120, blank=True)
+    # 1. Escape routes
+    safe_exits = models.TextField(blank=True)
     evacuation_routes = models.TextField(blank=True)
+    alternate_routes = models.TextField(blank=True)
+    # 2. Meeting places
+    muster_point = models.CharField(max_length=255, blank=True)
+    alternate_muster_point = models.CharField(max_length=255, blank=True)
+    # 3. Children
+    child_pickup_name = models.CharField(max_length=120, blank=True)
+    child_pickup_phone = models.CharField(max_length=32, blank=True)
+    child_pickup2_name = models.CharField(max_length=120, blank=True)
+    child_pickup2_phone = models.CharField(max_length=32, blank=True)
+    school_pickup_instructions = models.TextField(blank=True)
+    # 4. Health
+    health_info = models.TextField(blank=True)
+    medications = models.TextField(blank=True)
+    emergency_kit_location = models.CharField(max_length=255, blank=True)
+    insurance_info = models.TextField(blank=True)
+    family_doctor = models.CharField(max_length=120, blank=True)
+    # 5. Pets
+    pet_plan = models.TextField(blank=True)
+    # 6. Regional risks
+    regional_risks = models.TextField(blank=True)
+    # 7. Contacts
+    local_emergency_numbers = models.TextField(blank=True)
+    nearby_contact_name = models.CharField(max_length=120, blank=True)
+    nearby_contact_phone = models.CharField(max_length=32, blank=True)
+    out_of_town_contact_name = models.CharField(max_length=120, blank=True)
+    out_of_town_contact_phone = models.CharField(max_length=32, blank=True)
+    # 8. Safe home
+    fire_extinguisher_location = models.CharField(max_length=255, blank=True)
+    water_valve_location = models.CharField(max_length=255, blank=True)
+    water_shutoff_instructions = models.TextField(blank=True)
+    electrical_panel_location = models.CharField(max_length=255, blank=True)
+    gas_valve_location = models.CharField(max_length=255, blank=True)
+    gas_shutoff_instructions = models.TextField(blank=True)
+    utility_equipment = models.TextField(blank=True)
+    utility_phone_numbers = models.TextField(blank=True)
+    floor_drain_location = models.CharField(max_length=255, blank=True)
+    go_bag_ready = models.BooleanField(default=False)
     notes = models.TextField(blank=True)
 
 
@@ -62,3 +113,44 @@ class Vehicle(models.Model):
     license_plate = models.CharField(max_length=20, blank=True)
     capacity = models.PositiveSmallIntegerField(default=1)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.HAVE)
+
+
+class EvacuationNotice(models.Model):
+    """An alert an admin issues; while is_active, residents' apps enter the evacuation stage."""
+
+    title = models.CharField(max_length=160)
+    message = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({'active' if self.is_active else 'ended'})"
+
+
+class EvacuationResponse(models.Model):
+    """A household's status check-in for one notice (the in-evacuation form)."""
+
+    notice = models.ForeignKey(EvacuationNotice, on_delete=models.CASCADE, related_name="responses")
+    household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="evacuation_responses")
+    is_safe = models.BooleanField()
+    has_food = models.BooleanField(default=False)
+    has_water = models.BooleanField(default=False)
+    needs_medical = models.BooleanField(default=False)
+    has_transportation = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["notice", "household"], name="one_response_per_notice")
+        ]
+
+    @property
+    def needs_attention(self):
+        return (not self.is_safe) or self.needs_medical or (not self.has_transportation)

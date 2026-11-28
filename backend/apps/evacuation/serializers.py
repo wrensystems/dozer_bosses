@@ -1,13 +1,21 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from .models import Dependent, Household, HouseholdMember, SafetyPlan, Vehicle
+from .models import (
+    Dependent,
+    EvacuationNotice,
+    EvacuationResponse,
+    Household,
+    HouseholdMember,
+    SafetyPlan,
+    Vehicle,
+)
 
 
 class MemberSerializer(serializers.ModelSerializer):
     class Meta:
         model = HouseholdMember
-        fields = ["id", "name", "age", "relationship"]
+        fields = ["id", "name", "age", "relationship", "phone", "email"]
 
 
 class DependentSerializer(serializers.ModelSerializer):
@@ -22,10 +30,23 @@ class VehicleSerializer(serializers.ModelSerializer):
         fields = ["id", "description", "license_plate", "capacity", "status"]
 
 
+SAFETY_PLAN_FIELDS = [
+    "plan_title", "safe_exits", "evacuation_routes", "alternate_routes", "muster_point",
+    "alternate_muster_point", "child_pickup_name", "child_pickup_phone", "child_pickup2_name",
+    "child_pickup2_phone", "school_pickup_instructions", "health_info", "medications",
+    "emergency_kit_location", "insurance_info", "family_doctor", "pet_plan", "regional_risks",
+    "local_emergency_numbers", "nearby_contact_name", "nearby_contact_phone",
+    "out_of_town_contact_name", "out_of_town_contact_phone", "fire_extinguisher_location",
+    "water_valve_location", "water_shutoff_instructions", "electrical_panel_location",
+    "gas_valve_location", "gas_shutoff_instructions", "utility_equipment",
+    "utility_phone_numbers", "floor_drain_location", "go_bag_ready", "notes",
+]
+
+
 class SafetyPlanSerializer(serializers.ModelSerializer):
     class Meta:
         model = SafetyPlan
-        fields = ["muster_point", "evacuation_routes", "notes"]
+        fields = SAFETY_PLAN_FIELDS
 
 
 class HouseholdSerializer(serializers.ModelSerializer):
@@ -34,16 +55,20 @@ class HouseholdSerializer(serializers.ModelSerializer):
     members = MemberSerializer(many=True, required=False)
     dependents = DependentSerializer(many=True, required=False)
     vehicles = VehicleSerializer(many=True, required=False)
-    safety_plan = SafetyPlanSerializer(required=False)
+    safety_plan = SafetyPlanSerializer(required=False, allow_null=True)
 
     class Meta:
         model = Household
         fields = [
-            "id", "contact_name", "phone", "alternate_phone", "email",
+            "id", "access_token", "contact_name", "phone", "alternate_phone", "email",
             "street_address", "city", "state", "postal_code", "survey_completed",
             "members", "dependents", "vehicles", "safety_plan", "updated_at",
         ]
-        read_only_fields = ["id", "updated_at"]
+        read_only_fields = ["id", "access_token", "updated_at"]
+
+    @transaction.atomic
+    def create(self, validated_data):
+        return self.update(Household.objects.create(), validated_data)
 
     @transaction.atomic
     def update(self, instance, validated_data):
@@ -69,14 +94,58 @@ class HouseholdSerializer(serializers.ModelSerializer):
         return instance
 
 
+class AdminHouseholdDetailSerializer(HouseholdSerializer):
+    """Admins can review households but never see the resident's access token."""
+
+    class Meta(HouseholdSerializer.Meta):
+        fields = [f for f in HouseholdSerializer.Meta.fields if f != "access_token"]
+
+
 class AdminHouseholdSummarySerializer(serializers.ModelSerializer):
-    username = serializers.CharField(source="owner.username")
     member_count = serializers.IntegerField(source="members.count")
     dependent_count = serializers.IntegerField(source="dependents.count")
 
     class Meta:
         model = Household
         fields = [
-            "id", "username", "contact_name", "phone", "street_address", "city",
+            "id", "contact_name", "phone", "street_address", "city",
             "survey_completed", "member_count", "dependent_count", "updated_at",
+        ]
+
+
+class EvacuationNoticeSerializer(serializers.ModelSerializer):
+    response_count = serializers.IntegerField(source="responses.count", read_only=True)
+
+    class Meta:
+        model = EvacuationNotice
+        fields = ["id", "title", "message", "is_active", "created_at", "ended_at", "response_count"]
+        read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count"]
+
+
+class PublicNoticeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvacuationNotice
+        fields = ["id", "title", "message", "created_at"]
+
+
+class EvacuationResponseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvacuationResponse
+        fields = [
+            "id", "notice", "is_safe", "has_food", "has_water", "needs_medical",
+            "has_transportation", "updated_at",
+        ]
+        read_only_fields = ["id", "notice", "updated_at"]
+
+
+class AdminEvacuationResponseSerializer(EvacuationResponseSerializer):
+    needs_attention = serializers.BooleanField(read_only=True)
+    household_id = serializers.IntegerField(source="household.id", read_only=True)
+    contact_name = serializers.CharField(source="household.contact_name", read_only=True)
+    phone = serializers.CharField(source="household.phone", read_only=True)
+    street_address = serializers.CharField(source="household.street_address", read_only=True)
+
+    class Meta(EvacuationResponseSerializer.Meta):
+        fields = EvacuationResponseSerializer.Meta.fields + [
+            "needs_attention", "household_id", "contact_name", "phone", "street_address",
         ]

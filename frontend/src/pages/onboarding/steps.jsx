@@ -64,6 +64,8 @@ export const MEMBER_FIELDS = [
   { key: "name", label: "Name" },
   { key: "age", label: "Age", type: "number" },
   { key: "relationship", label: "Relationship" },
+  { key: "phone", label: "Phone", type: "tel" },
+  { key: "email", label: "Email", type: "email" },
 ];
 export const DEPENDENT_FIELDS = [
   { key: "name", label: "Name" },
@@ -79,19 +81,29 @@ export const VEHICLE_FIELDS = [
   { key: "status", label: "Status", options: ["have", "will_take"] },
 ];
 
-export function SafetyPlanStep({ data, onChange }) {
+export function SafetyPlanSectionStep({ section, number, total, data, onChange }) {
+  const set = (key, value) => onChange({ ...data, [key]: value });
   return (
     <>
-      <h2>Safety plan</h2>
-      {field(data, onChange, "muster_point", "Muster point")}
-      <label>
-        Evacuation routes
-        <textarea value={data.evacuation_routes ?? ""} onChange={(e) => onChange({ ...data, evacuation_routes: e.target.value })} />
-      </label>
-      <label>
-        Notes
-        <textarea value={data.notes ?? ""} onChange={(e) => onChange({ ...data, notes: e.target.value })} />
-      </label>
+      <h2>Safety plan {number}/{total}: {section.title}</h2>
+      <p>{section.intro}</p>
+      {section.fields.map((f) =>
+        f.kind === "checkbox" ? (
+          <label key={f.key}>
+            <input type="checkbox" checked={Boolean(data[f.key])} onChange={(e) => set(f.key, e.target.checked)} /> {f.label}
+          </label>
+        ) : (
+          <label key={f.key}>
+            {f.label}
+            {f.help && <small> {f.help}</small>}
+            {f.kind === "textarea" ? (
+              <textarea value={data[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
+            ) : (
+              <input type={f.kind === "tel" ? "tel" : "text"} value={data[f.key] ?? ""} onChange={(e) => set(f.key, e.target.value)} />
+            )}
+          </label>
+        )
+      )}
     </>
   );
 }

@@ -1,0 +1,89 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  createNotice, deactivateNotice, listNoticeResponses, listNotices,
+} from "../../api/client.js";
+
+export default function Notices() {
+  const [notices, setNotices] = useState([]);
+  const [responses, setResponses] = useState([]);
+  const [title, setTitle] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const active = notices.find((n) => n.is_active);
+
+  const refresh = () =>
+    listNotices()
+      .then(setNotices)
+      .catch(() => setError("Could not load notices."));
+  useEffect(() => { refresh(); }, []);
+  useEffect(() => {
+    if (!active) return undefined;
+    const load = () => listNoticeResponses(active.id).then(setResponses).catch(() => {});
+    load();
+    const timer = setInterval(load, 10000);
+    return () => clearInterval(timer);
+  }, [active?.id]);
+
+  const issue = async (e) => {
+    e.preventDefault();
+    if (!window.confirm("Send this evacuation alert to every resident now?")) return;
+    try {
+      await createNotice(title, message);
+      setTitle("");
+      setMessage("");
+      refresh();
+    } catch {
+      setError("Could not issue notice.");
+    }
+  };
+  const end = async () => {
+    await deactivateNotice(active.id);
+    setResponses([]);
+    refresh();
+  };
+
+  return (
+    <div className="container wide">
+      <Link to="/admin">&larr; All households</Link>
+      <h1>Evacuation notices</h1>
+      {error && <p className="error">{error}</p>}
+      {active ? (
+        <div className="alert">
+          <h2>ACTIVE: {active.title}</h2>
+          <p>{active.message}</p>
+          <button onClick={end}>End evacuation</button>
+        </div>
+      ) : (
+        <form onSubmit={issue}>
+          <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} required /></label>
+          <label>Message<textarea value={message} onChange={(e) => setMessage(e.target.value)} /></label>
+          <button type="submit">Issue evacuation notice</button>
+        </form>
+      )}
+      {active && (
+        <>
+          <h2>Responses ({responses.length})</h2>
+          <table>
+            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Safe</th><th>Food</th><th>Water</th><th>Medical</th><th>Transport</th></tr></thead>
+            <tbody>
+              {responses.map((r) => (
+                <tr key={r.id} className={r.needs_attention ? "flag" : ""}>
+                  <td><Link to={`/admin/households/${r.household_id}`}>{r.contact_name || `#${r.household_id}`}</Link></td>
+                  <td>{r.phone}</td><td>{r.street_address}</td>
+                  <td>{r.is_safe ? "Yes" : "NO"}</td>
+                  <td>{r.has_food ? "Yes" : "No"}</td>
+                  <td>{r.has_water ? "Yes" : "No"}</td>
+                  <td>{r.needs_medical ? "NEEDS HELP" : "No"}</td>
+                  <td>{r.has_transportation ? "Yes" : "NO"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <h2>History</h2>
+      <ul>{notices.map((n) => <li key={n.id}>{n.title} - {n.is_active ? "active" : "ended"} ({n.response_count} responses)</li>)}</ul>
+    </div>
+  );
+}

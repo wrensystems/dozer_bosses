@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Dependent, Household, HouseholdMember, SafetyPlan, Vehicle
+from .models import (
+    Dependent,
+    EvacuationNotice,
+    EvacuationResponse,
+    Household,
+    HouseholdMember,
+    SafetyPlan,
+    Vehicle,
+)
 
 
 class MemberInline(admin.TabularInline):
@@ -24,7 +32,19 @@ class SafetyPlanInline(admin.StackedInline):
 
 @admin.register(Household)
 class HouseholdAdmin(admin.ModelAdmin):
-    list_display = ("owner", "contact_name", "street_address", "city", "survey_completed")
+    list_display = ("id", "contact_name", "street_address", "city", "survey_completed")
     list_filter = ("survey_completed", "city")
-    search_fields = ("owner__username", "contact_name", "street_address")
+    search_fields = ("contact_name", "street_address")
     inlines = [MemberInline, DependentInline, VehicleInline, SafetyPlanInline]
+
+
+class ResponseInline(admin.TabularInline):
+    model = EvacuationResponse
+    extra = 0
+
+
+@admin.register(EvacuationNotice)
+class EvacuationNoticeAdmin(admin.ModelAdmin):
+    list_display = ("id", "title", "is_active", "created_at", "ended_at")
+    list_filter = ("is_active",)
+    inlines = [ResponseInline]

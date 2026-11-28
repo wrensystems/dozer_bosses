@@ -1,27 +1,137 @@
-from rest_framework import generics, viewsets
-from rest_framework.permissions import IsAdminUser
+import uuid
 
-from .models import Household
-from .serializers import AdminHouseholdSummarySerializer, HouseholdSerializer
+from django.db import transaction
+from django.utils import timezone
+
+from rest_framework import generics, mixins, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import AllowAny, IsAdminUser
+
+from .models import EvacuationNotice, EvacuationResponse, Household
+from .serializers import (
+    AdminHouseholdDetailSerializer,
+    AdminEvacuationResponseSerializer,
+    AdminHouseholdSummarySerializer,
+    EvacuationNoticeSerializer,
+    EvacuationResponseSerializer,
+    PublicNoticeSerializer,
+    HouseholdSerializer,
+)
+
+TOKEN_HEADER = "X-Household-Token"
+
+
+class HouseholdCreateView(generics.CreateAPIView):
+    """Anonymous residents create their household; the response includes access_token."""
+
+    serializer_class = HouseholdSerializer
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+
+def household_from_request(request):
+    try:
+        token = uuid.UUID(request.headers.get(TOKEN_HEADER, ""))
+    except ValueError:
+        raise NotFound("Household not found.")
+    try:
+        return Household.objects.get(access_token=token)
+    except Household.DoesNotExist:
+        raise NotFound("Household not found.")
 
 
 class MyHouseholdView(generics.RetrieveUpdateAPIView):
-    """The evacuee's own survey; created on first access."""
+    """The resident's own survey, identified by the X-Household-Token header."""
 
     serializer_class = HouseholdSerializer
+    permission_classes = [AllowAny]
+    authentication_classes = []
 
     def get_object(self):
-        household, _ = Household.objects.get_or_create(owner=self.request.user)
-        return household
+        return household_from_request(self.request)
+
+
+def active_notice():
+    return EvacuationNotice.objects.filter(is_active=True).first()
+
+
+class ActiveNoticeView(APIView):
+    """Polled by the resident app: the active notice, or null when all is clear."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        notice = active_notice()
+        return Response(PublicNoticeSerializer(notice).data if notice else None)
+
+
+class MyEvacuationResponseView(APIView):
+    """The resident's status form for the active notice (one per household per notice)."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def _notice(self):
+        notice = active_notice()
+        if not notice:
+            raise NotFound("No active evacuation notice.")
+        return notice
+
+    def get(self, request):
+        household, notice = household_from_request(request), self._notice()
+        response = EvacuationResponse.objects.filter(notice=notice, household=household).first()
+        return Response(EvacuationResponseSerializer(response).data if response else None)
+
+    def put(self, request):
+        household, notice = household_from_request(request), self._notice()
+        existing = EvacuationResponse.objects.filter(notice=notice, household=household).first()
+        serializer = EvacuationResponseSerializer(existing, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(notice=notice, household=household)
+        return Response(serializer.data)
+
+
+class AdminNoticeViewSet(
+    mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    """Admins issue (create = activate) and end evacuation notices and review responses."""
+
+    permission_classes = [IsAdminUser]
+    queryset = EvacuationNotice.objects.all()
+    serializer_class = EvacuationNoticeSerializer
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        EvacuationNotice.objects.filter(is_active=True).update(is_active=False, ended_at=timezone.now())
+        serializer.save(is_active=True, created_by=self.request.user)
+
+    @action(detail=True, methods=["post"])
+    def deactivate(self, request, pk=None):
+        notice = self.get_object()
+        if notice.is_active:
+            notice.is_active, notice.ended_at = False, timezone.now()
+            notice.save()
+        return Response(self.get_serializer(notice).data)
+
+    @action(detail=True, methods=["get"])
+    def responses(self, request, pk=None):
+        rows = self.get_object().responses.select_related("household").order_by("-updated_at")
+        return Response(AdminEvacuationResponseSerializer(rows, many=True).data)
 
 
 class AdminHouseholdViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAdminUser]
     queryset = (
-        Household.objects.select_related("owner", "safety_plan")
+        Household.objects.select_related("safety_plan")
         .prefetch_related("members", "dependents", "vehicles")
         .order_by("-updated_at")
     )
 
     def get_serializer_class(self):
-        return AdminHouseholdSummarySerializer if self.action == "list" else HouseholdSerializer
+        if self.action == "list":
+            return AdminHouseholdSummarySerializer
+        return AdminHouseholdDetailSerializer
