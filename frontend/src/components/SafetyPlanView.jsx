@@ -10,7 +10,7 @@ const loadChecked = () => {
 };
 
 // With `checklist`, every item gets a checkbox; ticks are remembered on this device per household.
-export default function SafetyPlanView({ plan, pets = [], onEdit, checklist = false }) {
+export default function SafetyPlanView({ plan, pets = [], onEdit, checklist = false, showPrint = true }) {
   const [checked, setChecked] = useState(loadChecked);
   if (!plan && !pets.length) return <p>No safety plan has been filled in yet.</p>;
   const toggle = (id) => {
@@ -56,7 +56,7 @@ export default function SafetyPlanView({ plan, pets = [], onEdit, checklist = fa
         </section>
       )}
       {plan?.notes && <p className="plan-notes"><strong>Notes:</strong> {plan.notes}</p>}
-      <button type="button" className="btn btn-primary no-print" onClick={() => window.print()}>Print safety plan</button>
+      {showPrint && <button type="button" className="btn btn-primary no-print" onClick={() => window.print()}>Print safety plan</button>}
     </div>
   );
 }
