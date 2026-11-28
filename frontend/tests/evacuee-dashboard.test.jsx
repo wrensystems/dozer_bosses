@@ -52,8 +52,8 @@ test("profile saves contact info", async () => {
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ phone: "999" }));
 });
 
-test("dashboard links to the mutual aid dashboard", async () => {
+test("dashboard has no link to the mutual aid dashboard (route only)", async () => {
   setup();
   await screen.findByRole("heading", { name: "Hi Ada!" });
-  expect(screen.getByRole("link", { name: "Open the mutual aid dashboard" })).toHaveAttribute("href", "/mutual-aid");
+  expect(document.querySelector('a[href^="/mutual-aid"]')).toBeNull();
 });
