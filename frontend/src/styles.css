@@ -290,3 +290,7 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .send-result, .sms-log { border: 1px solid #cfd8d6; border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
 .send-result ul, .sms-log ul { max-height: 220px; overflow: auto; padding-left: 1.25rem; }
 .demo-tag { display: inline-block; background: #fff3cd; color: #664d03; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 4px; }
+
+/* Polygon editing handles */
+.poly-vertex { background: #fff; border: 3px solid #b3261e; border-radius: 50%; cursor: grab; }
+.poly-mid { background: #b3261e; opacity: 0.55; border: 2px solid #fff; border-radius: 50%; cursor: copy; }

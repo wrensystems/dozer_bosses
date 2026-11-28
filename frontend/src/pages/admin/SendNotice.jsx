@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import L from "leaflet";
+import { CircleMarker, MapContainer, Marker, Polygon, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { getMapHouseholds, listSms, sendToArea } from "../../api/client.js";
 import { pointInPolygon } from "../../lib/geo.js";
@@ -11,6 +12,45 @@ const JASPER = [52.8737, -118.0814];
 function ClickToDraw({ drawing, onPoint }) {
   useMapEvents({ click: (e) => drawing && onPoint([e.latlng.lat, e.latlng.lng]) });
   return null;
+}
+
+const vertexIcon = L.divIcon({ className: "poly-vertex", iconSize: [16, 16] });
+const midIcon = L.divIcon({ className: "poly-mid", iconSize: [12, 12] });
+
+// Draggable corner handles (double-click or right-click removes one) and midpoint handles (click to insert a corner).
+function VertexEditor({ points, setPoints, closed }) {
+  const move = (i, ll) => setPoints((prev) => prev.map((p, j) => (j === i ? [ll.lat, ll.lng] : p)));
+  const remove = (i) => setPoints((prev) => (prev.length > 3 || !closed ? prev.filter((_, j) => j !== i) : prev));
+  const insert = (i, ll) => setPoints((prev) => [...prev.slice(0, i + 1), [ll.lat, ll.lng], ...prev.slice(i + 1)]);
+  const edges = closed ? points.length : points.length - 1;
+  return (
+    <>
+      {points.map((p, i) => (
+        <Marker
+          key={`v${i}`}
+          position={p}
+          icon={vertexIcon}
+          draggable
+          eventHandlers={{
+            drag: (e) => move(i, e.target.getLatLng()),
+            dblclick: (e) => { L.DomEvent.stop(e); remove(i); },
+            contextmenu: (e) => { L.DomEvent.stop(e); remove(i); },
+          }}
+        />
+      ))}
+      {Array.from({ length: Math.max(edges, 0) }, (_, i) => {
+        const a = points[i], b = points[(i + 1) % points.length];
+        return (
+          <Marker
+            key={`m${i}-${points.length}`}
+            position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}
+            icon={midIcon}
+            eventHandlers={{ click: (e) => insert(i, e.target.getLatLng()) }}
+          />
+        );
+      })}
+    </>
+  );
 }
 
 export default function SendNotice() {
@@ -39,6 +79,7 @@ export default function SendNotice() {
 
   const startDrawing = () => { setPoints([]); setClosed(false); setDrawing(true); setResult(null); setError(""); };
   const finish = () => { setDrawing(false); setClosed(true); };
+  const undo = () => setPoints((prev) => prev.slice(0, -1));
   const clear = () => { setPoints([]); setDrawing(false); setClosed(false); };
 
   const send = async (action) => {
@@ -73,10 +114,11 @@ export default function SendNotice() {
       <div className="map-toolbar">
         <button type="button" className="btn btn-primary" onClick={startDrawing}>{drawing || closed ? "Redraw area" : "Draw area"}</button>
         <button type="button" className="btn btn-secondary" onClick={finish} disabled={!drawing || points.length < 3}>Finish area</button>
+        <button type="button" className="btn btn-secondary" onClick={undo} disabled={!drawing || !points.length}>Undo last point</button>
         <button type="button" className="btn btn-secondary" onClick={clear} disabled={!points.length}>Clear</button>
         <span className="map-count" role="status">
-          {drawing ? `Click the map to add points (${points.length}); need at least 3.`
-            : closed ? `${inside.length} of ${homes.length} homes inside the area`
+          {drawing ? `Click the map to add points (${points.length}); need at least 3. Drag points to adjust them.`
+            : closed ? `${inside.length} of ${homes.length} homes inside the area. Drag a corner to move it, click a small midpoint to add one, double-click a corner to remove it.`
             : `${homes.length} registered homes. Press Draw area to begin.`}
         </span>
       </div>
@@ -86,6 +128,7 @@ export default function SendNotice() {
           <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <ClickToDraw drawing={drawing} onPoint={(p) => setPoints((prev) => [...prev, p])} />
           {points.length > 0 && <Polygon positions={points} pathOptions={{ color: "#b3261e", weight: 2 }} />}
+          <VertexEditor points={points} setPoints={setPoints} closed={closed} />
           {homes.map((h) => (
             <CircleMarker
               key={h.id}
