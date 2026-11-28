@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { petLine } from "../onboarding/surveyModel.js";
 import SafetyPlanView from "../../components/SafetyPlanView.jsx";
 import { getHousehold } from "../../api/client.js";
 
@@ -22,9 +23,11 @@ export default function HouseholdDetail() {
       <ul>{h.members.map((m) => <li key={m.id}>{m.name} ({m.age}) {m.relationship}</li>)}</ul>
       <h2>Registered dependents</h2>
       <ul>{h.dependents.map((d) => <li key={d.id}>{d.name} ({d.age ?? "?"}) - {d.category}. {d.needs}</li>)}</ul>
+      <h2>Pets</h2>
+      <ul>{(h.pets ?? []).map((p) => <li key={p.id}>{petLine(p)}</li>)}</ul>
       <h2>Vehicles</h2>
       <ul>{h.vehicles.map((v) => <li key={v.id}>{v.description} - {v.capacity} seats ({v.status})</li>)}</ul>
-      <SafetyPlanView plan={h.safety_plan} />
+      <SafetyPlanView plan={h.safety_plan} pets={h.pets} />
     </div>
   );
 }

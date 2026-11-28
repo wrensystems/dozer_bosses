@@ -65,3 +65,14 @@ test("only steps with data get a check mark", () => {
   expect(stepStatus(plan, { safety_plan: {} }, 12)).toBe("skipped");
   expect(stepStatus(0, {}, 12)).toBe("todo");
 });
+
+test("pets can be added on the other-family step and appear in the review", async () => {
+  renderSurvey();
+  fireEvent.click(await screen.findByRole("button", { name: /step 4: other family & pets/i }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Add" })[1]);
+  fireEvent.change(screen.getByLabelText("Pet name"), { target: { value: "Rex" } });
+  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "dog" } });
+  fireEvent.click(screen.getByLabelText(/needs a carrier/i));
+  fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
+  expect(screen.getByText("Rex, dog, needs carrier")).toBeInTheDocument();
+});
