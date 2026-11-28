@@ -14,6 +14,10 @@ export function validateValue(type, value) {
   return "";
 }
 
+export const petLine = (p) =>
+  [p.name, p.species, p.breed, p.count > 1 && `x${p.count}`, p.special_needs, p.needs_carrier && "needs carrier",
+    p.vet_name && `vet ${p.vet_name}`, p.vet_phone].filter(filled).join(", ");
+
 const BASE = [
   {
     id: "contact", title: "Contact", required: true,
@@ -35,11 +39,12 @@ const BASE = [
     rows: (d) => [row("Address", [d.street_address, d.city, d.state, d.postal_code].filter(filled).join(", "))],
   },
   {
-    id: "dependents", title: "Other family", required: false,
+    id: "dependents", title: "Other family & pets", required: false,
     isComplete: () => true,
-    hasContent: (d) => named(d.dependents).length > 0,
+    hasContent: (d) => named(d.dependents).length > 0 || named(d.pets).length > 0,
     rows: (d) => named(d.dependents).map((p, i) =>
-      row(`Person ${i + 1}`, [p.name, p.age && `age ${p.age}`, p.category, p.location, p.needs].filter(filled).join(", "))),
+      row(`Person ${i + 1}`, [p.name, p.age && `age ${p.age}`, p.category, p.location, p.needs].filter(filled).join(", ")))
+      .concat(named(d.pets).map((p, i) => row(`Pet ${i + 1}`, petLine(p)))),
   },
   {
     id: "vehicles", title: "Vehicles", required: false,

@@ -7,6 +7,7 @@ from .models import (
     EvacuationResponse,
     Household,
     HouseholdMember,
+    Pet,
     SafetyPlan,
     Vehicle,
 )
@@ -22,6 +23,12 @@ class DependentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Dependent
         fields = ["id", "name", "age", "category", "location", "needs"]
+
+
+class PetSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pet
+        fields = ["id", "name", "species", "breed", "count", "special_needs", "needs_carrier", "vet_name", "vet_phone"]
 
 
 class VehicleSerializer(serializers.ModelSerializer):
@@ -55,6 +62,7 @@ class HouseholdSerializer(serializers.ModelSerializer):
     members = MemberSerializer(many=True, required=False)
     dependents = DependentSerializer(many=True, required=False)
     vehicles = VehicleSerializer(many=True, required=False)
+    pets = PetSerializer(many=True, required=False)
     safety_plan = SafetyPlanSerializer(required=False, allow_null=True)
 
     class Meta:
@@ -62,7 +70,7 @@ class HouseholdSerializer(serializers.ModelSerializer):
         fields = [
             "id", "access_token", "contact_name", "phone", "alternate_phone", "email",
             "street_address", "city", "state", "postal_code", "survey_completed",
-            "members", "dependents", "vehicles", "safety_plan", "updated_at",
+            "members", "dependents", "vehicles", "pets", "safety_plan", "updated_at",
         ]
         read_only_fields = ["id", "access_token", "updated_at"]
 
@@ -75,6 +83,7 @@ class HouseholdSerializer(serializers.ModelSerializer):
         members = validated_data.pop("members", None)
         dependents = validated_data.pop("dependents", None)
         vehicles = validated_data.pop("vehicles", None)
+        pets = validated_data.pop("pets", None)
         plan = validated_data.pop("safety_plan", None)
 
         for attr, value in validated_data.items():
@@ -85,6 +94,7 @@ class HouseholdSerializer(serializers.ModelSerializer):
             ("members", members, HouseholdMember),
             ("dependents", dependents, Dependent),
             ("vehicles", vehicles, Vehicle),
+            ("pets", pets, Pet),
         ):
             if rows is not None:
                 getattr(instance, related).all().delete()
