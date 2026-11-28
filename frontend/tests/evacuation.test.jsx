@@ -1,0 +1,69 @@
+import React from "react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import App from "../src/App.jsx";
+import { AuthProvider } from "../src/auth/AuthContext.jsx";
+
+// Fake API: active notice toggled by the test, household + response stored in memory.
+let notice, response, household, puts;
+function fakeServer() {
+  notice = null; response = null; puts = [];
+  household = { id: 1, access_token: "tok", safety_plan: { muster_point: "High school", safe_exits: "Back door" } };
+  globalThis.fetch = vi.fn(async (url, opts = {}) => {
+    const body = opts.body ? JSON.parse(opts.body) : null;
+    const ok = (data, status = 200) => ({ ok: true, status, json: async () => data });
+    const nf = { ok: false, status: 404, json: async () => ({}) };
+    if (url === "/api/notices/active/") return ok(notice);
+    if (url === "/api/notices/active/response/") {
+      if (!notice) return nf;
+      if (opts.method === "PUT") {
+        puts.push(body);
+        response = { ...body, id: 1 };
+      }
+      return ok(response);
+    }
+    if (url === "/api/households/me/") return opts.headers["X-Household-Token"] === "tok" ? ok(household) : nf;
+    return nf;
+  });
+}
+
+const renderApp = () =>
+  render(<MemoryRouter><AuthProvider><App /></AuthProvider></MemoryRouter>);
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("evac_household_token", "tok");
+  fakeServer();
+});
+
+test("an active notice switches the resident app into the evacuation stage with the form and plan", async () => {
+  notice = { id: 5, title: "Wildfire", message: "Leave via Route 9" };
+  renderApp();
+  expect(await screen.findByText(/evacuation alert: wildfire/i)).toBeInTheDocument();
+  expect(screen.getByText("Are you safe?")).toBeInTheDocument();
+  expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
+  expect(await screen.findByText("High school")).toBeInTheDocument();
+});
+
+test("without a notice the resident sees the questionnaire", async () => {
+  renderApp();
+  expect(await screen.findByText(/step 1 of/i)).toBeInTheDocument();
+});
+
+test("submitting the status form saves answers for the notice", async () => {
+  notice = { id: 5, title: "Flood", message: "" };
+  renderApp();
+  await screen.findByText(/evacuation alert/i);
+  const submit = screen.getByRole("button", { name: "Submit" });
+  expect(submit).toBeDisabled();
+  const group = (legend) => screen.getByText(legend).closest("fieldset");
+  const pick = (legend, label) => fireEvent.click(group(legend).querySelectorAll("input[type=radio]")[label === "Yes" ? 0 : 1]);
+  pick("Are you safe?", "No");
+  fireEvent.click(screen.getByLabelText("Water"));
+  pick("Do you need medical attention?", "Yes");
+  pick("Do you have transportation?", "No");
+  fireEvent.click(submit);
+  await waitFor(() => expect(puts).toHaveLength(1));
+  expect(puts[0]).toMatchObject({ is_safe: false, has_water: true, has_food: false, needs_medical: true, has_transportation: false });
+  expect(await screen.findByRole("status")).toHaveTextContent(/sent/i);
+});

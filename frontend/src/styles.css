@@ -8,3 +8,11 @@ button { padding: 0.7rem 1rem; font-size: 1rem; margin-right: 0.5rem; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid #ddd; }
 .error { color: #b91c1c; }
+
+small { font-weight: 400; color: #555; }
+fieldset { margin-bottom: 1rem; }
+.alert { background: #fee2e2; border: 2px solid #b91c1c; padding: 1rem; margin-bottom: 1rem; }
+tr.flag { background: #fee2e2; }
+.safety-plan dt { font-weight: 600; }
+.safety-plan dd { margin: 0 0 0.5rem; white-space: pre-wrap; }
+@media print { .no-print, button { display: none; } }

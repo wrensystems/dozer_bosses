@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import SafetyPlanView from "../../components/SafetyPlanView.jsx";
 import { getHousehold } from "../../api/client.js";
 
 export default function HouseholdDetail() {
@@ -23,9 +24,7 @@ export default function HouseholdDetail() {
       <ul>{h.dependents.map((d) => <li key={d.id}>{d.name} ({d.age ?? "?"}) - {d.category}. {d.needs}</li>)}</ul>
       <h2>Vehicles</h2>
       <ul>{h.vehicles.map((v) => <li key={v.id}>{v.description} - {v.capacity} seats ({v.status})</li>)}</ul>
-      <h2>Safety plan</h2>
-      <p>Muster point: {h.safety_plan?.muster_point}</p>
-      <p>Routes: {h.safety_plan?.evacuation_routes}</p>
+      <SafetyPlanView plan={h.safety_plan} />
     </div>
   );
 }

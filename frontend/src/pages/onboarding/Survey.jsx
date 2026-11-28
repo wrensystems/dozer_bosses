@@ -4,10 +4,12 @@ import { getHouseholdToken, getMyHousehold, saveMyHousehold, setHouseholdToken }
 import { buildPayload } from "./payload.js";
 import {
   AddressStep, ContactStep, DEPENDENT_FIELDS, ListStep, MEMBER_FIELDS,
-  SafetyPlanStep, VEHICLE_FIELDS,
+  SafetyPlanSectionStep, VEHICLE_FIELDS,
 } from "./steps.jsx";
+import { PLAN_SOURCE, SAFETY_SECTIONS } from "./safetyPlanSections.js";
 
-const STEP_COUNT = 6;
+const BASE_STEPS = 5;
+const STEP_COUNT = BASE_STEPS + SAFETY_SECTIONS.length;
 const STEP_KEY = "evac_survey_step";
 const EMPTY = () => ({ members: [], dependents: [], vehicles: [], safety_plan: {} });
 
@@ -97,7 +99,10 @@ export default function Survey() {
       blank={{ name: "", age: "", category: "other", location: "", needs: "" }} fields={DEPENDENT_FIELDS} />,
     <ListStep title="Vehicles" items={data.vehicles ?? []} onChange={(vehicles) => patch({ vehicles })}
       blank={{ description: "", license_plate: "", capacity: 1, status: "have" }} fields={VEHICLE_FIELDS} />,
-    <SafetyPlanStep data={data.safety_plan ?? {}} onChange={(safety_plan) => patch({ safety_plan })} />,
+    ...SAFETY_SECTIONS.map((section, i) => (
+      <SafetyPlanSectionStep key={section.title} section={section} number={i + 1} total={SAFETY_SECTIONS.length}
+        data={data.safety_plan ?? {}} onChange={(safety_plan) => patch({ safety_plan })} />
+    )),
   ];
 
   return (
@@ -108,6 +113,9 @@ export default function Survey() {
       )}
       <p>Step {step + 1} of {STEP_COUNT}</p>
       {steps[step]}
+      {step >= BASE_STEPS && (
+        <p><small>Safety plan structure adapted from <a href={PLAN_SOURCE.url} target="_blank" rel="noreferrer">{PLAN_SOURCE.label}</a>.</small></p>
+      )}
       {error && <p className="error">{error}</p>}
       <div>
         {step > 0 && <button onClick={() => setStep(step - 1)}>Back</button>}
