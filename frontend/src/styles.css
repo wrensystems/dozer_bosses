@@ -291,6 +291,9 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .send-result ul, .sms-log ul { max-height: 220px; overflow: auto; padding-left: 1.25rem; }
 .demo-tag { display: inline-block; background: #fff3cd; color: #664d03; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 4px; }
 
+/* Polygon editing handles */
+.poly-vertex { background: #fff; border: 3px solid #b3261e; border-radius: 50%; cursor: grab; }
+.poly-mid { background: #b3261e; opacity: 0.55; border: 2px solid #fff; border-radius: 50%; cursor: copy; }
 /* Evacuee dashboard (mobile-first) */
 .evacuee-dashboard { padding-bottom: 5.5rem; }
 .evacuee-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
