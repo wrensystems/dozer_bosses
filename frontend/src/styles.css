@@ -153,4 +153,4 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .badge { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; border: 1px solid var(--line-strong); }
 .badge-done { color: #1f5e3b; border-color: #2e7d4f; }
 .badge-todo { color: var(--accent-dark); border-color: var(--accent); background: var(--accent-soft); }
-.badge-empty { color: var(--muted); }
+.badge-empty, .badge-skipped { color: var(--muted); }

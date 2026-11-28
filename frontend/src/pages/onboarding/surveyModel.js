@@ -62,9 +62,11 @@ const planSteps = SAFETY_SECTIONS.map((section) => ({
 export const STEPS = [...BASE, ...planSteps];
 export const BASE_STEP_COUNT = BASE.length;
 
-// done = finished; "todo" = required and missing; "empty" = optional and nothing entered yet.
+// done = finished; "todo" = required and missing; "skipped" = optional, passed with nothing entered; "empty" = optional, not reached.
+// Only steps that actually hold data get a check mark.
 export function stepStatus(i, data, reached) {
   const s = STEPS[i];
   if (s.required) return s.isComplete(data) ? "done" : "todo";
-  return s.hasContent(data) || reached > i ? "done" : "empty";
+  if (s.hasContent(data)) return "done";
+  return reached > i ? "skipped" : "empty";
 }
