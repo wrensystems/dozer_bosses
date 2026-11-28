@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import RequestDetails from "./RequestDetails.jsx";
 
 const sampleRequests = [
   {
@@ -42,16 +43,6 @@ const sampleRequests = [
     description: "An evacuated family needs access to a bathroom.",
   },
 ];
-
-function RequestDetails({ request }) {
-  return (
-    <>
-      <span><strong>Category:</strong> {request.category}</span>
-      <span><strong>Location:</strong> {request.location}</span>
-      <span><strong>Description:</strong> {request.description}</span>
-    </>
-  );
-}
 
 function RequestDialog({ request, onClose, onDecision }) {
   const dialogRef = useRef(null);
@@ -103,9 +94,9 @@ export default function IncomingRequests() {
     <div className="page">
       <h1>Incoming Requests</h1>
       <p className="muted">Sample requests</p>
-      <ul className="incoming-requests">
+      <ul className="request-list">
         {requests.map((request) => (
-          <li className="incoming-request" key={request.description}>
+          <li className="request-list-item" key={request.description}>
             <button type="button" className="card incoming-request-button request-details" aria-haspopup="dialog" onClick={() => setSelected(request)}>
               <RequestDetails request={request} />
             </button>

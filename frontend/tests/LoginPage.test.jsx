@@ -88,7 +88,7 @@ test("requests link opens the staff requests page", () => {
   const main = within(screen.getByRole("main"));
   const incoming = main.getByRole("link", { name: "Incoming" });
   expect(incoming).toHaveAttribute("href", "/admin/requests/incoming");
-  expect(main.getByRole("button", { name: "Status" })).toBeDisabled();
+  expect(main.getByRole("link", { name: "Status" })).toHaveAttribute("href", "/admin/status");
   fireEvent.click(incoming);
   expect(screen.getByRole("heading", { name: "Incoming Requests" })).toBeInTheDocument();
   expect(screen.getByText("Sample requests")).toBeInTheDocument();
@@ -155,7 +155,44 @@ test("cancelling request details keeps the card and resets priority", () => {
   expect(card).toBeInTheDocument();
 });
 
-test.each(["/admin/requests", "/admin/requests/incoming"])("%s requires staff sign in", (path) => {
+test("status link opens the staff status page", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  const { unmount } = renderAt("/admin/requests");
+  fireEvent.click(screen.getByRole("link", { name: "Status" }));
+  expect(screen.getByRole("heading", { name: "Status of Requests" })).toBeInTheDocument();
+  const filters = within(screen.getByRole("group", { name: "Filter by status" }));
+  const names = ["Approved", "In progress", "Resolved"];
+  expect(filters.getAllByRole("button").map((button) => button.textContent)).toEqual(names);
+  expect(filters.getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+  const contents = [];
+  for (const name of names) {
+    fireEvent.click(filters.getByRole("button", { name }));
+    for (const other of names) {
+      expect(filters.getByRole("button", { name: other })).toHaveAttribute("aria-pressed", String(other === name));
+    }
+    const cards = within(screen.getByRole("main")).getAllByRole("listitem");
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card.querySelectorAll(".request-details > span")).toHaveLength(3);
+      for (const label of ["Category:", "Location:", "Description:"]) {
+        const field = within(card).getByText(label).parentElement;
+        expect(field.textContent.slice(label.length).trim()).not.toBe("");
+      }
+    }
+    contents.push(cards.map((card) => card.textContent).join("|"));
+  }
+  expect(new Set(contents).size).toBe(3);
+  fireEvent.click(filters.getByRole("button", { name: "Resolved" }));
+  expect(filters.getByRole("button", { name: "Resolved" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(filters.getByRole("button", { name: "Approved" }));
+  expect(within(screen.getByRole("main")).getAllByRole("listitem").map((card) => card.textContent).join("|")).toBe(contents[0]);
+  unmount();
+  renderAt("/admin/status");
+  expect(screen.getByRole("heading", { name: "Status of Requests" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test.each(["/admin/requests", "/admin/requests/incoming", "/admin/status"])("%s requires staff sign in", (path) => {
   renderAt(path);
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
 });

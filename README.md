@@ -23,7 +23,7 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 ### Evacuation alerts
 On the admin dashboard, **Send Notice** is shown only when Incident Commander was selected at sign-in. This selection is stored in the browser, is not verified by the backend, and does not restrict access to notice APIs or pages. Existing sessions without a selected role must sign out and sign in again to select one.
 
-The dashboard's **Requests** link opens `/admin/requests`. **Incoming** opens `/admin/requests/incoming`, which displays sample request cards (not live data); **Status** is a disabled placeholder.
+The dashboard's **Requests** link opens `/admin/requests`. **Incoming** opens `/admin/requests/incoming`, which displays sample request cards (not live data); **Status** opens `/admin/status` with separate sample cards for each status and defaults to Approved. The two pages' samples are independent.
 Sample request categories are food, water, bathroom access, internet access, shelter, gas, transportation, medication, and other (specified in the description).
 Selecting a sample card opens its details; select a priority before approving or rejecting it. Either choice removes the card only from the current view, and refreshing restores the samples.
 

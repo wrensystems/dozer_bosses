@@ -9,6 +9,7 @@ import Done from "./pages/Done.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
 import Requests from "./pages/admin/Requests.jsx";
 import IncomingRequests from "./pages/admin/IncomingRequests.jsx";
+import RequestStatus from "./pages/admin/RequestStatus.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import Notices from "./pages/admin/Notices.jsx";
@@ -50,6 +51,7 @@ export default function App() {
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
       <Route path="/admin/requests" element={<StaffOnly><Requests /></StaffOnly>} />
       <Route path="/admin/requests/incoming" element={<StaffOnly><IncomingRequests /></StaffOnly>} />
+      <Route path="/admin/status" element={<StaffOnly><RequestStatus /></StaffOnly>} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
       <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />
