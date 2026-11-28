@@ -24,6 +24,7 @@ export default function EvacuationStage({ notice }) {
   const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [plan, setPlan] = useState(null);
+  const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function EvacuationStage({ notice }) {
         }
       })
       .catch(() => {});
-    getMyHousehold().then((h) => setPlan(h.safety_plan)).catch(() => {});
+    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
   }, [notice.id]);
 
   const none = !form.has_food && !form.has_water;
@@ -81,7 +82,7 @@ export default function EvacuationStage({ notice }) {
         {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
         <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
       </form>
-      <SafetyPlanView plan={plan} />
+      <SafetyPlanView plan={plan} pets={pets} />
     </div>
   );
 }

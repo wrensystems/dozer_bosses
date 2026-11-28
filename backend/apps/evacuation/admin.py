@@ -6,6 +6,7 @@ from .models import (
     EvacuationResponse,
     Household,
     HouseholdMember,
+    Pet,
     SafetyPlan,
     Vehicle,
 )
@@ -18,6 +19,11 @@ class MemberInline(admin.TabularInline):
 
 class DependentInline(admin.TabularInline):
     model = Dependent
+    extra = 0
+
+
+class PetInline(admin.TabularInline):
+    model = Pet
     extra = 0
 
 
@@ -35,7 +41,7 @@ class HouseholdAdmin(admin.ModelAdmin):
     list_display = ("id", "contact_name", "street_address", "city", "survey_completed")
     list_filter = ("survey_completed", "city")
     search_fields = ("contact_name", "street_address")
-    inlines = [MemberInline, DependentInline, VehicleInline, SafetyPlanInline]
+    inlines = [MemberInline, DependentInline, VehicleInline, PetInline, SafetyPlanInline]
 
 
 class ResponseInline(admin.TabularInline):

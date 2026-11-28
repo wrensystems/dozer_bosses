@@ -56,7 +56,11 @@ export function ListStep({ title, items, onChange, blank, fields }) {
       <h2>{title}</h2>
       {items.map((item, i) => (
         <fieldset key={i}>
-          {fields.map(({ key, label, type = "text", options }) => (
+          {fields.map(({ key, label, type = "text", options }) => type === "checkbox" ? (
+            <label key={key}>
+              <input type="checkbox" checked={Boolean(item[key])} onChange={(e) => update(i, key, e.target.checked)} /> {label}
+            </label>
+          ) : (
             <Field key={key} label={label} type={type} value={item[key]} onChange={(v) => update(i, key, v)}>
               {options && (
                 <select value={item[key] ?? ""} onChange={(e) => update(i, key, e.target.value)}>
@@ -87,6 +91,17 @@ export const DEPENDENT_FIELDS = [
   { key: "location", label: "Where do they live/stay?" },
   { key: "needs", label: "Needs (mobility, medical...)" },
 ];
+export const PET_FIELDS = [
+  { key: "name", label: "Pet name" },
+  { key: "species", label: "Type (dog, cat, bird...)" },
+  { key: "breed", label: "Breed (optional)" },
+  { key: "count", label: "How many?", type: "number" },
+  { key: "special_needs", label: "Special needs / medication" },
+  { key: "needs_carrier", label: "Needs a carrier or crate to travel", type: "checkbox" },
+  { key: "vet_name", label: "Vet name (optional)" },
+  { key: "vet_phone", label: "Vet phone", type: "tel" },
+];
+export const PET_BLANK = { name: "", species: "", breed: "", count: 1, special_needs: "", needs_carrier: false, vet_name: "", vet_phone: "" };
 export const VEHICLE_FIELDS = [
   { key: "description", label: "Vehicle (e.g. Blue Ford F-150)" },
   { key: "license_plate", label: "License plate" },

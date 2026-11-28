@@ -31,6 +31,9 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 ### Progress and review
 A stepper at the top shows every step (done = check mark, current = ringed, upcoming = muted) and any step can be opened directly; unsaved edits are kept and saved when you move. Fields validate inline (green check when valid, message for bad email/phone/number). **Review my information** opens a summary of all answers (including unsaved ones) grouped by section, with status badges and an Edit button per section; closing it returns to the step you were on. Step definitions and completion rules live in `frontend/src/pages/onboarding/surveyModel.js`.
 
+### Pets
+The "Other family & pets" step also registers pets (name, type, breed, count, special needs/medication, carrier needed, vet contact). They are stored per household (`Pet`, migration 0004; replaced on save like other lists), shown in the review panel, the admin household page and the printable plan during an evacuation. The evacuation status form is unchanged.
+
 ### Look and feel
 All screens share one theme: design tokens (colours, fonts) live at the top of `frontend/src/styles.css`, and `frontend/src/components/Shell.jsx` provides the common header/footer. Use the `btn`, `btn-secondary`, `btn-danger`, `alert`, `notice` and `table-wrap` classes for new UI so it stays consistent.
 

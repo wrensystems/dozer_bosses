@@ -1,14 +1,15 @@
 import React from "react";
+import { petLine } from "../pages/onboarding/surveyModel.js";
 import { SAFETY_SECTIONS } from "../pages/onboarding/safetyPlanSections.js";
 
 // Read-only, print-friendly rendering of a stored safety plan (resident evacuation stage and admin).
-export default function SafetyPlanView({ plan }) {
-  if (!plan) return <p>No safety plan has been filled in yet.</p>;
+export default function SafetyPlanView({ plan, pets = [] }) {
+  if (!plan && !pets.length) return <p>No safety plan has been filled in yet.</p>;
   return (
     <div className="safety-plan">
-      <h2>{plan.plan_title || "Safety plan"}</h2>
+      <h2>{plan?.plan_title || "Safety plan"}</h2>
       {SAFETY_SECTIONS.map((section) => {
-        const rows = section.fields.filter((f) => plan[f.key]);
+        const rows = section.fields.filter((f) => plan?.[f.key]);
         if (!rows.length) return null;
         return (
           <section key={section.title}>
@@ -24,7 +25,13 @@ export default function SafetyPlanView({ plan }) {
           </section>
         );
       })}
-      {plan.notes && <p>Notes: {plan.notes}</p>}
+      {pets.length > 0 && (
+        <section>
+          <h3>Pets</h3>
+          <ul>{pets.map((p, i) => <li key={p.id ?? i}>{petLine(p)}</li>)}</ul>
+        </section>
+      )}
+      {plan?.notes && <p>Notes: {plan.notes}</p>}
       <button className="btn btn-secondary no-print" onClick={() => window.print()}>Print safety plan</button>
     </div>
   );

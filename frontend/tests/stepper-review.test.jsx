@@ -55,3 +55,14 @@ test("closing review returns to the step the resident was on", async () => {
   fireEvent.click(screen.getByRole("button", { name: /back to questionnaire/i }));
   expect(screen.getByLabelText("Primary contact name")).toBeInTheDocument();
 });
+
+test("pets can be added on the other-family step and appear in the review", async () => {
+  renderSurvey();
+  fireEvent.click(await screen.findByRole("button", { name: /step 4: other family & pets/i }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Add" })[1]);
+  fireEvent.change(screen.getByLabelText("Pet name"), { target: { value: "Rex" } });
+  fireEvent.change(screen.getByLabelText(/^Type/), { target: { value: "dog" } });
+  fireEvent.click(screen.getByLabelText(/needs a carrier/i));
+  fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
+  expect(screen.getByText("Rex, dog, needs carrier")).toBeInTheDocument();
+});

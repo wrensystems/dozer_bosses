@@ -109,3 +109,17 @@ def test_each_step_saved_incrementally_is_returned_on_resume():
     assert final["members"][0]["name"] == "Ada" and final["dependents"][0]["name"] == "Grandma"
     assert final["vehicles"][0]["description"] == "Blue truck"
     assert final["safety_plan"]["evacuation_routes"] == "Route 9 north"
+
+
+def test_pets_round_trip_and_are_replaced_on_save():
+    pets = [{"name": "Rex", "species": "dog", "count": 1, "needs_carrier": False, "vet_name": "Dr Vet", "vet_phone": "555-0199"},
+            {"name": "Tweety", "species": "bird", "needs_carrier": True, "special_needs": "Medication daily"}]
+    token = create_household({**SURVEY, "pets": pets})["access_token"]
+    client = resident_client(token)
+    got = client.get("/api/households/me/").data
+    assert [p["name"] for p in got["pets"]] == ["Rex", "Tweety"]
+    assert got["pets"][1]["needs_carrier"] is True and got["pets"][0]["vet_phone"] == "555-0199"
+    got["pets"] = got["pets"][:1]
+    assert len(client.put("/api/households/me/", got, format="json").data["pets"]) == 1
+    staff = auth_client(User.objects.create_user("s", password="x", is_staff=True))
+    assert staff.get(f"/api/admin/households/{got['id']}/").data["pets"][0]["name"] == "Rex"
