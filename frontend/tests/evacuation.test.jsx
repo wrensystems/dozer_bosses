@@ -46,9 +46,9 @@ test("an active notice switches the resident app into the evacuation stage with 
   expect(await screen.findByText("High school")).toBeInTheDocument();
 });
 
-test("without a notice the resident sees the questionnaire", async () => {
+test("without a notice the resident sees the welcome screen", async () => {
   renderApp();
-  expect(await screen.findByText(/step 1 of/i)).toBeInTheDocument();
+  expect(await screen.findByRole("link", { name: /get started/i })).toBeInTheDocument();
 });
 
 test("submitting the status form saves answers for the notice", async () => {

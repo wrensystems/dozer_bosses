@@ -1,0 +1,27 @@
+import React from "react";
+import { Link } from "react-router-dom";
+
+const BENEFITS = [
+  ["Get your family ready", "Answer a few short questions about who lives in your home, where you live, and the people and pets who depend on you."],
+  ["Build a safety plan", "Choose meeting places and escape routes, list vehicles and medications, and keep it all in one printable plan."],
+  ["Evacuate with confidence", "If an evacuation notice is issued, the app switches to an alert and shows your plan and what to do next."],
+  ["Stay up to date", "Follow official wildfire alerts, including those shared on social media, so you hear about changes early. Check trusted local authority accounts alongside this app."],
+];
+
+export default function Welcome() {
+  return (
+    <div className="page welcome">
+      <span className="eyebrow">Welcome</span>
+      <h1>Be ready to leave a wildfire safely</h1>
+      <p className="lead">
+        Evacuation Planner helps you and your family prepare before a wildfire, so you know where to go and what to bring if you are told to leave. It takes about 20 minutes and your answers are saved as you go.
+      </p>
+      <ul className="benefits">
+        {BENEFITS.map(([title, text]) => (
+          <li key={title}><h2>{title}</h2><p>{text}</p></li>
+        ))}
+      </ul>
+      <Link className="btn btn-primary" to="/initalSurvey">Get started</Link>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 import App from "../src/App.jsx";
@@ -16,10 +16,17 @@ function renderAt(path) {
 
 beforeEach(() => localStorage.clear());
 
-test("app opens on the questionnaire with no login", async () => {
+test("app opens on the welcome screen with no login, and Get started leads to the questionnaire", async () => {
   renderAt("/");
-  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /leave a wildfire safely/i })).toBeInTheDocument();
   expect(screen.queryByText(/sign in/i)).toBeNull();
+  fireEvent.click(screen.getByRole("link", { name: /get started/i }));
+  expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
+});
+
+test("/welcomeScreen shows the welcome screen", async () => {
+  renderAt("/welcomeScreen");
+  expect(await screen.findByRole("heading", { name: /stay up to date/i })).toBeInTheDocument();
 });
 
 test("admin area requires staff sign in", () => {
@@ -28,7 +35,7 @@ test("admin area requires staff sign in", () => {
   expect(document.querySelector(".entry-page")).not.toBeNull();
 });
 
-test.each(["/initalSurvey", "/initialSurvey", "/"])("%s shows the questionnaire", async (path) => {
+test.each(["/initalSurvey", "/initialSurvey"])("%s shows the questionnaire", async (path) => {
   renderAt(path);
   expect(await screen.findByRole("heading", { name: /contact information/i })).toBeInTheDocument();
 });
