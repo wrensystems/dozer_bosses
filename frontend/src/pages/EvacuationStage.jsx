@@ -78,7 +78,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <p>You have a plan, and you are not alone. Breathe in slowly, breathe out, then focus on your safety plan one step at a time.</p>
         <details className="plan-toggle">
           <summary>Open my safety plan</summary>
-          <SafetyPlanView plan={plan} pets={pets} />
+          <SafetyPlanView plan={plan} pets={pets} checklist />
         </details>
       </section>
       <h2>Let us know how you are</h2>
