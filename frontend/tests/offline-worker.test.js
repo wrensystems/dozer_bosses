@@ -51,6 +51,8 @@ describe("scoped service worker routing", () => {
       "/map/index.html",
       "/map/?view=history",
       "/map/?scenario=fort-mcmurray",
+      "/map/?aid=request-27",
+      "/map/?aid=offer-31",
     ]) {
       expect(route(path, { mode: "navigate" })).toEqual({
         kind: "shell",
@@ -75,8 +77,12 @@ describe("scoped service worker routing", () => {
       "/map/private",
       "/map/?token=hidden",
       "/map/?view=history&token=hidden",
+      "/map/?aid=request-27&token=hidden",
+      "/map/?aid=request-27&aid=offer-31",
+      "/map/?aid=request-0",
       "/api/notices/active/",
       "/api/map/feeds/wildfires/",
+      "/api/mutual-aid/map/",
       "/django-admin/",
       "https://another.test/map/",
     ]) {

@@ -21,11 +21,15 @@ const past = resident(50, {
 });
 const reply = (data) => ({ ok: true, status: 200, json: async () => data });
 
-function serve({ current = [], archive = [], notice = null } = {}) {
+function serve({ current = [], archive = [], notice = null, offers = [], details = {} } = {}) {
   const fetch = vi.fn(async (url) => {
     if (url === "/api/notices/active/") return reply(notice);
     if (url === "/api/requests/?is_demonstration=false") return reply(await current);
     if (url === "/api/requests/?is_demonstration=true") return reply(await archive);
+    if (url === "/api/offers/?is_demonstration=false") return reply(offers);
+    if (url in details) {
+      return details[url] === null ? { ...reply(null), ok: false, status: 404 } : reply(details[url]);
+    }
     throw new Error("Unexpected endpoint");
   });
   vi.stubGlobal("fetch", fetch);
@@ -163,6 +167,65 @@ test("an active evacuation notice still takes precedence on the dashboard route"
   expect(await screen.findByRole("heading", { name: "Evacuation notice" })).toBeVisible();
   expect(screen.queryByRole("heading", { name: "Mutual aid dashboard" })).toBeNull();
 });
+
+test("map links use stable IDs for located live requests and available general offers", async () => {
+  const offer = { ...resident(2), availability: "available_now", capacity: null, aid_request: null };
+  serve({ current: [resident(1), resident(3, { location: null })], archive: [{ ...past, location: resident(1).location }],
+    offers: [offer, { ...offer, id: 4, aid_request: 1 }, { ...offer, id: 5, availability: "unavailable" },
+      { ...offer, id: 6, capacity: 0 }, { ...offer, id: 7, location: null }] });
+  visit();
+  await screen.findByText("2 current requests");
+  expect(screen.getByRole("link", { name: "Open emergency map" })).toHaveAttribute("href", "/map/");
+  expect(screen.getByRole("link", { name: "View on map" })).toHaveAttribute("href", "/map/?aid=request-1");
+  fireEvent.click(screen.getByRole("button", { name: "Current offers" }));
+  await screen.findByText("For request #1");
+  expect(screen.getAllByRole("link", { name: "View on map" }).map(link => link.getAttribute("href")))
+    .toEqual(["/map/?aid=request-1", "/map/?aid=offer-2"]);
+  fireEvent.click(screen.getByRole("button", { name: "Historical demo" }));
+  await screen.findByText(past.description);
+  expect(screen.queryByRole("link", { name: "View on map" })).toBeNull();
+});
+
+test.each([
+  ["request-1", "requests", resident(1), "Request details", "Give Aid"],
+  ["offer-2", "offers", { ...resident(2), aid_request: null, availability: "available_now" }, "Offer details", "Matching requests"],
+])("a map link for %s opens its existing dashboard workflow", async (aid, endpoint, record, title, action) => {
+  serve({ details: { [`/api/${endpoint}/${record.id}/`]: record } });
+  visit(`/mutual-aid?aid=${aid}`);
+  expect(await screen.findByRole("heading", { name: title })).toBeVisible();
+  expect(await screen.findByText(record.description)).toBeVisible();
+  expect(screen.getByRole("button", { name: action })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /back to dashboard/i }));
+  expect(screen.getByRole("heading", { name: "Mutual aid dashboard" })).toBeVisible();
+});
+
+test("a stale link to a historical request does not expose an actionable record", async () => {
+  serve({ details: { "/api/requests/50/": past } });
+  visit("/mutual-aid?aid=request-50");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Request details are unavailable");
+  expect(screen.queryByText(past.description)).toBeNull();
+  expect(screen.queryByRole("button", { name: "Give Aid" })).toBeNull();
+});
+
+test("a removed offer shows the existing recovery controls", async () => {
+  const details = { "/api/offers/2/": null };
+  serve({ details });
+  visit("/mutual-aid?aid=offer-2");
+  expect(await screen.findByRole("alert")).toHaveTextContent("Offer details could not be loaded");
+  expect(screen.queryByRole("button", { name: "Matching requests" })).toBeNull();
+  details["/api/offers/2/"] = { ...resident(2), aid_request: null, availability: "by_arrangement", capacity: 2 };
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByRole("button", { name: "Matching requests" })).toBeVisible();
+});
+
+test.each(["request-1%0A", "request-9007199254740992", "request-1&aid=offer-2"])(
+  "an invalid map ID (%s) opens the board without fetching a detail", async aid => {
+    const fetch = serve();
+    visit(`/mutual-aid?aid=${aid}`);
+    expect(await screen.findByRole("heading", { name: "Mutual aid dashboard" })).toBeVisible();
+    expect(fetch.mock.calls.some(([url]) => /^\/api\/(?:requests|offers)\/\d+\/$/.test(url))).toBe(false);
+  },
+);
 
 test("live lanes display the effective priority and its source independently of the automatic assessment", async () => {
   const classification = { suggested_priority: "high", inferred_aid_types: [], emergency_guidance: true };

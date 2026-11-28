@@ -1,3 +1,5 @@
+import { readAidSelection } from "../../utils/aidSelection.js";
+
 const PRIVATE_HEADERS = [
   "authorization",
   "proxy-authorization",
@@ -11,6 +13,11 @@ const DOCUMENTS = new Set(["/map/", "/map/index.html"]);
 const MAP_QUERIES = new Set(["", "?view=history", "?scenario=fort-mcmurray"]);
 const LICENCES = "/map/licences.html";
 
+function publicMapQuery(search) {
+  return MAP_QUERIES.has(search) ||
+    (/^\?aid=(request|offer)-[1-9]\d*$/.test(search) && Boolean(readAidSelection(search)));
+}
+
 export function isMapClient(value, origin) {
   if (!value) return false;
   try {
@@ -18,7 +25,7 @@ export function isMapClient(value, origin) {
     return (
       url.origin === origin &&
       DOCUMENTS.has(url.pathname) &&
-      MAP_QUERIES.has(url.search)
+      publicMapQuery(url.search)
     );
   } catch {
     return false;
@@ -36,7 +43,7 @@ export function publicRoute(request, origin, shellAssets, packPaths) {
   const url = new URL(request.url);
   if (url.origin !== origin || url.username || url.password) return null;
   if (request.mode === "navigate") {
-    if (DOCUMENTS.has(url.pathname) && MAP_QUERIES.has(url.search))
+    if (DOCUMENTS.has(url.pathname) && publicMapQuery(url.search))
       return { kind: "shell", path: "/map/index.html" };
     if (url.pathname === LICENCES && !url.search)
       return { kind: "shell", path: LICENCES };

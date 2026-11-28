@@ -16,6 +16,7 @@ import { EVACUATION_SCENARIO } from "./config/evacuationScenario.js";
 import EvacuationNotice from "./components/EvacuationNotice.jsx";
 import { getHouseholdToken } from "./api/client.js";
 import useActiveNotice from "./hooks/useActiveNotice.js";
+import { formatAidSelection, readAidSelection } from "./utils/aidSelection.js";
 
 // Spelling is intentional: this is the URL the team asked for.
 const SURVEY_PATH = "/initalSurvey";
@@ -29,7 +30,7 @@ function StaffOnly({ children }) {
 }
 
 function ActiveEvacuation({ notice, dashboardRoute }) {
-  const { pathname } = useLocation();
+  const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
   const [household, setHousehold] = useState(getHouseholdToken);
   const [boardAccess, setBoardAccess] = useState(null);
@@ -55,7 +56,8 @@ function ActiveEvacuation({ notice, dashboardRoute }) {
       return;
     }
     setBoardAccess(household);
-    navigate(MUTUAL_AID_PATH);
+    const aid = formatAidSelection(state?.aid?.kind, state?.aid?.id);
+    navigate(aid ? `${MUTUAL_AID_PATH}?aid=${aid}` : MUTUAL_AID_PATH);
   };
 
   if (dashboardRoute && boardAccess && boardAccess === getHouseholdToken()) {
@@ -68,7 +70,10 @@ function ActiveEvacuation({ notice, dashboardRoute }) {
       </Shell>
     );
   }
-  if (pathname !== EVACUATION_PATH) return <Navigate to={EVACUATION_PATH} replace />;
+  if (pathname !== EVACUATION_PATH) {
+    const aid = dashboardRoute ? readAidSelection(search) : null;
+    return <Navigate to={EVACUATION_PATH} state={aid ? { aid } : undefined} replace />;
+  }
   return (
     <Shell urgent>
       <EvacuationStage key={household} notice={notice} household={household} onHouseholdChange={syncHousehold} onOpenMutualAid={openBoard} />

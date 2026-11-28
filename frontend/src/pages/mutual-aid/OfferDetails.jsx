@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { api } from "../../api/client.js";
 import MatchList from "./MatchList.jsx";
 import OfferSummary, { availabilityLabels } from "./OfferSummary.jsx";
+import { aidMapHref } from "./requests.js";
 
 export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSaved }) {
   const [offer, setOffer] = useState(null);
@@ -35,6 +36,7 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
   if (availability !== offer.availability) changes.availability = availability;
   if (nextCapacity !== offer.capacity) changes.capacity = nextCapacity;
   const hasChanges = Object.keys(changes).length > 0;
+  const mapHref = aidMapHref("offer", offer);
 
   async function update(event) {
     event.preventDefault();
@@ -56,6 +58,7 @@ export default function OfferDetails({ id, onDetails, onGiveAid, onSaving, onSav
 
   return <>
     <OfferSummary offer={offer} />
+    {mapHref && <div className="ma-card-action"><a className="btn btn-secondary" href={mapHref}>View on map</a></div>}
     {offer.aid_request != null &&
       <button type="button" className="btn-secondary" disabled={saving} onClick={() => onDetails(offer.aid_request)}>View linked request</button>}
     {offer.can_edit && offer.interested_request_ids?.length > 0 && <section className="ma-interest">

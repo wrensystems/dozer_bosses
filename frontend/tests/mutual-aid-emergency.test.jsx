@@ -36,6 +36,8 @@ function serve({ notice = wildfire, response = null } = {}) {
     if (url === "/api/households/") return ok({ id: 1, access_token: "new-household" });
     if (url === "/api/households/me/") return ok({ id: 1, safety_plan: null, pets: [] });
     if (url === "/api/requests/?is_demonstration=false") return ok([]);
+    if (url === "/api/requests/1/") return ok({ id: 1, is_demonstration: false, status: "submitted", priority: "low",
+      aid_types: ["water"], primary_aid_type: "water", description: "Water delivery requested." });
     throw new Error("Unexpected endpoint " + url);
   }));
   return server;
@@ -100,6 +102,20 @@ test("a direct visit waits for the notice and presents check-in even with an exi
   expect(screen.getByTestId("pathname")).toHaveTextContent("/evacuation");
   expect(screen.getByRole("form", { name: "Check-in questions" })).toBeVisible();
   expect(enter()).toBeVisible();
+});
+
+test("a map selection survives active-notice check-in without granting early board access", async () => {
+  serve();
+  visit("/mutual-aid?aid=request-1");
+  await screen.findByRole("heading", { name: wildfire.title });
+  expect(screen.getByTestId("pathname")).toHaveTextContent("/evacuation");
+  expect(enter()).toBeNull();
+  expect(fetch.mock.calls.some(([url]) => url.startsWith("/api/requests/"))).toBe(false);
+  fillCheckIn();
+  fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Open mutual aid" }));
+  expect(await screen.findByRole("heading", { name: "Request details" })).toBeVisible();
+  expect(await screen.findByText("Water delivery requested.")).toBeVisible();
 });
 
 test("a new household can check in, intentionally open mutual aid, and return to its saved check-in", async () => {

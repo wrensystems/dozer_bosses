@@ -8,6 +8,7 @@
 | `GET /api/requests/{id}/` | `200` with one request, including a historical demonstration if requested by ID. `404` if the ID does not exist. |
 | `GET /api/offers/` | `200` with an array of offers |
 | `GET /api/offers/{id}/` | Public offer details. The verified provider also receives `can_edit` and private `interested_request_ids`. |
+| `GET /api/mutual-aid/map/` | `200` with a GeoJSON `FeatureCollection` of current requests and eligible general offers that have public points. |
 | `GET /api/requests/{id}/matches/` | Ranked current offers, each with `entry` and a list of human-readable `reasons`. |
 | `GET /api/offers/{id}/matches/` | Ranked current requests in the same format. |
 
@@ -20,6 +21,24 @@ Public reads require no credentials. Lists are ordered by stored creation time, 
 | `category` | Exact match against any aid type, including detected categories on live requests |
 
 Filters are combined with AND. An invalid value for a supported filter returns `400`. For example, `GET /api/requests/?category=food_water&priority=high` lists submitted high-priority requests with the `food_water` category.
+
+### Mutual aid map
+
+The map endpoint needs no credentials and sends `Cache-Control: no-store` as part of its cache policy. It serves `application/geo+json` by default and also accepts `application/json`. The collection includes submitted requests and general offers with a public point. Map offers must be available now or by arrangement, with positive capacity or unspecified capacity. Historical demonstrations, direct offers, unavailable offers, and offers with zero capacity are excluded. An empty result has `"features": []`.
+
+Each feature has a string ID of `request-{id}` or `offer-{id}` and a `Point` geometry with `[longitude, latitude]` rounded to 0.1°. The feature properties are:
+
+| Field | Meaning |
+| --- | --- |
+| `kind`, `id` | `request` or `offer` and the numeric ID for its public detail endpoint |
+| `provider_type` | `individual` for requests, or the offer's `individual`, `business`, or `organization` provider type |
+| `provider_name` | A safe public business or organization name when available, or an empty string |
+| `aid_types` | Primary and selected categories in order, followed by detected categories for requests, with duplicates removed |
+| `priority` | Stored effective priority used by the dashboard |
+| `priority_source` | `automatic`, `staff`, or `legacy` for requests, and `null` for offers |
+| `availability` | `available_now` or `by_arrangement` for offers, and `null` for requests |
+
+The projection omits descriptions, limitations, exact coordinates, private community labels, household and source data, and offer-capacity or coordination details.
 
 ### Response fields
 

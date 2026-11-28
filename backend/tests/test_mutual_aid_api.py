@@ -117,6 +117,95 @@ def staff_client():
     return APIClient(HTTP_AUTHORIZATION=f"Token {token.key}")
 
 
+def test_map_projects_only_public_fields_with_rounded_geojson_points(household):
+    entry = AidRequest.objects.create(
+        primary_aid_type="water", aid_types=["water", "food"],
+        description="Need water and a ride right now. Contact resident@example.test.",
+        priority="low", priority_source="staff", household=household,
+        community="Private community", latitude=53.546128392, longitude=-113.493822642,
+    )
+    offer = AidOffer.objects.create(
+        primary_aid_type="water", provider_type="organization", provider_name="Community Pantry",
+        availability="available_now", capacity=5, description="Private pickup notes",
+        limitations="Private provider notes", household=household,
+        latitude=53.6471238, longitude=-113.528126,
+    )
+
+    response = APIClient().get("/api/mutual-aid/map/", HTTP_ACCEPT="application/geo+json")
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/geo+json"
+    assert "no-store" in response["Cache-Control"]
+    assert response.json() == {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature", "id": f"request-{entry.pk}",
+                "geometry": {"type": "Point", "coordinates": [-113.5, 53.5]},
+                "properties": {
+                    "kind": "request", "id": entry.pk, "provider_type": "individual", "provider_name": "",
+                    "aid_types": ["water", "food", "transportation"], "priority": "low",
+                    "priority_source": "staff", "availability": None,
+                },
+            },
+            {
+                "type": "Feature", "id": f"offer-{offer.pk}",
+                "geometry": {"type": "Point", "coordinates": [-113.5, 53.6]},
+                "properties": {
+                    "kind": "offer", "id": offer.pk, "provider_type": "organization",
+                    "provider_name": "Community Pantry", "aid_types": ["water"], "priority": "unclassified",
+                    "priority_source": None, "availability": "available_now",
+                },
+            },
+        ],
+    }
+
+
+def test_map_includes_only_located_current_requests_and_available_general_offers(
+    historical_request, historical_offer,
+):
+    location = {"latitude": 0, "longitude": 0}
+    for historical in (historical_request, historical_offer):
+        historical.latitude = historical.longitude = 0
+        historical.save(update_fields=["latitude", "longitude"])
+    current = AidRequest.objects.create(primary_aid_type="water", **location)
+    available = AidOffer.objects.create(primary_aid_type="water", **location)
+    AidRequest.objects.create(primary_aid_type="water")
+    AidOffer.objects.create(primary_aid_type="water")
+    AidOffer.objects.create(primary_aid_type="water", aid_request=current, **location)
+    AidOffer.objects.create(primary_aid_type="water", availability="unavailable", **location)
+    AidOffer.objects.create(primary_aid_type="water", capacity=0, **location)
+
+    response = APIClient().get("/api/mutual-aid/map/", {"is_demonstration": "true"})
+
+    assert response.status_code == 200
+    assert {feature["id"] for feature in response.json()["features"]} == {
+        f"request-{current.pk}", f"offer-{available.pk}",
+    }
+
+
+@pytest.mark.parametrize("provider_type,provider_name", [
+    ("individual", "Resident Name"),
+    ("business", "resident@example.test"),
+    ("organization", "Private community"),
+    ("business", "Formerly Public Pantry"),
+])
+def test_map_blanks_unsafe_stored_provider_names(provider_type, provider_name, household):
+    household.contact_name = "Formerly Public Pantry"
+    household.save(update_fields=["contact_name"])
+    offer = AidOffer.objects.create(
+        primary_aid_type="water", provider_type=provider_type, provider_name=provider_name,
+        household=household, community="Private community", latitude=53.5, longitude=-113.5,
+    )
+
+    response = APIClient().get("/api/mutual-aid/map/")
+
+    assert response.status_code == 200
+    [feature] = response.json()["features"]
+    assert feature["id"] == f"offer-{offer.pk}"
+    assert feature["properties"]["provider_name"] == ""
+
+
 @pytest.mark.parametrize(
     ("route", "submitted_fixture", "historical_fixture"),
     [

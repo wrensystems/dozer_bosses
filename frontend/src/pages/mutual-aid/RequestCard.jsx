@@ -1,11 +1,12 @@
 import React, { useId } from "react";
 import Icon from "./Icon.jsx";
-import { categoryName, emergencyMessage, locationLabel, needsEmergencyGuidance, priorityLabel, requestCategories, sourceName, timestampLabel } from "./requests.js";
+import { aidMapHref, categoryName, emergencyMessage, locationLabel, needsEmergencyGuidance, priorityLabel, requestCategories, sourceName, timestampLabel } from "./requests.js";
 
 export default function RequestCard({ request, onDetails, onGiveAid }) {
   const [primary, ...additional] = requestCategories(request);
   const historical = request.is_demonstration;
   const headingId = useId();
+  const mapHref = aidMapHref("request", request);
   return (
     <article className="ma-card" aria-labelledby={headingId}>
       <div className="ma-card-top">
@@ -27,9 +28,10 @@ export default function RequestCard({ request, onDetails, onGiveAid }) {
           <dd>{historical ? timestampLabel(request) : <time dateTime={request.created_at}>{timestampLabel(request)}</time>}</dd></div>
         <div><dt className="ma-source"><Icon name={historical ? "archive" : "community"} />Source</dt><dd>{sourceName(request)}</dd></div>
       </dl>
-      {(onDetails || (!historical && onGiveAid)) && (
+      {(onDetails || (!historical && onGiveAid) || mapHref) && (
         <div className="ma-card-action">
           {onDetails && <button type="button" className="btn btn-secondary" onClick={() => onDetails(request.id)}>View details</button>}
+          {mapHref && <a className="btn btn-secondary" href={mapHref}>View on map</a>}
           {!historical && onGiveAid && <button type="button" onClick={() => onGiveAid(request)}><Icon name="hand" />Give Aid</button>}
         </div>
       )}

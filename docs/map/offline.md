@@ -22,7 +22,7 @@ The coordinator checks on opening, reconnect, foreground return, manual refresh 
 
 The offline projection retains factual report fields, wildfire points and provincial wildfire perimeters. CAP coverage, evacuation-order boundaries and mutual-aid wildfire perimeter geometry are available online. Road restrictions link to 511. Automatic checks run while the map is open and visible. A browser can evict site storage. Reopen online to repair missing files or reinstall after eviction.
 
-MAP-05 and MAP-06 own dashboard integration. The four official sources are explicitly allowlisted. A published mutual-aid feed needs its own sanitized public contract, provenance, location precision, freshness/expiry policy and storage decision. Keep private endpoints and unpublished submissions outside the worker and the official-feed store. The approved defaults leave all eleven assistance filters off.
+The emergency map reads current community submissions from `/api/mutual-aid/map/` while online. This anonymous projection contains approximate points for current requests and available general offers. The map removes those markers when the connection or refresh fails. The service worker caches the public map shell and installed geographic assets. The official-feed store accepts only its four provincial sources.
 
 ## Qualification on November 28, 2026
 

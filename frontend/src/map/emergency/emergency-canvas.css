@@ -105,6 +105,22 @@
 .ec-symbol-shelter {
   color: #365781;
 }
+.ec-symbol-aid-request,
+.ec-symbol-aid-offer {
+  height: 27px;
+  min-width: 27px;
+  background: var(--em-aid-tone);
+  color: white;
+  border: 2px solid #fff;
+  border-radius: 6px;
+}
+.ec-symbol-aid-offer {
+  border-radius: 50%;
+}
+.ec-symbol-aid-request.is-group,
+.ec-symbol-aid-offer.is-group {
+  height: 25px;
+}
 .ec-hazard .ec-marker-face {
   height: 33px;
   min-width: 33px;

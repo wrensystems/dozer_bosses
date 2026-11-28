@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Icon from "./Icon.jsx";
 import RequestBoard from "./RequestBoard.jsx";
 import AidForm from "./AidForm.jsx";
@@ -7,11 +7,14 @@ import CurrentOffers from "./CurrentOffers.jsx";
 import RequestDetails from "./RequestDetails.jsx";
 import OfferDetails from "./OfferDetails.jsx";
 import { emergencyMessage, needsEmergencyGuidance, priorityLabel } from "./requests.js";
+import { readAidSelection } from "../../utils/aidSelection.js";
 import "./dashboard.css";
 
 export default function MutualAidDashboard() {
+  const { key, search } = useLocation();
+  const [, setSearchParams] = useSearchParams();
   const [historical, setHistorical] = useState(false);
-  const [panel, setPanel] = useState(null);
+  const [panelOverride, setPanelOverride] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const [revision, setRevision] = useState(0);
   const [showOffers, setShowOffers] = useState(false);
@@ -19,6 +22,13 @@ export default function MutualAidDashboard() {
   const opener = useRef(null);
   const title = useRef(null);
   const result = useRef(null);
+  const boardTitle = useRef(null);
+  const selectedPanel = useMemo(() => {
+    const selection = readAidSelection(search);
+    return selection && { kind: selection.kind === "offer" ? "offerDetails" : "details", id: selection.id };
+  }, [search]);
+  const panel = panelOverride?.locationKey === key ? panelOverride.panel : selectedPanel;
+  const panelHistorical = historical && !selectedPanel;
   useEffect(() => {
     const previous = document.title;
     document.title = "Mutual aid dashboard | IAPGo";
@@ -33,12 +43,23 @@ export default function MutualAidDashboard() {
   function openPanel(next) {
     if (!panel) opener.current = document.activeElement;
     setConfirmation(null);
-    setPanel(next);
+    setPanelOverride({ locationKey: key, panel: next });
+  }
+  function closePanel() {
+    setPanelOverride(null);
+    if (selectedPanel) {
+      opener.current = boardTitle.current;
+      setSearchParams(params => {
+        const next = new URLSearchParams(params);
+        next.delete("aid");
+        return next;
+      }, { replace: true });
+    }
   }
   const openDetails = (id) => openPanel({ kind: "details", id });
   const openOffer = (id) => openPanel({ kind: "offerDetails", id });
   const giveAid = (target, sourceOffer) => {
-    if (!historical && target.status === "submitted" && !target.is_demonstration) openPanel({ kind: "offer", target, sourceOffer });
+    if (!panelHistorical && target.status === "submitted" && !target.is_demonstration) openPanel({ kind: "offer", target, sourceOffer });
   };
   function saved(message, request) {
     setSaving(false);
@@ -46,7 +67,7 @@ export default function MutualAidDashboard() {
     setRevision((previous) => previous + 1);
     setHistorical(false);
     setConfirmation({ message, request });
-    setPanel(null);
+    closePanel();
   }
   function switchMode(value) {
     setConfirmation(null);
@@ -59,22 +80,25 @@ export default function MutualAidDashboard() {
     <div className="ma-dashboard">
       <nav className="ma-crumb" aria-label="Breadcrumb"><Link to="/welcomeScreen">Home</Link><span aria-hidden="true">/</span><span aria-current="page">Mutual aid</span></nav>
       {panel && <section className="ma-panel">
-        <button type="button" className="ma-back" disabled={saving} onClick={() => setPanel(null)}>← Back to dashboard</button>
+        <button type="button" className="ma-back" disabled={saving} onClick={closePanel}>← Back to dashboard</button>
         <h1 ref={title} tabIndex={-1}>{panel.kind === "request" ? "Make a Request" :
           panel.kind === "details" ? "Request details" : panel.kind === "offerDetails" ? "Offer details" : panel.target ? "Give Aid" : "Offer Aid"}</h1>
-        {panel.kind === "details" ? <RequestDetails id={panel.id} historical={historical} onGiveAid={giveAid} onOffer={openOffer} onSaved={saved} onSaving={setSaving} /> :
+        {panel.kind === "details" ? <RequestDetails id={panel.id} historical={panelHistorical} onGiveAid={giveAid} onOffer={openOffer} onSaved={saved} onSaving={setSaving} /> :
           panel.kind === "offerDetails" ? <OfferDetails key={panel.id} id={panel.id} onDetails={openDetails} onGiveAid={giveAid} onSaved={saved} onSaving={setSaving} /> :
           <AidForm key={panel.kind} kind={panel.kind} target={panel.target} sourceOffer={panel.sourceOffer} onSaved={saved} onSaving={setSaving} />}
       </section>}
       <div hidden={Boolean(panel)}>
         <header className="ma-hero">
           <div className="ma-hero-copy">
-            <h1>Mutual aid dashboard</h1>
+            <h1 ref={boardTitle} tabIndex={-1}>Mutual aid dashboard</h1>
             <p>Find help or share resources with households affected by a wildfire.</p>
-            {!historical && <div className="ma-request-action">
-              <button type="button" onClick={() => openPanel({ kind: "request" })}><Icon name="plus" />Make a Request</button>
-              <button type="button" className="btn btn-secondary" onClick={() => openPanel({ kind: "offer" })}><Icon name="hand" />Offer Aid</button>
-            </div>}
+            <div className="ma-request-action">
+              {!historical && <>
+                <button type="button" onClick={() => openPanel({ kind: "request" })}><Icon name="plus" />Make a Request</button>
+                <button type="button" className="btn btn-secondary" onClick={() => openPanel({ kind: "offer" })}><Icon name="hand" />Offer Aid</button>
+              </>}
+              <a className="btn btn-secondary" href="/map/"><Icon name="pin" />Open emergency map</a>
+            </div>
           </div>
         </header>
         <section className="ma-workspace" aria-labelledby="ma-board-title">

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { listCurrentOffers } from "./requests.js";
+import { aidMapHref, listCurrentOffers } from "./requests.js";
 import OfferSummary from "./OfferSummary.jsx";
 
 export default function CurrentOffers({ initiallyOpen, onDetails, onOffer }) {
@@ -25,11 +25,15 @@ export default function CurrentOffers({ initiallyOpen, onDetails, onOffer }) {
         onClick={() => setAttempt(attempt + 1)}>Try again</button></div> :
         !offers ? <p role="status">Loading offers…</p> :
         !offers.length ? <p>No current offers.</p> :
-        <ul>{offers.map((offer) => <li key={offer.id}>
-          <OfferSummary offer={offer} />
-          {offer.aid_request ? <button type="button" className="ma-link" onClick={() => onDetails(offer.aid_request)}>For request #{offer.aid_request}</button> : <span>General offer</span>}
-          <button type="button" className="ma-link" onClick={() => onOffer(offer.id)}>View offer</button>
-        </li>)}</ul>}
+        <ul>{offers.map((offer) => {
+          const mapHref = aidMapHref("offer", offer);
+          return <li key={offer.id}>
+            <OfferSummary offer={offer} />
+            {offer.aid_request ? <button type="button" className="ma-link" onClick={() => onDetails(offer.aid_request)}>For request #{offer.aid_request}</button> : <span>General offer</span>}
+            <button type="button" className="ma-link" onClick={() => onOffer(offer.id)}>View offer</button>
+            {mapHref && <a className="ma-link" href={mapHref}>View on map</a>}
+          </li>;
+        })}</ul>}
     </div>
   </section>;
 }

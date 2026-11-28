@@ -397,7 +397,7 @@ try {
           .map((b) => b.dataset.filter)
           .sort(),
       ),
-      ["alerts", "wildfires"],
+      ["alerts", "current-aid", "wildfires"],
     );
     assert.ok(!(await exists(".leaflet-resources-pane .ec-pin")));
     assert.match(
@@ -683,7 +683,7 @@ try {
           browserErrors: exceptions,
           requests: requests.length,
           checks: [
-            "default hazard layers only",
+            "default hazard and current assistance layers",
             "no commercial data requests or markers",
             "11 opt-in assistance filters",
             "explicit assistance coverage",

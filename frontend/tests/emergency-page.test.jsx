@@ -1,10 +1,12 @@
 import React from "react";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SOURCES } from "../src/map/offline/syncModel.js";
@@ -12,12 +14,14 @@ import EmergencyPage from "../src/map/emergency/EmergencyPage.jsx";
 
 const renderer = vi.hoisted(() => ({ fail: false }));
 vi.mock("../src/map/emergency/EmergencyCanvas.jsx", () => ({
-  default: ({ resources, assistance, wildfires, alerts }) => {
+  default: ({ resources, assistance, currentAid = [], wildfires, alerts, focus }) => {
     if (renderer.fail) throw new Error("Renderer unavailable");
     return (
       <div
         data-testid="canvas-counts"
         data-assistance-ids={assistance.map((f) => f.id).join(",")}
+        data-current-aid-ids={currentAid.map((f) => f.id).join(",")}
+        data-focus-id={focus?.feature?.id || ""}
       >
         {[resources.length, wildfires.length, alerts.length].join(",")}
       </div>
@@ -46,8 +50,40 @@ const item = {
   },
 };
 
-function mockSources({ failHospital = false, fire = null } = {}) {
-  const read = vi.fn(async (url) => {
+const request = {
+  ...item,
+  id: "request-27",
+  properties: {
+    kind: "request",
+    id: 27,
+    provider_type: "individual",
+    provider_name: "",
+    aid_types: ["water", "food"],
+    priority: "high",
+    priority_source: "automatic",
+    availability: null,
+  },
+};
+const offer = {
+  ...item,
+  id: "offer-31",
+  properties: {
+    kind: "offer",
+    id: 31,
+    provider_type: "business",
+    provider_name: "Valley Market",
+    aid_types: ["transportation"],
+    priority: "unclassified",
+    priority_source: null,
+    availability: "available_now",
+  },
+};
+const aidResponse = (...features) =>
+  Response.json({ type: "FeatureCollection", features });
+
+function mockSources({ failHospital = false, fire = null, readAid = () => aidResponse() } = {}) {
+  const read = vi.fn(async (url, options) => {
+    if (url === "/api/mutual-aid/map/") return readAid(options);
     let data = { type: "FeatureCollection", features: [] };
     if (url.includes("notices")) data = null;
     if (url.includes("/feeds/")) {
@@ -95,7 +131,7 @@ it("loads only current reports and places on entry and keeps assistance categori
     screen
       .getAllByRole("button", { pressed: true })
       .map((b) => b.dataset.filter),
-  ).toEqual(["wildfires", "alerts"]);
+  ).toEqual(["wildfires", "alerts", "current-aid"]);
   expect(screen.getByTestId("assistance-status")).toHaveTextContent(
     "Assistance coverage unavailable",
   );
@@ -127,6 +163,96 @@ it("loads only current reports and places on entry and keeps assistance categori
   fireEvent.click(screen.getByRole("button", { name: "Hospital reference" }));
   expect(screen.queryByTestId("em-details")).toBeNull();
   expect(screen.getByTestId("canvas-counts")).toHaveTextContent("0,1,0");
+});
+
+it("filters current aid features by the API categories and shows available provider details", async () => {
+  const read = mockSources({ readAid: () => aidResponse(request, offer) });
+  render(<EmergencyPage />);
+  const current = screen.getByRole("region", { name: "Current assistance" });
+  const canvas = screen.getByTestId("canvas-counts");
+  expect(await within(current).findByRole("button", { name: /Assistance request #27/ })).toBeVisible();
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "request-27,offer-31");
+  expect(read).toHaveBeenCalledWith("/api/mutual-aid/map/", expect.objectContaining({
+    credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
+  }));
+  fireEvent.click(within(current).getByText("Filter current assistance"));
+  fireEvent.click(within(current).getByRole("button", { name: "Water" }));
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "request-27");
+  expect(within(current).queryByRole("button", { name: /Valley Market/ })).toBeNull();
+  fireEvent.click(within(current).getByRole("button", { name: "Water" }));
+  fireEvent.click(within(current).getByRole("button", { name: /Valley Market/ }));
+  expect(screen.getByRole("heading", { name: "Valley Market" })).toBeVisible();
+  expect(screen.getByText("Local business")).toBeVisible();
+  expect(screen.getByText("Available now")).toBeVisible();
+  expect(screen.getByText("Submitted · Unverified")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Open on Mutual Aid" })).toHaveAttribute("href", "/mutual-aid?aid=offer-31");
+});
+
+it("locates an assistance deep link and clears its selection when the refreshed projection removes it", async () => {
+  const readAid = vi.fn().mockResolvedValueOnce(aidResponse(request)).mockResolvedValueOnce(aidResponse());
+  mockSources({ readAid });
+  render(<EmergencyPage aidId="request-27" />);
+  expect(await screen.findByRole("heading", { name: "Assistance request #27" })).toBeVisible();
+  const canvas = screen.getByTestId("canvas-counts");
+  expect(canvas).toHaveAttribute("data-focus-id", "request-27");
+  expect(screen.getByText("Provisional priority · high")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Refresh current assistance" }));
+  expect(await screen.findByText("This assistance listing is no longer available on the map.")).toBeVisible();
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+  expect(canvas).toHaveAttribute("data-focus-id", "");
+  expect(screen.queryByText("Provisional priority · high")).toBeNull();
+});
+
+it("clears live map features during refresh, offline, and after a failed refresh", async () => {
+  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+  let finishRefresh;
+  const readAid = vi.fn()
+    .mockResolvedValueOnce(aidResponse(offer))
+    .mockImplementationOnce(() => new Promise((resolve) => { finishRefresh = resolve; }))
+    .mockResolvedValueOnce(aidResponse(offer))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }));
+  mockSources({ readAid });
+  render(<EmergencyPage />);
+  await screen.findByRole("button", { name: /Valley Market/ });
+  const canvas = screen.getByTestId("canvas-counts");
+  act(() => window.dispatchEvent(new Event("focus")));
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+  online.mockReturnValue(false);
+  act(() => window.dispatchEvent(new Event("offline")));
+  expect(screen.getByText("Current assistance is unavailable offline.")).toBeVisible();
+  await act(async () => finishRefresh(aidResponse(offer)));
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+  online.mockReturnValue(true);
+  act(() => window.dispatchEvent(new Event("online")));
+  await screen.findByRole("button", { name: /Valley Market/ });
+  act(() => document.dispatchEvent(new Event("visibilitychange")));
+  expect(await screen.findByText("Current assistance could not be loaded.")).toBeVisible();
+  expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+});
+
+it("revalidates live availability after restoring a page and while it stays open", async () => {
+  vi.useFakeTimers();
+  try {
+    const readAid = vi.fn()
+      .mockResolvedValueOnce(aidResponse(offer))
+      .mockResolvedValueOnce(aidResponse(offer))
+      .mockResolvedValueOnce(aidResponse());
+    mockSources({ readAid });
+    render(<EmergencyPage />);
+    await act(async () => {});
+    const canvas = screen.getByTestId("canvas-counts");
+    expect(canvas).toHaveAttribute("data-current-aid-ids", "offer-31");
+    act(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
+    expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+    await act(async () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+    expect(canvas).toHaveAttribute("data-current-aid-ids", "offer-31");
+    await act(async () => vi.advanceTimersByTimeAsync(60000));
+    expect(canvas).toHaveAttribute("data-current-aid-ids", "");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("keeps official information and optional hospital search usable when map rendering fails", async () => {

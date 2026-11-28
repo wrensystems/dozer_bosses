@@ -25,10 +25,10 @@
 .ma-hero h1 { font-size: clamp(2.2rem, 4.5vw, 3.65rem); line-height: 1.04; letter-spacing: -.045em; margin: 0; }
 .ma-hero p { color: var(--ink); margin: .7rem 0 1.05rem; max-width: 45ch; }
 .ma-request-action, .ma-card-action { display: flex; gap: .55rem .8rem; align-items: center; flex-wrap: wrap; }
-.ma-request-action button, .ma-card-action button {
+.ma-request-action :is(button, a), .ma-card-action :is(button, a) {
   display: inline-flex; align-items: center; justify-content: center; gap: .45rem; opacity: 1;
 }
-.ma-request-action button { padding: .65rem 1rem; min-height: 2.75rem; }
+.ma-request-action :is(button, a) { padding: .65rem 1rem; min-height: 2.75rem; }
 .ma-workspace { margin-top: clamp(1.65rem, 4vw, 2.55rem); }
 .ma-board-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
 .ma-board-bar h2 { font-size: clamp(1.85rem, 3vw, 2.4rem); letter-spacing: -.035em; margin: 0; }
@@ -104,7 +104,7 @@
 .ma-meta svg { width: 15px; height: 15px; }
 .ma-meta dd { margin: 0; font-size: .82rem; }
 .ma-card-action { margin-top: 1rem; }
-.ma-card-action button { min-height: 2.65rem; padding: .4rem .75rem; font-size: .85rem; }
+.ma-card-action :is(button, a) { min-height: 2.65rem; padding: .4rem .75rem; font-size: .85rem; }
 .ma-panel {
   max-width: 44rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2rem);
   background: var(--surface); border: 1px solid var(--ma-border); border-radius: 8px;
@@ -141,7 +141,8 @@
 .ma-offers h2 button:hover { color: var(--accent-dark); }
 .ma-offers ul { list-style: none; margin: .75rem 0 0; padding: 0; }
 .ma-offers li { border-top: 1px solid var(--ma-border); padding: .65rem .25rem; }
-.ma-offers li > span, .ma-offers li > button { margin-inline-start: .75rem; font-size: .875rem; }
+.ma-offers li > :is(span, button, a) { margin-inline-start: .75rem; font-size: .875rem; }
+.ma-offers li > a { display: inline-flex; align-items: center; }
 .ma-offers li p { margin: .25rem 0; white-space: pre-line; }
 .ma-offers small { display: block; }
 .ma-detail .ma-card { margin: 1rem 0; }

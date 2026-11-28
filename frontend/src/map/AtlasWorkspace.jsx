@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
+import { formatAidSelection, readAidSelection } from "../utils/aidSelection.js";
 import { startOfficialFeedSync } from "./emergency/useEmergencyData.js";
 import Icon from "./emergency/Icon.jsx";
 import EmergencyPage from "./emergency/EmergencyPage.jsx";
@@ -6,8 +7,8 @@ import "./province/province.css";
 
 const MapPage = lazy(() => import("./MapPage.jsx"));
 const ProvincePage = lazy(() => import("./province/ProvincePage.jsx"));
-function currentView() {
-  const params = new URLSearchParams(window.location.search);
+function currentView(search) {
+  const params = new URLSearchParams(search);
   if (params.get("scenario") === "fort-mcmurray") return "fort-mcmurray";
   return params.get("view") === "history" ? "history" : "emergency";
 }
@@ -17,10 +18,12 @@ const links = {
   "fort-mcmurray": "/map/?scenario=fort-mcmurray",
 };
 export default function AtlasWorkspace() {
-  const [view, setView] = useState(currentView);
+  const [search, setSearch] = useState(() => window.location.search);
+  const view = currentView(search);
+  const aid = readAidSelection(search);
   useEffect(() => startOfficialFeedSync(), []);
   useEffect(() => {
-    const sync = () => setView(currentView());
+    const sync = () => setSearch(window.location.search);
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
@@ -40,7 +43,7 @@ export default function AtlasWorkspace() {
             return;
           e.preventDefault();
           window.history.pushState({}, "", links[key]);
-          setView(key);
+          setSearch(window.location.search);
         }}
       >
         <Icon name={icon} size={15} />
@@ -56,7 +59,9 @@ export default function AtlasWorkspace() {
         link("fort-mcmurray", "Fort McMurray demo", "pin")}
     </nav>
   );
-  if (view === "emergency") return <EmergencyPage switcher={switcher} />;
+  if (view === "emergency") {
+    return <EmergencyPage switcher={switcher} aidId={aid && formatAidSelection(aid.kind, aid.id)} />;
+  }
   return (
     <Suspense fallback={<p role="status">Loading historical map…</p>}>
       {view === "history" ? (

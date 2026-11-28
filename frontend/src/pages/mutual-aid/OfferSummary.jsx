@@ -7,7 +7,7 @@ export const availabilityLabels = {
   unavailable: "Unavailable",
 };
 
-const providerLabels = {
+export const providerLabels = {
   individual: "Individual",
   business: "Local business",
   organization: "Community organization",

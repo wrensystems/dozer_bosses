@@ -26,6 +26,13 @@ import Details, { kindLabel } from "./Details.jsx";
 import OriginControl from "./OriginControl.jsx";
 import Icon from "./Icon.jsx";
 import EmergencyCanvas from "./EmergencyCanvas.jsx";
+import {
+  CurrentAidDetails,
+  CurrentAidLegend,
+  CurrentAidPanel,
+} from "./CurrentAid.jsx";
+import { CURRENT_AID } from "./currentAid.js";
+import useCurrentAid from "./useCurrentAid.js";
 import "./emergency.css";
 
 class MapBoundary extends React.Component {
@@ -62,7 +69,7 @@ function AssistancePanel({
       className="em-assistance-panel"
       aria-labelledby="em-assistance-title"
     >
-      <h2 id="em-assistance-title">Current assistance</h2>
+      <h2 id="em-assistance-title">Confirmed assistance</h2>
       <div
         className="em-coverage"
         data-testid="assistance-status"
@@ -233,10 +240,12 @@ function HospitalPanel({
   );
 }
 
-export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
+export default function EmergencyPage({ switcher, assistanceSnapshot = null, aidId = null }) {
   const [revision, setRevision] = useState(0);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [categories, setCategories] = useState([]);
+  const [aidCategories, setAidCategories] = useState([]);
+  const [aidRemoved, setAidRemoved] = useState(false);
   const [query, setQuery] = useState("");
   const [origin, setOrigin] = useState(null);
   const [item, setItem] = useState(null);
@@ -245,12 +254,25 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
   const [online, setOnline] = useState(navigator.onLine);
   const mapRef = useRef(null),
     panelRef = useRef(null),
-    token = useRef(0);
+    token = useRef(0),
+    linkedAid = useRef(null);
   const feeds = useOfficialFeeds(),
     places = usePlaces(revision);
   const hospitalEnabled = filters.includes("infrastructure");
   const hospitals = useHospitals(hospitalEnabled, revision);
   const assistance = useConfirmedLocations(assistanceSnapshot);
+  const aidEnabled = filters.includes(CURRENT_AID);
+  const aid = useCurrentAid(aidEnabled);
+  const matchingAid = useMemo(() => {
+    if (!aidEnabled) return EMPTY;
+    const matches = aid.features.filter((f) => !aidCategories.length ||
+      f.properties.aid_types.some((type) => aidCategories.includes(type)));
+    if (!origin) return matches;
+    return matches
+      .map((feature) => ({ feature, km: distanceKm(origin.coords, feature.geometry.coordinates) }))
+      .sort((a, b) => a.km - b.km)
+      .map(({ feature }) => feature);
+  }, [aid.features, aidCategories, aidEnabled, origin]);
   const matchingConfirmed = useMemo(
     () =>
       assistance.features.filter(
@@ -299,6 +321,20 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
     [hazardLayers],
   );
   const focusOn = (feature) => setFocus({ feature, token: ++token.current });
+  useEffect(() => {
+    const previous = linkedAid.current;
+    linkedAid.current = aidId;
+    if (aidId) {
+      setFilters((old) => old.includes(CURRENT_AID) ? old : [...old, CURRENT_AID]);
+      setAidCategories([]);
+      setAidRemoved(false);
+      setFocus(null);
+      setItem({ kind: CURRENT_AID, id: aidId });
+    } else if (previous) {
+      setAidRemoved(false);
+      setItem((old) => old?.kind === CURRENT_AID && old.id === previous ? null : old);
+    }
+  }, [aidId]);
   function chooseOrigin(value) {
     setOrigin(value);
     setItem(null);
@@ -317,7 +353,9 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
   function select(feature, explicitKind, fromMap = false) {
     const kind =
       explicitKind ||
-      (feature.properties.designation === "confirmed-emergency"
+      (feature.properties.kind === "request" || feature.properties.kind === "offer"
+        ? CURRENT_AID
+        : feature.properties.designation === "confirmed-emergency"
         ? "assistance"
         : feature.properties.designation === "public-infrastructure"
           ? "infrastructure"
@@ -338,13 +376,19 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
       setFilters((old) => (old.includes(key) ? old : [...old, key]));
     }
     setItem({ kind, id: feature.id });
-    if (feature.geometry) focusOn(feature);
-    if (fromMap && matchMedia("(max-width:760px)").matches)
-      panelRef.current?.scrollIntoView({ block: "start" });
+    if (kind === CURRENT_AID) {
+      setAidRemoved(false);
+      setFocus(null);
+      panelRef.current?.focus({ preventScroll: true });
+    } else if (feature.geometry) focusOn(feature);
+    if (fromMap && window.matchMedia?.("(max-width:760px)").matches)
+      panelRef.current?.scrollIntoView?.({ block: "start" });
   }
   const current =
     item &&
-    (item.kind === "infrastructure"
+    (item.kind === CURRENT_AID
+      ? matchingAid
+      : item.kind === "infrastructure"
       ? hospitalMarkers
       : item.kind === "assistance"
         ? matchingConfirmed
@@ -352,11 +396,27 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
     )?.find((f) => f.id === item.id);
   useEffect(() => {
     if (item && !current) {
+      if (item.kind === CURRENT_AID && aidEnabled) {
+        if (aid.state !== "ready") return;
+        setAidRemoved(true);
+      }
       setItem(null);
       setFocus(null);
     }
     if (item && panelRef.current) panelRef.current.scrollTop = 0;
-  }, [item, current]);
+  }, [item, current, aid.state, aidEnabled]);
+  const mapFocus = useMemo(() => item?.kind !== CURRENT_AID ? focus
+    : current ? { feature: current, token: focus?.token } : null, [item, current, focus]);
+  function closeDetails() {
+    setItem(null);
+    setFocus(null);
+  }
+  function locateCurrent() {
+    focusOn(item.kind === CURRENT_AID ? null : current);
+    mapRef.current?.scrollIntoView?.({ block: "center" });
+  }
+  const km = origin && current?.geometry?.type === "Point"
+    ? distanceKm(origin.coords, current.geometry.coordinates) : null;
   const error = useCallback((message) => setMapError(message || ""), []);
   function toggle(key) {
     setFilters((old) =>
@@ -367,6 +427,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
       setItem(null);
       setFocus(null);
     }
+    if (key === CURRENT_AID && item?.kind === CURRENT_AID) closeDetails();
   }
   const statuses = [
     ...new Set(
@@ -407,7 +468,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
             }
             onClick={() => toggle(key)}
           >
-            <Icon name={key === "infrastructure" ? "medical" : key} size={16} />
+            <Icon name={key === "infrastructure" ? "medical" : key === CURRENT_AID ? "pin" : key} size={16} />
             {label}
           </button>
         ))}
@@ -445,11 +506,12 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
                 communities={places.value || EMPTY}
                 resources={hospitalMarkers}
                 assistance={matchingConfirmed}
+                currentAid={matchingAid}
                 wildfires={hazardLayers.wildfires}
                 perimeters={hazardLayers.perimeters}
                 alerts={alertShapes}
                 location={origin?.device || null}
-                focus={focus}
+                focus={mapFocus}
                 onSelect={(f) => select(f, null, true)}
                 onError={error}
               />
@@ -491,6 +553,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
                 Confirmed assistance
               </span>
             )}
+            <CurrentAidLegend features={matchingAid} />
             {origin?.device && (
               <span>
                 Device accuracy ±{Math.round(origin.device.accuracy)} m
@@ -507,26 +570,34 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null }) {
           tabIndex="-1"
           ref={panelRef}
         >
-          {current ? (
+          {current && item.kind === CURRENT_AID ? (
+            <CurrentAidDetails
+              feature={current}
+              km={km}
+              back={closeDetails}
+              focus={locateCurrent}
+              refresh={aid.refresh}
+            />
+          ) : current ? (
             <Details
               item={{ feature: current, kind: item.kind }}
               feed={item.kind === "assistance" ? assistance : feeds[item.kind]}
-              km={
-                origin && current.geometry?.type === "Point"
-                  ? distanceKm(origin.coords, current.geometry.coordinates)
-                  : null
-              }
-              back={() => {
-                setItem(null);
-                setFocus(null);
-              }}
-              focus={() => {
-                focusOn(current);
-                mapRef.current?.scrollIntoView({ block: "center" });
-              }}
+              km={km}
+              back={closeDetails}
+              focus={locateCurrent}
             />
           ) : (
             <>
+              {aidEnabled && (
+                <CurrentAidPanel
+                  feed={aid}
+                  matches={matchingAid}
+                  categories={aidCategories}
+                  setCategories={setAidCategories}
+                  select={(feature) => select(feature, CURRENT_AID)}
+                  removed={aidRemoved}
+                />
+              )}
               {hazardRows.length > 0 && (
                 <details open className="em-bulletins">
                   <summary>

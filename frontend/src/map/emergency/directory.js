@@ -1,4 +1,5 @@
 import { distanceKm, prepareFeatures } from "../province/data.js";
+import { CURRENT_AID } from "./currentAid.js";
 
 export const ASSISTANCE_CATEGORIES = {
   shelter: "Shelter and accommodation",
@@ -16,9 +17,10 @@ export const ASSISTANCE_CATEGORIES = {
 export const MAP_FILTERS = {
   wildfires: "Wildfires",
   alerts: "Emergency alerts",
+  [CURRENT_AID]: "Current assistance",
   infrastructure: "Hospital reference",
 };
-export const INITIAL_FILTERS = ["wildfires", "alerts"];
+export const INITIAL_FILTERS = ["wildfires", "alerts", CURRENT_AID];
 export const FEED_LABELS = {
   wildfires: "Reported wildfires",
   perimeters: "Fire perimeters",

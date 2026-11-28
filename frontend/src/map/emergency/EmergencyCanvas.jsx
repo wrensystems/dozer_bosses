@@ -1,4 +1,11 @@
 import { ASSISTANCE_CATEGORIES } from "./directory.js";
+import {
+  aidMarkerLabel,
+  aidMarkerTone,
+  canLocateAid,
+  CURRENT_AID,
+  REQUEST_PRIORITIES,
+} from "./currentAid.js";
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -12,6 +19,7 @@ import {
 import "./emergency-canvas.css";
 
 const BASE = ROOT + "emergency-base/";
+const MAX_BOUNDS = [[45, -130], [64, -100]];
 const PRIMARY = new Set([
   "1",
   "2",
@@ -32,6 +40,7 @@ const PANES = {
   streets: 265,
   labels: 410,
   resources: 430,
+  currentAid: 455,
   areas: 395,
   incidents: 480,
   alerts: 490,
@@ -63,6 +72,8 @@ const ICONS = {
     '<rect x="4" y="4" width="16" height="15" rx="3"/><path d="M5 11h14M7 19v2m10-2v2M8 15h1m6 0h1"/>',
   pets: '<path d="M7 15c2-1 2-4 5-4s3 3 5 4c4 4-1 7-5 4-4 3-9 0-5-4Z"/><circle cx="4" cy="10" r="1.5"/><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="20" cy="10" r="1.5"/>',
   other: '<path d="M4 20V8l8-5 8 5v12ZM9 20v-6h6v6"/>',
+  "aid-request": '<path d="M4 5h16v11h-7l-5 4v-4H4Z"/><path d="M12 8v3m0 2v.1"/>',
+  "aid-offer": '<path d="M12 20 4 12a4.5 4.5 0 0 1 6.5-6.2L12 7l1.5-1.2A4.5 4.5 0 0 1 20 12Z"/>',
 };
 
 function node(tag, className, text) {
@@ -101,6 +112,7 @@ function incidentMarker(
   pane,
   selected = false,
   statusCode = null,
+  aid = null,
 ) {
   const hazard = ["fire", "order", "advisory", "alert"].includes(kind);
   const face = node(
@@ -114,6 +126,7 @@ function incidentMarker(
     (ICONS[kind === "hospital" ? "medical" : kind] || ICONS.other) +
     "</svg>";
   face.appendChild(icon);
+  if (aid) face.classList.add("em-aid-" + aid.tone);
   if (count > 1) face.appendChild(node("b", "ec-count", String(count)));
   if (statusCode) {
     face.classList.add("ec-fire-" + statusCode.toLowerCase());
@@ -139,6 +152,7 @@ function incidentMarker(
   }).on("add", function () {
     const element = this.getElement();
     element.setAttribute("aria-label", title);
+    if (aid?.id) element.dataset.aidId = aid.id;
     element.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -166,7 +180,7 @@ function groups(map, points, pixels) {
   return bins.values();
 }
 
-function chooseGroup(map, items, select) {
+function chooseGroup(map, items, select, name = (f) => f.properties.name) {
   const bounds = L.latLngBounds(items.map((item) => item.pos));
   const z = Math.min(
     map.getMaxZoom(),
@@ -186,7 +200,7 @@ function chooseGroup(map, items, select) {
   const list = node("div", "ec-member-list");
   list.appendChild(node("strong", "", items.length + " at this location"));
   for (const { feature } of items) {
-    const button = node("button", "", feature.properties.name);
+    const button = node("button", "", name(feature));
     button.type = "button";
     button.addEventListener("click", () => {
       map.closePopup();
@@ -194,7 +208,7 @@ function chooseGroup(map, items, select) {
     });
     list.appendChild(button);
   }
-  L.popup({ maxHeight: 220, maxWidth: 270 })
+  return L.popup({ maxHeight: 220, maxWidth: 270 })
     .setLatLng(bounds.getCenter())
     .setContent(list)
     .openOn(map);
@@ -292,6 +306,35 @@ function markerGroups(
       );
   }
   return occupied;
+}
+
+function addCurrentAidMarkers(map, layer, items, selected, select, popupRef) {
+  const buckets = [...groups(map, items.filter((item) => item.feature.id !== selected), 44)];
+  const active = items.find((item) => item.feature.id === selected);
+  if (active) buckets.push([active]);
+  for (const bucket of buckets) {
+    const count = bucket.length;
+    const first = bucket[0];
+    const pos = L.latLngBounds(bucket.map((item) => item.pos)).getCenter();
+    const tones = bucket.map(({ feature }) => aidMarkerTone(feature.properties));
+    const tone = REQUEST_PRIORITIES.find((priority) => tones.includes(priority)) || "offer";
+    const kind = bucket.some(({ feature }) => feature.properties.kind === "request")
+      ? "aid-request" : "aid-offer";
+    const label = count === 1 ? aidMarkerLabel(first.feature.properties)
+      : `${count} current assistance listings${tone === "offer" ? "" : ` · ${tone} priority`}`;
+    incidentMarker(
+      pos, kind, count, label, "currentAid", first === active, null,
+      { tone, id: count === 1 ? first.feature.id : null },
+    ).addTo(layer).on("click", () => {
+      if (count === 1) select(first.feature);
+      else {
+        popupRef.current?.remove();
+        popupRef.current = chooseGroup(map, bucket, select, (feature) =>
+          aidMarkerLabel(feature.properties),
+        );
+      }
+    });
+  }
 }
 
 const PRIORITIES = new Map(ANCHORS.map((name, index) => [name, 100 - index]));
@@ -512,6 +555,10 @@ function renderOperational(map, layer, data, areaRenderer) {
     select,
     true,
   );
+  addCurrentAidMarkers(
+    map, layer, points(data.currentAid.filter(canLocateAid), CURRENT_AID),
+    selected, select, data.aidPopup,
+  );
   occupied.push(
     ...markerGroups(
       map,
@@ -724,6 +771,7 @@ export default function EmergencyCanvas({
   communities = EMPTY,
   resources = EMPTY,
   assistance = EMPTY,
+  currentAid = EMPTY,
   wildfires = EMPTY,
   perimeters = EMPTY,
   alerts = EMPTY,
@@ -736,11 +784,14 @@ export default function EmergencyCanvas({
   const host = useRef(null),
     mapRef = useRef(null),
     paint = useRef(null),
+    aidPopup = useRef(null),
     data = useRef(null);
   data.current = {
     communities,
     resources,
     assistance,
+    currentAid,
+    aidPopup,
     wildfires,
     perimeters,
     alerts,
@@ -763,10 +814,7 @@ export default function EmergencyCanvas({
         maxZoom: 15,
         zoomSnap: 0.25,
         zoomDelta: 1,
-        maxBounds: [
-          [45, -130],
-          [64, -100],
-        ],
+        maxBounds: MAX_BOUNDS,
         maxBoundsViscosity: 0.7,
       });
     } catch {
@@ -787,9 +835,10 @@ export default function EmergencyCanvas({
       button.title = "Show all Alberta";
       button.setAttribute("aria-label", button.title);
       L.DomEvent.disableClickPropagation(button);
-      button.addEventListener("click", () =>
-        map.fitBounds(BOUNDS, { padding: [20, 18] }),
-      );
+      button.addEventListener("click", () => {
+        map.setMaxBounds(MAX_BOUNDS);
+        map.fitBounds(BOUNDS, { padding: [20, 18] });
+      });
       return button;
     };
     home.addTo(map);
@@ -860,23 +909,39 @@ export default function EmergencyCanvas({
     communities,
     resources,
     assistance,
+    currentAid,
     wildfires,
     perimeters,
     alerts,
     focus,
   ]);
 
+  useEffect(() => () => {
+    aidPopup.current?.remove();
+    aidPopup.current = null;
+  }, [currentAid, focus]);
+
   useEffect(() => {
     const map = mapRef.current,
       f = focus?.feature;
     if (!map || !focus) return;
     if (!f) {
+      map.setMaxBounds(MAX_BOUNDS);
       map.fitBounds(BOUNDS, { padding: [20, 18] });
       return;
     }
     const pos = pointPosition(f);
     if (pos) {
-      const z = f.properties.category ? 13 : f.properties.incident_id ? 9 : 10;
+      const aid = ["request", "offer"].includes(f.properties.kind);
+      if (aid) {
+        if (!canLocateAid(f)) return;
+        const bounds = L.latLngBounds(MAX_BOUNDS);
+        if (!bounds.contains(pos)) bounds
+          .extend([pos.lat - 1, pos.lng - 1])
+          .extend([pos.lat + 1, pos.lng + 1]);
+        map.setMaxBounds(bounds);
+      }
+      const z = aid || f.properties.category ? 13 : f.properties.incident_id ? 9 : 10;
       map.setView(pos, Math.max(z, map.getZoom()), { animate: false });
       const ring = L.circleMarker(pos, {
         pane: "selection",

@@ -132,25 +132,36 @@ class _CoordinateField(serializers.FloatField):
 
 
 def _has_private_details(description, household, community, coordinates):
-    lower_description = description.lower()
-    token = household.access_token
-    if str(token) in lower_description or token.hex in lower_description:
-        return True
     if _PRIVATE_TEXT.search(description):
         return True
     if any(float(number) in coordinates for number in _DECIMAL_NUMBER.findall(description)):
         return True
 
     text = " ".join(description.split())
-    private_values = (
-        community, household.contact_name, household.street_address,
-        household.email, household.phone, household.alternate_phone, household.postal_code,
-    )
+    private_values = (community,)
+    if household is not None:
+        token = household.access_token
+        lower_description = description.lower()
+        if str(token) in lower_description or token.hex in lower_description:
+            return True
+        private_values += (
+            household.contact_name, household.street_address, household.email, household.phone,
+            household.alternate_phone, household.postal_code,
+        )
     for private_value in private_values:
         value = " ".join(private_value.split())
         if value and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text, re.IGNORECASE):
             return True
     return False
+
+
+def public_map_provider_name(offer):
+    if offer.provider_type not in (AidOffer.ProviderType.BUSINESS, AidOffer.ProviderType.ORGANIZATION):
+        return ""
+    name = offer.provider_name.strip()
+    if _has_private_details(name, offer.household, offer.community, (offer.latitude, offer.longitude)):
+        return ""
+    return name
 
 
 class _AidSubmissionSerializer(_StrictInput, serializers.ModelSerializer):

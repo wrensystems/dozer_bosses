@@ -1,11 +1,13 @@
 from django.urls import path
 
+from .map_views import MutualAidMapView
 from .match_views import OfferMatchesView, RequestMatchesView
 from .views import AidOfferDetailView, AidOfferListView, AidRequestDetailView, AidRequestListView, OfferInterestView
 
 app_name = "mutual_aid"
 
 urlpatterns = [
+    path("mutual-aid/map/", MutualAidMapView.as_view(), name="map"),
     path("requests/<int:pk>/matches/", RequestMatchesView.as_view(), name="request-matches"),
     path("offers/<int:pk>/matches/", OfferMatchesView.as_view(), name="offer-matches"),
     path("requests/", AidRequestListView.as_view(), name="request-list"),
