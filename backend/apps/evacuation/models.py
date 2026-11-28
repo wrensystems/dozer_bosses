@@ -149,7 +149,33 @@ class EvacuationNotice(models.Model):
         return f"{self.title} ({'active' if self.is_active else 'ended'})"
 
 
-class DeviceCheckIn(models.Model):
+class AccountedForMixin(models.Model):
+    """Who the resident ticked as accounted for. `family_roster` is every name offered at submit time."""
+
+    family_roster = models.JSONField(default=list, blank=True)
+    family_accounted = models.JSONField(default=list, blank=True)
+
+    class Meta:
+        abstract = True
+
+    @property
+    def not_accounted(self):
+        remaining = list(self.family_accounted)
+        missing = []
+        for name in self.family_roster:
+            if name in remaining:
+                remaining.remove(name)
+            else:
+                missing.append(name)
+        return missing
+
+    @property
+    def accounted_summary(self):
+        total = len(self.family_roster)
+        return f"{total - len(self.not_accounted)} of {total} accounted" if total else ""
+
+
+class DeviceCheckIn(AccountedForMixin):
     """Latest check-in answers from a device (its anonymous household), saved even when no notice is active."""
 
     household = models.OneToOneField(Household, on_delete=models.CASCADE, related_name="device_checkin")
@@ -159,6 +185,8 @@ class DeviceCheckIn(models.Model):
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
     has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
     updated_at = models.DateTimeField(auto_now=True)
 
     @property
@@ -178,7 +206,7 @@ class SharedLocation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 
-class EvacuationResponse(models.Model):
+class EvacuationResponse(AccountedForMixin):
     """A household's status check-in for one notice (the in-evacuation form)."""
 
     notice = models.ForeignKey(EvacuationNotice, on_delete=models.CASCADE, related_name="responses")
@@ -189,9 +217,12 @@ class EvacuationResponse(models.Model):
     has_water = models.BooleanField(default=False)
     needs_medical = models.BooleanField(default=False)
     has_transportation = models.BooleanField(default=True)
+    # null = not answered (rows saved before this question existed)
+    using_evacuation_route = models.BooleanField(null=True, blank=True, default=None)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
+    class Meta(AccountedForMixin.Meta):
+        abstract = False
         constraints = [
             models.UniqueConstraint(fields=["notice", "household"], name="one_response_per_notice")
         ]

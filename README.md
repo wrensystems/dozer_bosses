@@ -26,6 +26,8 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 3. Submissions are saved per household per notice (`EvacuationResponse`; resubmitting updates it). The admin page lists responses live and highlights households that need emergency services, (for older answers) need medical attention, or lack transportation.
 4. Staff end the evacuation with **End evacuation**; residents return to the questionnaire.
 
+**If Submit on /evacuation says "We could not send your answers just yet"** your Docker containers are probably running an older backend image that lacks the check-in endpoint or migrations 0006-0009. Rebuild and restart: `docker compose up --build` (add `-d` for background); migrations are applied on start, and your data is kept.
+
 **After pulling this change run `docker compose down -v` once** (it adds migration 0003; use `down -v` only if you don't need existing data) or simply `docker compose up --build`, which applies migrations on start.
 
 ### Progress and review
@@ -39,6 +41,12 @@ The status form asks "Do you need emergency services?" (`needs_emergency_service
 
 ### Box breathing
 The calm card on `/evacuation` has a small 4-4-4-4 box-breathing animation (a dot traces a square; the text label cycles Breathe in / Hold / Breathe out / Hold every 4 seconds). It is CSS only, the visual is `aria-hidden`, and with `prefers-reduced-motion` it is static and shows the full "Breathe in 4 · Hold 4 · Breathe out 4 · Hold 4 seconds" cue instead.
+
+### Evacuation route question
+The check-in also asks **Are you using your evacuation route?** (Yes/No, required in the form, after the transportation question). It is stored as `using_evacuation_route` on `DeviceCheckIn` and `EvacuationResponse` (migration 0010; nullable so existing rows stay "not answered"), returned by `/api/admin/checkins/` and the notice responses, and shown as a "Using route" column in the admin table.
+
+### Family and pets accounted for
+The check-in asks **Is your family and pets accounted for?** as a checklist built from the initial survey (members, registered dependents, pets; sample names on the no-notice preview; a single "everyone" checkbox if nothing is registered). It is optional and prefilled on return. The ticks are saved as `family_accounted` with the offered names in `family_roster` (JSON lists on `DeviceCheckIn`/`EvacuationResponse`, migration 0011; existing rows get empty lists). Admins get `accounted_summary` (e.g. "2 of 3 accounted") and `not_accounted` on `/api/admin/checkins/` and notice responses, shown in the responses table. **Are you using your evacuation route?** is the last question before Submit.
 
 ### Sharing location
 After **Submit** on `/evacuation` a dialog asks (optionally) to share the device's location with local governments and emergency responders, explaining the benefits (faster response, resources routed to you, welfare checks) and what is shared. **Share my location** calls the browser Geolocation API and saves latitude, longitude, accuracy and time (`SharedLocation`, migration 0009, linked to the household UUID and contact info) via `PUT /api/households/me/location/`, which rejects anything without `consent: true`; **Not now** saves nothing and the answers stay submitted. Denied or unavailable geolocation shows a calm message. Admins see `location` on `GET /api/admin/checkins/` and in the notice responses table. `DELETE /api/households/me/location/` removes it.
