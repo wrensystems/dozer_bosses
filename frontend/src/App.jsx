@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "./utils/scenarioRouter.jsx";
 import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
@@ -60,19 +60,19 @@ function ActiveEvacuation({ notice, dashboardRoute }) {
     if (!dashboardRoute) setBoardAccess(null);
   }, [dashboardRoute]);
 
-  const openBoard = () => {
+  const openBoard = (draft) => {
     if (household !== getHouseholdToken()) {
       syncHousehold();
       return;
     }
     setBoardAccess(household);
     const aid = formatAidSelection(state?.aid?.kind, state?.aid?.id);
-    navigate(aid ? `${MUTUAL_AID_PATH}?aid=${aid}` : MUTUAL_AID_PATH);
+    navigate(aid && !draft ? `${MUTUAL_AID_PATH}?aid=${aid}` : MUTUAL_AID_PATH, { state: draft ? { checkInCategories: draft } : null });
   };
 
   if (dashboardRoute && boardAccess && boardAccess === getHouseholdToken()) {
     return (
-      <Shell urgent wide>
+      <Shell urgent wide workspace="dashboard">
         <EvacuationNotice notice={notice}>
           <Link className="btn btn-secondary" to={EVACUATION_PATH}>Return to check-in</Link>
         </EvacuationNotice>
@@ -96,9 +96,9 @@ export default function App() {
   const isAdmin = pathname.startsWith("/admin");
   const dashboardRoute = Boolean(useMatch(MUTUAL_AID_PATH));
   const evacuationRoute = Boolean(useMatch(EVACUATION_PATH));
-  const { notice, checkFailed } = useActiveNotice(!isAdmin && !inDemo());
-  if (dashboardRoute && inDemo()) return <Shell wide><JasperDashboard /></Shell>;
-  if (notice && !isAdmin) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
+  const { notice, checkFailed } = useActiveNotice(!isAdmin && (!inDemo() || !dashboardRoute));
+  if (dashboardRoute && inDemo()) return <Shell wide workspace="dashboard"><JasperDashboard /></Shell>;
+  if (notice && !isAdmin && (!inDemo() || evacuationRoute)) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
   if (notice === undefined && (dashboardRoute || evacuationRoute)) {
     return (
       <Shell>
@@ -109,7 +109,8 @@ export default function App() {
     );
   }
   return (
-    <Shell wide={dashboardRoute || (isAdmin && pathname !== "/admin/login")}>
+    <Shell workspace={dashboardRoute ? "dashboard" : undefined} wide={dashboardRoute || (isAdmin && pathname !== "/admin/login")}>
+    {inDemo() && notice && !isAdmin && <p className="alert" role="status">{notice.title} · <Link to={EVACUATION_PATH}>Open household check-in</Link></p>}
     <Routes>
       <Route path="/" element={<Navigate to={WELCOME_PATH} replace />} />
       <Route path={WELCOME_PATH} element={<Welcome />} />
@@ -117,8 +118,11 @@ export default function App() {
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />
-      <Route path={EVACUATION_PATH} element={<EvacuationStage notice={EVACUATION_SCENARIO} preview />} />
-      <Route path="/evacueeDashboard" element={<EvacueeDashboard />} />
+      <Route path={EVACUATION_PATH} element={inDemo() ? <section className="page">
+        <h1>Evacuation check-in</h1><p>No active exercise notice applies to this household.</p>
+        <Link to="/mutual-aid">Open Jasper mutual aid</Link>
+      </section> : <EvacuationStage notice={EVACUATION_SCENARIO} preview />} />
+      <Route path="/evacueeDashboard" element={<EvacueeDashboard notice={notice} />} />
       <Route path="/done" element={<Navigate to="/evacueeDashboard" replace />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />

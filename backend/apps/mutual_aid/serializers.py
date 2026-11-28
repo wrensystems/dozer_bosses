@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Case, F, Value, When
 from rest_framework import serializers
 
+from .matching import remaining_categories
 from .classification import classify_request
 from .models import AidOffer, AidRequest, Priority, SocialMediaRecord, validate_finite_coordinate
 
@@ -52,6 +53,16 @@ class PublicAidEntrySerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
+    def to_representation(self, entry):
+        data = super().to_representation(entry)
+        if entry.replay_number is not None and entry._state.db == "jasper":
+            data["replay_source"] = {
+                "event_id": "ab_2024_jasper",
+                "basis": "Aggregate aid patterns",
+                "number": entry.replay_number,
+            }
+        return data
+
     def get_created_at(self, entry):
         if entry.is_demonstration:
             return None
@@ -72,6 +83,12 @@ class AidRequestSerializer(PublicAidEntrySerializer):
         data = super().to_representation(entry)
         if not entry.is_demonstration:
             data["priority_source"] = entry.priority_source
+            if entry.resolved_at:
+                data["status"] = "resolved"
+            confirmed = sorted(receipt.category for receipt in entry.fulfillments.all())
+            if confirmed:
+                data["confirmed_categories"] = confirmed
+                data["remaining_categories"] = sorted(remaining_categories(entry))
             data["classification"] = classify_request(entry.description, data["aid_types"])
         return data
 
@@ -262,24 +279,38 @@ class _SubmittedRequestField(serializers.PrimaryKeyRelatedField):
 
 
 class AidOfferSubmissionSerializer(_AidSubmissionSerializer):
+    source_offer = _SubmittedRequestField(queryset=AidOffer.objects.filter(
+        aid_request__isnull=True, is_demonstration=False), required=False, write_only=True)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        source = attrs.get("source_offer")
+        if source and (not attrs.get("aid_request") or source.household_id != self.context["household"].pk):
+            raise serializers.ValidationError("Only the provider may link its general offer to a request.")
+        return attrs
+
     public_text_fields = ("description", "provider_name", "limitations")
     capacity = serializers.IntegerField(required=False, allow_null=True, min_value=0, max_value=2147483647)
     aid_request = _SubmittedRequestField(
-        queryset=AidRequest.objects.filter(is_demonstration=False),
+        queryset=AidRequest.objects.filter(is_demonstration=False, resolved_at__isnull=True),
         required=False,
         allow_null=True,
     )
 
     class Meta(_AidSubmissionSerializer.Meta):
         model = AidOffer
-        fields = (*_AidSubmissionSerializer.Meta.fields, "aid_request", *AidOfferSerializer.Meta.provider_fields)
+        fields = (*_AidSubmissionSerializer.Meta.fields, "aid_request", "source_offer", *AidOfferSerializer.Meta.provider_fields)
 
 
 class AidOfferAvailabilitySerializer(AidOfferSubmissionSerializer):
+    expected_capacity = serializers.IntegerField(min_value=0, allow_null=True, required=False, write_only=True)
+
     class Meta(AidOfferSubmissionSerializer.Meta):
-        fields = ("availability", "capacity")
+        fields = ("availability", "capacity", "expected_capacity")
 
     def validate(self, attrs):
+        if "expected_capacity" in attrs and attrs.pop("expected_capacity") != self.instance.capacity:
+            raise serializers.ValidationError("Available capacity has changed. Review the remaining capacity before updating.")
         # Changing availability must remain possible even if the household profile has changed.
         if not attrs:
             raise serializers.ValidationError("Supply availability or capacity to update this offer.")

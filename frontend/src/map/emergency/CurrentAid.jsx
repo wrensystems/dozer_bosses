@@ -41,7 +41,7 @@ export function CurrentAidLegend({ features }) {
     .map((value) => <span key={value}><Tone value={value} />{tones[value]}</span>);
 }
 
-export function CurrentAidPanel({ feed, matches, categories, setCategories, select, removed, simulated = false }) {
+export function CurrentAidPanel({ feed, matches, categories, setCategories, select, removed, simulated = false, kind, setKind }) {
   const availableCategories = useMemo(
     () => [...new Set([
       ...categories,
@@ -55,7 +55,7 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
       ? `No ${simulated ? "simulated" : "current"} requests or offers with map locations.`
       : matches.length
         ? `${matches.length} ${matches.length === 1 ? "listing" : "listings"}`
-        : "No listings match these categories.");
+        : "No listings match these filters.");
   function toggle(category) {
     setCategories((old) => old.includes(category)
       ? old.filter((code) => code !== category)
@@ -78,6 +78,12 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
       <p className="em-current-aid-note">{simulated
         ? "Exercise requests and offers · Approximate community locations"
         : "Submitted requests and offers · Unverified · Approximate locations"}</p>
+      {feed.features.length > 0 && <div className="em-listing-kinds" role="group" aria-label="Assistance listing type">
+        {[["all", "All"], ["request", "Requests"], ["offer", "Offers"]].map(([value, label]) =>
+          <button type="button" key={value} aria-pressed={kind === value} onClick={() => setKind(value)}>
+            {label} <span>{value === "all" ? feed.features.length : feed.features.filter(f => f.properties.kind === value).length}</span>
+          </button>)}
+      </div>}
       <p className="em-current-aid-status" role="status">{status}</p>
       {removed && (
         <p className="em-current-aid-status" role="status">
@@ -108,10 +114,11 @@ export function CurrentAidPanel({ feed, matches, categories, setCategories, sele
             return (
               <li key={feature.id}>
                 <button type="button" onClick={() => select(feature)}>
-                  <span className="em-list-icon"><Tone value={aidMarkerTone(p)} /></span>
+                  <span className={`em-list-icon em-aid-${aidMarkerTone(p)}`}><Icon name={p.kind === "request" ? "pin" : "shelter"} size={16} /></span>
                   <span>
                     <strong>{p.provider_name || aidKindLabel(p)}</strong>
-                    <small>{p.provider_name ? `${aidKindLabel(p)} · ` : ""}{providerLabels[p.provider_type]}</small>
+                    {p.community && <small>{p.community} area</small>}
+                    {p.provider_name && <small>{providerLabels[p.provider_type]} · Offer #{p.id}</small>}
                     <small>{p.aid_types.map(categoryName).join(" · ")}</small>
                     {p.availability && <small>{availabilityLabels[p.availability]}</small>}
                     {priority && <small>{priority}</small>}
@@ -134,7 +141,7 @@ export function CurrentAidDetails({ feature, km, back, focus, refresh, scenarioQ
   const locatable = canLocateAid(feature);
   const boardHref = `/mutual-aid?${scenarioQuery ? `${scenarioQuery}&` : ""}aid=${feature.id}`;
   return (
-    <section className="em-details" aria-label="Selected assistance details">
+    <section className={`em-details em-aid-details em-aid-${aidMarkerTone(p)}`} aria-label="Selected assistance details">
       <button type="button" className="em-back" onClick={back}>← Back to results</button>
       <div className="em-detail-type">
         <Tone value={aidMarkerTone(p)} />
@@ -142,6 +149,11 @@ export function CurrentAidDetails({ feature, km, back, focus, refresh, scenarioQ
       </div>
       <h3>{p.provider_name || aidKindLabel(p)}</h3>
       <div className="em-designation">{scenarioQuery ? "Simulated submission" : "Submitted · Unverified"}</div>
+      <div className="em-detail-actions">
+        <a className="em-open-listing" href={boardHref}>Open on Mutual Aid</a>
+        {locatable && <button type="button" className="btn-secondary" onClick={focus}>Locate on map</button>}
+        <button type="button" className="em-back" onClick={refresh} aria-label={scenarioQuery ? "Refresh simulated assistance" : "Refresh current assistance"}>Refresh</button>
+      </div>
       <dl>
         <dt>Submitted by</dt><dd>{providerLabels[p.provider_type]}</dd>
         <dt>Categories</dt><dd>{p.aid_types.map(categoryName).join(" · ")}</dd>
@@ -150,13 +162,9 @@ export function CurrentAidDetails({ feature, km, back, focus, refresh, scenarioQ
         <dt>Source</dt><dd>{scenarioQuery ? "Jasper demonstration Mutual Aid board" : "Mutual Aid board submission"}</dd>
         <dt>Location</dt>
         <dd>{!locatable ? "Approximate point is outside the map’s supported latitude."
-          : `Approximate${km != null ? ` · ${km.toFixed(1)} km straight-line` : ""}`}</dd>
+          : `${p.community ? p.community + " area · " : ""}Approximate${km != null ? ` · ${km.toFixed(1)} km straight-line` : ""}`}</dd>
       </dl>
-      <div className="em-detail-actions">
-        {locatable && <button type="button" className="btn-secondary" onClick={focus}>Locate on map</button>}
-        <a className="btn-secondary" href={boardHref}>Open on Mutual Aid</a>
-        <button type="button" className="em-back" onClick={refresh} aria-label={scenarioQuery ? "Refresh simulated assistance" : "Refresh current assistance"}>Refresh</button>
-      </div>
+
     </section>
   );
 }

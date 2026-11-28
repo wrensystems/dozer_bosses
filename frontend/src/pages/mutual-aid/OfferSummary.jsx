@@ -13,8 +13,16 @@ export const providerLabels = {
   organization: "Community organization",
 };
 
-export default function OfferSummary({ offer }) {
+export default function OfferSummary({ offer, compact = false }) {
   const capacity = offer.capacity;
+  if (compact) return <div className="ma-offer-preview">
+    <div className="ma-offer-kicker"><span>{providerLabels[offer.provider_type] || "Individual"}</span>
+      <span className={'ma-availability ma-' + offer.availability}>{availabilityLabels[offer.availability] || "By arrangement"}</span></div>
+    <h3>{offer.provider_name || categoryName(offer.primary_aid_type)}</h3>
+    <p>{requestCategories(offer).map(categoryName).join(" · ")}</p>
+    {offer.description && <p className="ma-offer-description">{offer.description}</p>}
+    <small>{locationLabel(offer.location)}{capacity != null && ` · ${capacity} ${capacity === 1 ? "household" : "households"}`}</small>
+  </div>;
   return <div className="ma-offer-summary">
     <div className="ma-provider-line">
       <span className="ma-provider-type">{providerLabels[offer.provider_type] || "Individual"}</span>
@@ -27,6 +35,6 @@ export default function OfferSummary({ offer }) {
       {capacity != null && <div><dt>Capacity</dt><dd>{capacity} {capacity === 1 ? "household" : "households"}</dd></div>}
       {offer.limitations && <div><dt>Limitations</dt><dd>{offer.limitations}</dd></div>}
     </dl>
-    <small>{locationLabel(offer.location)} · {timestampLabel(offer)}</small>
+    <small>{locationLabel(offer.location)} · {timestampLabel(offer)}{offer.replay_source && " · Jasper 2024 simulated replay"}</small>
   </div>;
 }

@@ -36,7 +36,7 @@ const HOMES = [
   { id: 1, name: "A", address: "1 Patricia St", latitude: 52.87, longitude: -118.08, phone: "780-555-0001" },
   { id: 2, name: "B", address: "2 Hazel Ave", latitude: 52.95, longitude: -118.08, phone: "" },
 ];
-const click = (lat, lng) => handlers.click({ latlng: { lat, lng } });
+const click = (lat, lng) => act(() => handlers.click({ latlng: { lat, lng } }));
 
 beforeEach(() => {
   localStorage.setItem("evac_user", JSON.stringify({ username: "commander", is_staff: true, is_incident_commander: true }));
@@ -44,16 +44,25 @@ beforeEach(() => {
   vi.spyOn(client, "listSms").mockResolvedValue([]);
   vi.spyOn(window, "confirm").mockReturnValue(true);
 });
-afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); });
+afterEach(() => { vi.restoreAllMocks(); localStorage.clear(); window.history.replaceState({}, "", "/"); });
 
-function open() {
-  return render(<MemoryRouter initialEntries={["/admin/send-notice"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+function open(path = "/admin/send-notice") {
+  return render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 }
 
 test("pointInPolygon", () => {
   const sq = [[0, 0], [0, 2], [2, 2], [2, 0]];
   expect(pointInPolygon(1, 1, sq)).toBe(true);
   expect(pointInPolygon(3, 1, sq)).toBe(false);
+});
+
+test("the dashboard link keeps the Jasper scenario when leaving Send notice", async () => {
+  const path = "/admin/send-notice?scenario=jasper-2024";
+  window.history.replaceState({}, "", path);
+  localStorage.setItem("jasper_demo_evac_user", localStorage.getItem("evac_user"));
+  open(path);
+  await screen.findAllByTestId("marker");
+  expect(screen.getByRole("link", { name: "← Dashboard" })).toHaveAttribute("href", "/admin/dashboard?scenario=jasper-2024");
 });
 
 test("drawing a polygon counts homes inside and sends a mock SMS to them", async () => {
@@ -110,7 +119,8 @@ test("undo removes the last point while drawing", async () => {
   open();
   await screen.findAllByTestId("marker");
   fireEvent.click(screen.getByRole("button", { name: "Draw area" }));
-  act(() => { click(52.86, -118.09); click(52.86, -118.07); });
+  click(52.86, -118.09);
+  click(52.86, -118.07);
   fireEvent.click(screen.getByRole("button", { name: "Undo last point" }));
   expect(screen.getByTestId("polygon")).toHaveTextContent("1");
 });

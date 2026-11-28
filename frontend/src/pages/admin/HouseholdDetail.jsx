@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "../../utils/scenarioRouter.jsx";
 import { petLine } from "../onboarding/surveyModel.js";
 import SafetyPlanView from "../../components/SafetyPlanView.jsx";
 import { getHousehold } from "../../api/client.js";

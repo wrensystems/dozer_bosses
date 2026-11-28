@@ -66,7 +66,7 @@ test("reviews matched provider details and legacy categories before sending a di
   fireEvent.click(screen.getByRole("button", { name: "Submit offer" }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
   expect(writes[0].body).toEqual({
-    primary_aid_type: "food_water", aid_types: ["food_water", "volunteer_labour"], aid_request: 2,
+    primary_aid_type: "food_water", aid_types: ["food_water", "volunteer_labour"], aid_request: 2, source_offer: 4,
     description: "Meals for pickup.", availability: "available_now", capacity: 1, limitations: "Bring containers.",
     provider_type: "business", provider_name: "Valley Grocer",
   });

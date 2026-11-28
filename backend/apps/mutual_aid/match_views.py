@@ -2,7 +2,7 @@ from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from .matching import offers_for_request, potential_coverage, requests_for_offer
+from .matching import offer_categories, remaining_categories, offers_for_request, potential_coverage, requests_for_offer
 from .models import AidOffer, AidRequest
 from .serializers import AidOfferSerializer, AidRequestSerializer
 
@@ -20,6 +20,9 @@ class _MatchesView(generics.GenericAPIView):
             for candidate, match in matches
         ]
         if isinstance(entry, AidRequest) and request.query_params.get("coverage") == "1":
+            needs = remaining_categories(entry)
+            for row, (offer, _) in zip(rows, matches):
+                row["compatible_categories"] = sorted(needs & offer_categories(offer))
             return Response({"matches": rows, "coverage": potential_coverage(entry, matches)})
         return Response(rows)
 

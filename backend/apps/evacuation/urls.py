@@ -2,7 +2,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import (
-    ActiveNoticeView,
+    ActiveNoticeView, PublishedNoticeView,
     AdminCheckInViewSet,
     AdminHouseholdViewSet,
     AdminNoticeViewSet,
@@ -23,6 +23,7 @@ router.register("admin/notices", AdminNoticeViewSet, basename="admin-notice")
 resident_patterns = [
     path("households/", HouseholdCreateView.as_view()),
     path("households/me/", MyHouseholdView.as_view()),
+    path("notices/public/", PublishedNoticeView.as_view()),
     path("notices/active/", ActiveNoticeView.as_view()),
     path("households/me/checkin/", MyCheckInView.as_view()),
     path("households/me/location/", MyLocationView.as_view()),

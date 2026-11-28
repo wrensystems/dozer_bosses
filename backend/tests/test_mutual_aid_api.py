@@ -430,6 +430,7 @@ def test_detail_edit_permissions_match_credentials_and_are_private(
         expected = {**public, "can_edit": can_edit, "can_set_priority": can_set_priority}
         if can_edit:
             expected["asked_offer_ids"] = []
+            expected["confirmed_categories"] = []
         assert response.json() == expected
 
     archive = staff_client.get(f"/api/requests/{historical_request.pk}/", **owner_header).json()

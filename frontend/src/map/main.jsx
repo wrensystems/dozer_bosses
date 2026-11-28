@@ -8,7 +8,7 @@ import OfflinePanel from "./offline/OfflinePanel.jsx";
 
 document.body.classList.add("map-entry");
 createRoot(document.getElementById("root")).render(
-  <Shell wide>
+  <Shell wide workspace="map">
     <OfflinePanel />
     <AtlasWorkspace />
   </Shell>,

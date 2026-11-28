@@ -146,6 +146,7 @@ test("a failed or malformed list can be retried without reporting an empty board
   let responses = 0;
   vi.stubGlobal("fetch", vi.fn(async (url) => {
     if (url === "/api/notices/active/") return reply(null);
+    if (url === "/api/offers/?is_demonstration=false") return reply([]);
     responses++;
     if (responses === 1) return { ...reply(null), ok: false, status: 503 };
     return reply(responses === 2 ? null : []);
@@ -174,9 +175,9 @@ test("map links use stable IDs for located live requests and available general o
       { ...offer, id: 6, capacity: 0 }, { ...offer, id: 7, location: null }] });
   visit();
   await screen.findByText("2 current requests");
-  expect(screen.getByRole("link", { name: "Open emergency map" })).toHaveAttribute("href", "/map/");
-  expect(screen.getByRole("link", { name: "View on map" })).toHaveAttribute("href", "/map/?aid=request-1");
-  fireEvent.click(screen.getByRole("button", { name: "Current offers" }));
+  expect(screen.getByRole("link", { name: "Map" })).toHaveAttribute("href", "/map/");
+  expect(within(screen.getAllByRole("article")[0]).getByRole("link", { name: "View on map" })).toHaveAttribute("href", "/map/?aid=request-1");
+  fireEvent.click(screen.getByRole("button", { name: /Browse all offers/ }));
   await screen.findByText("For request #1");
   expect(screen.getAllByRole("link", { name: "View on map" }).map(link => link.getAttribute("href")))
     .toEqual(["/map/?aid=request-1", "/map/?aid=offer-2"]);
@@ -243,4 +244,35 @@ test("live lanes display the effective priority and its source independently of 
   const medium = within(screen.getByRole("region", { name: "Medium priority" }));
   expect(medium.getByText(/medium.*review history unknown/i)).toBeVisible();
   expect(medium.queryByText(/911/)).toBeNull();
+});
+
+test("the public archive shows the historical sample when no individual records were imported", async () => {
+  serve({ details: { "/map-data/alberta/research/context.json": {
+    events: { jasper: { eventId: "ab_2024_jasper", name: "Jasper Wildfire Complex", year: 2024, directionCounts: { request: 21, offer: 18 } } },
+  } } });
+  visit();
+  fireEvent.click(await screen.findByRole("button", { name: "Historical demo" }));
+  const table = within(await screen.findByRole("table", { name: /Hackathon research/ }));
+  expect(table.getByRole("row", { name: /Jasper Wildfire Complex.*21 18/ })).toBeVisible();
+  expect(screen.getByRole("link", { name: /Open Jasper 2024 replay/ })).toHaveAttribute("href", "/mutual-aid?scenario=jasper-2024");
+  expect(screen.queryByText("0 historical requests")).toBeNull();
+});
+
+test("the board filters by priority and the directory exposes public provider offers before expanding", async () => {
+  const general = { ...resident(9), aid_request: null, availability: "available_now", capacity: 2 };
+  serve({ current: [resident(1, { priority: "high", location: { latitude: 52.9, longitude: -118.1, community: "Jasper" } }), resident(2)],
+    offers: [{ ...general, provider_type: "business", provider_name: "Exercise lodge" },
+      { ...general, id: 10, provider_type: "organization", provider_name: "Exercise pantry" },
+      { ...general, id: 11, provider_type: "business", provider_name: "Withdrawn listing", availability: "unavailable" }],
+  });
+  visit();
+  expect(await screen.findByText("Jasper area")).toBeVisible();
+  fireEvent.change(screen.getByRole("combobox", { name: "Request priority" }), { target: { value: "high" } });
+  expect(screen.getByText("1 current request of 2")).toBeVisible();
+  expect(screen.getByText("Exercise lodge")).toBeVisible();
+  expect(screen.getByText("Exercise pantry")).toBeVisible();
+  expect(screen.queryByText("Withdrawn listing")).toBeNull();
+  fireEvent.change(screen.getByRole("combobox", { name: "Provider" }), { target: { value: "organization" } });
+  expect(screen.queryByText("Exercise lodge")).toBeNull();
+  expect(screen.getByText("Exercise pantry")).toBeVisible();
 });

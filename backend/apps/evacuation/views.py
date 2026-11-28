@@ -1,6 +1,6 @@
 import uuid
 
-from django.db import transaction
+from config.scenario_db import atomic_for_resident_data
 from django.utils import timezone
 
 from rest_framework import generics, mixins, status, viewsets
@@ -62,7 +62,7 @@ class MyHouseholdView(generics.RetrieveUpdateAPIView):
 def active_notice(request=None):
     """The active notice visible to this caller: area-targeted notices only reach the households inside the area."""
     notice = EvacuationNotice.objects.filter(is_active=True).first()
-    if notice and notice.households.exists():
+    if notice and (notice.area_polygon or notice.households.exists()):
         try:
             token = uuid.UUID(request.headers.get(TOKEN_HEADER, "")) if request else None
         except ValueError:
@@ -81,6 +81,18 @@ class ActiveNoticeView(APIView):
     def get(self, request):
         notice = active_notice(request)
         return Response(PublicNoticeSerializer(notice).data if notice else None)
+
+
+class PublishedNoticeView(APIView):
+    """The incident shown on the public map, independent of household targeting."""
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        notice = EvacuationNotice.objects.filter(is_active=True).first()
+        return Response(PublicNoticeSerializer(notice).data if notice else None,
+                        headers={"Cache-Control": "no-store"})
 
 
 class MyEvacuationResponseView(APIView):
@@ -158,7 +170,7 @@ class AdminCheckInViewSet(viewsets.ReadOnlyModelViewSet):
     """Admin read access to device-linked check-in answers (device_id is the household access token)."""
 
     permission_classes = [IsAdminUser]
-    queryset = DeviceCheckIn.objects.select_related("household", "household__shared_location").order_by("-updated_at")
+    queryset = DeviceCheckIn.objects.filter(household__retired_fixture=False).select_related("household", "household__shared_location").order_by("-updated_at")
     serializer_class = AdminDeviceCheckInSerializer
 
 
@@ -177,7 +189,7 @@ class AdminNoticeViewSet(
             return [IsIncidentCommander()]
         return super().get_permissions()
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def perform_create(self, serializer):
         EvacuationNotice.objects.filter(is_active=True).update(is_active=False, ended_at=timezone.now())
         serializer.save(is_active=True, created_by=self.request.user)
@@ -192,7 +204,7 @@ class AdminNoticeViewSet(
 
     @action(detail=True, methods=["get"])
     def responses(self, request, pk=None):
-        rows = self.get_object().responses.select_related("household", "household__shared_location").order_by("-updated_at")
+        rows = self.get_object().responses.filter(household__retired_fixture=False).select_related("household", "household__shared_location").order_by("-updated_at")
         return Response(AdminEvacuationResponseSerializer(rows, many=True).data)
 
 

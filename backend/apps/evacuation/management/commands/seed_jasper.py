@@ -4,12 +4,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 
+from config.scenario_db import in_jasper, jasper_database
 from apps.accounts.permissions import IC_GROUP
+from apps.jasper import COMMANDER_USERNAME
 from apps.evacuation.models import Household, HouseholdMember
 
 # Public demo credentials; never seed these in production.
-COMMANDER_USERNAME = "commander"
-COMMANDER_PASSWORD = "commander12345"
+COMMANDER_PASSWORD = "jasper-exercise"
 MOCK_EMAIL_DOMAIN = "mock.invalid"  # marks seeded rows so re-running replaces only them
 
 TOWN_CENTRE = (52.8737, -118.0814)
@@ -27,40 +28,48 @@ CLUSTERS = [
 
 
 def commander():
-    user, _ = get_user_model().objects.get_or_create(
+    if not in_jasper():
+        raise RuntimeError("Exercise credentials require the Jasper database.")
+    user, created = get_user_model().objects.get_or_create(
         username=COMMANDER_USERNAME, defaults={"email": "commander@example.com", "is_staff": True}
     )
     user.is_staff = True
-    user.set_password(COMMANDER_PASSWORD)
+    if created:
+        user.set_password(COMMANDER_PASSWORD)
     user.save()
     user.groups.add(Group.objects.get_or_create(name=IC_GROUP)[0])
     return user
 
 
+def seed_households():
+    if not in_jasper():
+        raise RuntimeError("Exercise households require the Jasper database.")
+    rng = random.Random(2024_07_22)
+    n = 0
+    for count, (lat_lo, lat_hi), (lng_lo, lng_hi), area in CLUSTERS:
+        for _ in range(count):
+            n += 1
+            first, last = FIRST[n % len(FIRST)], LAST[n % len(LAST)]
+            street = rng.choice(STREETS) if area == "Jasper" else area
+            address = f"{100 + n} {street}" if area == "Jasper" else f"{n} {street}"
+            h = Household.objects.create(
+                contact_name=f"{first} {last} (MOCK)",
+                phone=f"780-555-{n:04d}",
+                email=f"mock{n:02d}@{MOCK_EMAIL_DOMAIN}",
+                street_address=address, city="Jasper", state="AB", postal_code="T0E 1E0",
+                latitude=round(TOWN_CENTRE[0] + rng.uniform(lat_lo, lat_hi), 6),
+                longitude=round(TOWN_CENTRE[1] + rng.uniform(lng_lo, lng_hi), 6),
+                survey_completed=True,
+            )
+            HouseholdMember.objects.create(household=h, name=f"{first} {last} (MOCK)", age=20 + n % 50, relationship="Self")
+
+
 class Command(BaseCommand):
-    help = "Create the Incident Commander login and ~50 clearly fake Jasper households with map coordinates. Idempotent."
+    help = "Initialize the isolated Jasper exercise and its fictional households."
 
     def handle(self, *args, **options):
-        commander()
-        Household.objects.filter(email__endswith=f"@{MOCK_EMAIL_DOMAIN}").delete()
-        rng = random.Random(2024_07_22)
-        n = 0
-        for count, (lat_lo, lat_hi), (lng_lo, lng_hi), area in CLUSTERS:
-            for _ in range(count):
-                n += 1
-                first, last = FIRST[n % len(FIRST)], LAST[n % len(LAST)]
-                street = rng.choice(STREETS) if area == "Jasper" else area
-                address = f"{100 + n} {street}" if area == "Jasper" else f"{n} {street}"
-                h = Household.objects.create(
-                    contact_name=f"{first} {last} (MOCK)",
-                    phone=f"780-555-{n:04d}",
-                    email=f"mock{n:02d}@{MOCK_EMAIL_DOMAIN}",
-                    street_address=address, city="Jasper", state="AB", postal_code="T0E 1E0",
-                    latitude=round(TOWN_CENTRE[0] + rng.uniform(lat_lo, lat_hi), 6),
-                    longitude=round(TOWN_CENTRE[1] + rng.uniform(lng_lo, lng_hi), 6),
-                    survey_completed=True,
-                )
-                HouseholdMember.objects.create(household=h, name=f"{first} {last} (MOCK)", age=20 + n % 50, relationship="Self")
-        self.stdout.write(self.style.SUCCESS(
-            f"Seeded {n} mock Jasper households and Incident Commander '{COMMANDER_USERNAME}' / '{COMMANDER_PASSWORD}'."
-        ))
+        from apps.jasper.scenario import ensure_scenario
+
+        with jasper_database():
+            ensure_scenario()
+        self.stdout.write(self.style.SUCCESS("Jasper exercise initialized."))

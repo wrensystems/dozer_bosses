@@ -1,5 +1,6 @@
+import { inDemo } from "../utils/scenario.js";
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "../utils/scenarioRouter.jsx";
 import { useAuth } from "../auth/AuthContext.jsx";
 
 // Admin-only sign in, using the entry-page styling.
@@ -31,6 +32,7 @@ export default function LoginPage() {
         <h1>Admin sign in</h1>
         <p>Sign in to review households and manage evacuation notices.</p>
       </div>
+      {inDemo() && <p>Exercise commander sign-in: <b>jasper-commander</b> / <b>jasper-exercise</b>.</p>}
       <form className="entry-form" onSubmit={submit}>
         <label>Role
           <select value={role} onChange={(e) => {

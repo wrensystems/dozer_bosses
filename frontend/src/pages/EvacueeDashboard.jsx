@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { getActiveNotice, getHouseholdToken, getMyHousehold, saveMyHousehold } from "../api/client.js";
+import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "../utils/scenarioRouter.jsx";
+import { storageKey } from "../utils/scenario.js";
+import { getHouseholdToken, getMyHousehold, saveMyHousehold } from "../api/client.js";
 import { STEPS } from "./onboarding/surveyModel.js";
 
 const STEP_KEY = "evac_survey_step";
@@ -30,7 +32,7 @@ function Tile({ to, title, hint, disabled }) {
 
 function Family({ household }) {
   const navigate = useNavigate();
-  const edit = (id) => { localStorage.setItem(STEP_KEY, String(stepIndex(id))); navigate("/initalSurvey"); };
+  const edit = (id) => { localStorage.setItem(storageKey(STEP_KEY), String(stepIndex(id))); navigate("/initalSurvey"); };
   const members = (household.members || []).filter((m) => m.name);
   const dependents = (household.dependents || []).filter((d) => d.name);
   const pets = (household.pets || []).filter((p) => p.name);
@@ -103,21 +105,24 @@ function Services() {
   );
 }
 
-export default function EvacueeDashboard() {
+export default function EvacueeDashboard({ notice }) {
   const [params, setParams] = useSearchParams();
   const tab = [...TABS, { id: "family" }].some((t) => t.id === params.get("tab")) ? params.get("tab") : null;
   const [household, setHousehold] = useState(getHouseholdToken() ? undefined : null);
-  const [notice, setNotice] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (getHouseholdToken()) getMyHousehold().then(setHousehold).catch(() => { setHousehold(null); setError("Could not load your information."); });
-    getActiveNotice().then((n) => setNotice(n?.id ? n : null)).catch(() => {});
   }, []);
 
   if (household === undefined) return <p role="status">Loading your dashboard…</p>;
   const name = firstName(household);
-  const go = (id) => setParams(id ? { tab: id } : {});
+  const go = (id) => setParams(current => {
+    const next = new URLSearchParams(current);
+    if (id) next.set("tab", id);
+    else next.delete("tab");
+    return next;
+  });
   const view = tab === "profile" ? (household ? <Profile household={household} onSaved={setHousehold} /> : <p>Complete the questionnaire first. <Link to="/initalSurvey">Get started</Link></p>)
     : tab === "family" ? (household ? <Family household={household} /> : <p>Complete the questionnaire first. <Link to="/initalSurvey">Get started</Link></p>)
     : tab === "status" ? <Status notice={notice} household={household} />

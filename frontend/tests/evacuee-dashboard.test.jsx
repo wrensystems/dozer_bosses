@@ -10,8 +10,7 @@ const household = { id: 1, contact_name: "Ada Lovelace", phone: "555", email: ""
 function setup(notice = null) {
   vi.spyOn(client, "getHouseholdToken").mockReturnValue("tok");
   vi.spyOn(client, "getMyHousehold").mockResolvedValue(household);
-  vi.spyOn(client, "getActiveNotice").mockResolvedValue(notice);
-  return render(<MemoryRouter initialEntries={["/evacueeDashboard"]}><EvacueeDashboard /></MemoryRouter>);
+  return render(<MemoryRouter initialEntries={["/evacueeDashboard"]}><EvacueeDashboard notice={notice} /></MemoryRouter>);
 }
 afterEach(() => vi.restoreAllMocks());
 

@@ -6,6 +6,7 @@ export function aidMapHref(kind, record) {
   if (record.is_demonstration !== false || record.status !== "submitted"
       || !Number.isFinite(latitude) || Math.abs(latitude) > 90
       || !Number.isFinite(longitude) || Math.abs(longitude) > 180) return null;
+  if (kind === "request" && record.remaining_categories?.length === 0) return null;
   if (kind === "offer" && (record.aid_request !== null
       || !["available_now", "by_arrangement"].includes(record.availability)
       || (record.capacity != null && (!Number.isSafeInteger(record.capacity) || record.capacity <= 0)))) return null;
@@ -95,6 +96,7 @@ const eventNames = {
 };
 
 export function sourceName(request) {
+  if (inDemo() && request.replay_source) return "Jasper 2024 · simulated replay";
   if (!request.is_demonstration) return inDemo() ? "Simulated household submission" : "Household submission";
   const event = request.source?.event_id;
   if (Object.hasOwn(eventNames, event)) return eventNames[event];
@@ -106,6 +108,7 @@ export function locationLabel(location) {
   if (!location || !Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) {
     return "Location unavailable";
   }
+  if (location.community) return `${location.community} area`;
   const { latitude, longitude } = location;
   return `Approx. ${Math.abs(latitude).toFixed(1)}° ${latitude < 0 ? "S" : "N"}, ${Math.abs(longitude).toFixed(1)}° ${longitude < 0 ? "W" : "E"}`;
 }

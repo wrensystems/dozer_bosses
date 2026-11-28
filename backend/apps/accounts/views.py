@@ -23,6 +23,7 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
+    authentication_classes = []  # A new sign-in can replace an expired exercise token.
     permission_classes = [AllowAny]
 
     def post(self, request):

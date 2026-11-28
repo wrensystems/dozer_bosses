@@ -1,4 +1,4 @@
-from django.db import transaction
+from config.scenario_db import atomic_for_resident_data
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.response import Response
@@ -64,7 +64,7 @@ class SendToAreaView(APIView):
 
     permission_classes = [IsIncidentCommander]
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def post(self, request):
         serializer = AreaSendSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

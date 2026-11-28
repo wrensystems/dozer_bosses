@@ -4,7 +4,8 @@ from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from apps.evacuation.geo import clean_polygon, point_in_polygon
-from apps.evacuation.management.commands.seed_jasper import commander
+from apps.accounts.permissions import IC_GROUP
+from django.contrib.auth.models import Group
 from apps.evacuation.models import EvacuationNotice, Household, SmsMessage
 from tests.test_households import auth_client, resident_client
 
@@ -20,7 +21,8 @@ def seeded():
 
 @pytest.fixture
 def ic():
-    commander()
+    user = get_user_model().objects.create_user("commander", password="commander12345", is_staff=True)
+    user.groups.add(Group.objects.create(name=IC_GROUP))
     res = APIClient().post("/api/auth/login/", {"username": "commander", "password": "commander12345"})
     client = APIClient()
     client.credentials(HTTP_AUTHORIZATION=f"Token {res.data['token']}")
@@ -44,19 +46,22 @@ def test_point_in_polygon_and_validation():
             clean_polygon(bad)
 
 
+@pytest.mark.django_db(databases=["default", "jasper"])
 def test_seed_creates_commander_and_about_fifty_clearly_fake_jasper_homes(seeded):
     call_command("seed_jasper")  # idempotent
-    homes = Household.objects.exclude(latitude=None)
+    assert not Household.objects.exists()
+    homes = Household.objects.using("jasper").exclude(latitude=None)
     assert 40 <= homes.count() <= 60
     assert all("(MOCK)" in h.contact_name and h.phone.startswith("780-555-") for h in homes)
     assert all(52.7 < h.latitude < 53.0 and -118.3 < h.longitude < -117.8 for h in homes)
 
 
-def test_only_incident_commander_is_flagged_and_allowed(seeded, ic, staff):
+def test_only_incident_commander_is_flagged_and_allowed(ic, staff):
     client, user = ic
     assert user["is_incident_commander"] is True
     assert client.get("/api/admin/map/households/").status_code == 200
-    assert len(client.get("/api/admin/map/households/").data) >= 40
+    home = make("Live household", 52.87, -118.08)
+    assert [h["id"] for h in client.get("/api/admin/map/households/").data] == [home.pk]
     me = staff.get("/api/auth/me/").data
     assert me["is_incident_commander"] is False
     body = {"polygon": SQUARE, "action": "sms", "message": "hi"}

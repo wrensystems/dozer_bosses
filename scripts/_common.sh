@@ -1,8 +1,23 @@
-# Shared helpers for the demo scripts (sourced, not run directly).
-API_BASE="${API_BASE:-http://localhost:3000/api}"
-API_BASE="${API_BASE%/}"
-IC_USERNAME="${IC_USERNAME:-commander}"
-IC_PASSWORD="${IC_PASSWORD:-commander12345}"
+# Shared helpers for the notice scripts (sourced, not run directly).
+case "${NOTICE_SCOPE:-jasper}" in
+  jasper)
+    API_BASE="${API_BASE:-http://localhost:3000/api}"
+    API_BASE="${API_BASE%/}"
+    case "$API_BASE" in
+      */api/demo/jasper) ;;
+      *) API_BASE="$API_BASE/demo/jasper" ;;
+    esac
+    IC_USERNAME="${IC_USERNAME:-jasper-commander}"
+    IC_PASSWORD="${IC_PASSWORD:-jasper-exercise}"
+    ;;
+  live)
+    : "${API_BASE:?Set API_BASE to the live deployment API root}"
+    : "${IC_USERNAME:?Set IC_USERNAME to the live Incident Commander username}"
+    : "${IC_PASSWORD:?Set IC_PASSWORD to the live Incident Commander password}"
+    API_BASE="${API_BASE%/}"
+    ;;
+  *) echo "NOTICE_SCOPE must be jasper or live." >&2; exit 1 ;;
+esac
 
 # Logs in as the Incident Commander and sets TOKEN.
 ic_login() {

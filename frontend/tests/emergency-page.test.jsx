@@ -177,6 +177,10 @@ it("filters current aid features by the API categories and shows available provi
     cache: "no-store",
     redirect: "error",
   }));
+  fireEvent.click(within(current).getByRole("button", { name: /^Offers / }));
+  expect(within(current).queryByRole("button", { name: /Assistance request #27/ })).toBeNull();
+  expect(screen.getByTestId("canvas-counts")).toHaveAttribute("data-current-aid-ids", "offer-31");
+  fireEvent.click(within(current).getByRole("button", { name: /^All / }));
   fireEvent.click(within(current).getByText("Filter current assistance"));
   fireEvent.click(within(current).getByRole("button", { name: "Water" }));
   expect(canvas).toHaveAttribute("data-current-aid-ids", "request-27");

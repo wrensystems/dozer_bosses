@@ -25,6 +25,7 @@ it("keeps healthy zero, unavailable and stale source outcomes separate", () => {
     />,
   );
   expect(screen.getByTestId("report-wildfires")).toHaveTextContent("0");
+  expect(screen.getByTestId("report-wildfires").parentElement).toHaveTextContent("Cached · none reported");
   expect(screen.getByTestId("report-perimeters")).toHaveTextContent("—");
   expect(
     screen.getByTestId("report-perimeters").parentElement,

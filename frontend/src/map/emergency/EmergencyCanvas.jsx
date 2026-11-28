@@ -323,10 +323,10 @@ export function addCurrentAidMarkers(map, layer, features, selected, select, pop
     const pos = L.latLngBounds(bucket.map((item) => item.pos)).getCenter();
     const tones = bucket.map(({ feature }) => aidMarkerTone(feature.properties));
     const tone = REQUEST_PRIORITIES.find((priority) => tones.includes(priority)) || "offer";
-    const kind = bucket.some(({ feature }) => feature.properties.kind === "request")
-      ? "aid-request" : "aid-offer";
+    const requests = bucket.filter(({ feature }) => feature.properties.kind === "request").length;
+    const kind = requests ? "aid-request" : "aid-offer";
     const label = count === 1 ? labelFor(first.feature)
-      : `${count} ${simulated ? "simulated" : "current"} assistance listings${tone === "offer" ? "" : ` · ${tone} priority`}`;
+      : `${count} ${simulated ? "simulated" : "current"} assistance listings · ${requests} requests, ${count - requests} offers${tone === "offer" ? "" : ` · ${tone} priority`}`;
     incidentMarker(
       pos, kind, count, label, "currentAid", first === active, null,
       { tone, id: count === 1 ? first.feature.id : null },
@@ -461,8 +461,9 @@ function areaType(f) {
 }
 
 function addArea(layer, feature, kind, select, renderer) {
-  const style =
-    kind === "fire"
+  const style = kind === "archive"
+    ? { color: "#855331", fillColor: "#c58a4b", fillOpacity: 0.3, weight: 2, dashArray: "6 3" }
+    : kind === "fire"
       ? {
           color: "#a8351f",
           fillColor: "#ee754b",
@@ -526,6 +527,10 @@ function renderOperational(map, layer, data, areaRenderer) {
   ]) {
     for (const feature of items) {
       if (!feature.geometry || !intersects(feature.bbox, view)) continue;
+      if (isFire && data.scenarioBounds) {
+        addArea(layer, feature, "archive", select, areaRenderer);
+        continue;
+      }
       const kind = isFire ? "fire" : areaType(feature);
       let pos = pointPosition(feature);
       if (!pos && ["Polygon", "MultiPolygon"].includes(feature.geometry.type))
@@ -538,6 +543,16 @@ function renderOperational(map, layer, data, areaRenderer) {
         continue;
       (isFire ? firePoints : alertPoints).push({ feature, pos, kind });
     }
+  }
+  for (const feature of data.historicalPlaces) {
+    const pos = pointPosition(feature);
+    if (!pos || !view.contains(pos)) continue;
+    const host = feature.properties.events.some(e => e.eventId === "ab_2024_jasper" && e.role === "host");
+    const title = feature.properties.name + (host ? " · Historical host" : " · Historically evacuated");
+    const symbol = node("span", host ? "ec-role host" : "ec-role", host ? "H" : "E");
+    L.marker(pos, { pane: "resources", title, alt: title, icon: L.divIcon({
+      className: "ec-historical-place", html: symbol, iconSize: [22, 22], iconAnchor: [11, 11],
+    }) }).addTo(layer).on("click", () => select(feature)).bindTooltip(node("span", "", title));
   }
   const resourceSize = zoom < 6.7 ? 100 : zoom < 9.5 ? 65 : zoom < 12 ? 44 : 34;
   const resources = points([
@@ -560,7 +575,7 @@ function renderOperational(map, layer, data, areaRenderer) {
   );
   addCurrentAidMarkers(
     map, layer, data.currentAid,
-    selected, select, data.aidPopup,
+    selected, select, data.aidPopup, Boolean(data.scenarioBounds),
   );
   occupied.push(
     ...markerGroups(
@@ -771,7 +786,10 @@ function addBasemap(map, signal, report) {
 }
 
 export default function EmergencyCanvas({
+  noticeBoundary,
   communities = EMPTY,
+  historicalPlaces = EMPTY,
+  scenarioBounds,
   resources = EMPTY,
   assistance = EMPTY,
   currentAid = EMPTY,
@@ -791,6 +809,8 @@ export default function EmergencyCanvas({
     data = useRef(null);
   data.current = {
     communities,
+    historicalPlaces,
+    scenarioBounds,
     resources,
     assistance,
     currentAid,
@@ -829,18 +849,18 @@ export default function EmergencyCanvas({
     mapRef.current = map;
     for (const [name, order] of Object.entries(PANES))
       map.createPane(name).style.zIndex = String(order);
-    map.fitBounds(BOUNDS, { padding: [20, 18], animate: false });
+    map.fitBounds(scenarioBounds || BOUNDS, { padding: [20, 18], animate: false });
     L.control.zoom({ position: "topright" }).addTo(map);
     const home = new L.Control({ position: "topright" });
     home.onAdd = () => {
       const button = node("button", "ec-home", "⌖");
       button.type = "button";
-      button.title = "Show all Alberta";
+      button.title = scenarioBounds ? "Show Jasper exercise area" : "Show all Alberta";
       button.setAttribute("aria-label", button.title);
       L.DomEvent.disableClickPropagation(button);
       button.addEventListener("click", () => {
         map.setMaxBounds(MAX_BOUNDS);
-        map.fitBounds(BOUNDS, { padding: [20, 18] });
+        map.fitBounds(scenarioBounds || BOUNDS, { padding: [20, 18] });
       });
       return button;
     };
@@ -910,6 +930,8 @@ export default function EmergencyCanvas({
     paint.current?.();
   }, [
     communities,
+    historicalPlaces,
+    scenarioBounds,
     resources,
     assistance,
     currentAid,
@@ -925,12 +947,22 @@ export default function EmergencyCanvas({
   }, [currentAid, focus]);
 
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !Array.isArray(noticeBoundary) || noticeBoundary.length < 3) return;
+    const area = L.polygon(noticeBoundary, {
+      pane: "areas", color: "#a52658", fillColor: "#bb3063", fillOpacity: 0.14,
+      weight: 3, dashArray: "9 4", interactive: false,
+    }).addTo(map);
+    return () => { area.remove(); };
+  }, [noticeBoundary]);
+
+  useEffect(() => {
     const map = mapRef.current,
       f = focus?.feature;
     if (!map || !focus) return;
     if (!f) {
       map.setMaxBounds(MAX_BOUNDS);
-      map.fitBounds(BOUNDS, { padding: [20, 18] });
+      map.fitBounds(scenarioBounds || BOUNDS, { padding: [20, 18] });
       return;
     }
     const pos = pointPosition(f);
@@ -957,7 +989,7 @@ export default function EmergencyCanvas({
       }).addTo(map);
       return () => ring.remove();
     }
-    if (f.geometry && f.bbox) {
+    if (f.bbox) {
       const [w, s, e, n] = f.bbox;
       map.fitBounds(
         [

@@ -1,5 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../utils/scenarioRouter.jsx";
+import MutualAidOverview from "./MutualAidOverview.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
 
 export default function Dashboard() {
@@ -27,6 +28,7 @@ export default function Dashboard() {
           Documentation
         </a>
       </div>
+      {user?.is_incident_commander && <MutualAidOverview />}
       <div className="actions">
         <button className="btn btn-secondary" onClick={logout}>Sign out</button>
       </div>

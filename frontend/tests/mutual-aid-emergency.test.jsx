@@ -35,7 +35,7 @@ function serve({ notice = wildfire, response = null } = {}) {
     if (url === "/api/households/me/checkin/") return ok(null);
     if (url === "/api/households/") return ok({ id: 1, access_token: "new-household" });
     if (url === "/api/households/me/") return ok({ id: 1, safety_plan: null, pets: [] });
-    if (url === "/api/requests/?is_demonstration=false") return ok([]);
+    if (url === "/api/requests/?is_demonstration=false" || url === "/api/offers/?is_demonstration=false") return ok([]);
     if (url === "/api/requests/1/") return ok({ id: 1, is_demonstration: false, status: "submitted", priority: "low",
       aid_types: ["water"], primary_aid_type: "water", description: "Water delivery requested." });
     throw new Error("Unexpected endpoint " + url);

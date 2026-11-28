@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import NoticeBanner from "../NoticeBanner.jsx";
+import { PublishedNotice, usePublishedNotice } from "../NoticeBanner.jsx";
 import { EMPTY, distanceKm } from "../province/data.js";
 import {
   ASSISTANCE_CATEGORIES,
@@ -21,6 +21,7 @@ import {
   useOfficialFeeds,
   usePlaces,
 } from "./useEmergencyData.js";
+import { CommunityRegister, EventFeature } from "../province/EventWorkspace.jsx";
 import Reports, { stamp } from "./Reports.jsx";
 import Details, { kindLabel } from "./Details.jsx";
 import OriginControl from "./OriginControl.jsx";
@@ -240,11 +241,17 @@ function HospitalPanel({
   );
 }
 
-export default function EmergencyPage({ switcher, assistanceSnapshot = null, aidId = null }) {
+export default function EmergencyPage(props) {
+  const feeds = useOfficialFeeds();
+  return <EmergencyWorkspace {...props} feeds={feeds} />;
+}
+
+export function EmergencyWorkspace({ switcher, assistanceSnapshot = null, aidId = null, feeds, scenario }) {
   const [revision, setRevision] = useState(0);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [categories, setCategories] = useState([]);
   const [aidCategories, setAidCategories] = useState([]);
+  const [aidKind, setAidKind] = useState("all");
   const [aidRemoved, setAidRemoved] = useState(false);
   const [query, setQuery] = useState("");
   const [origin, setOrigin] = useState(null);
@@ -256,23 +263,24 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
     panelRef = useRef(null),
     token = useRef(0),
     linkedAid = useRef(null);
-  const feeds = useOfficialFeeds(),
-    places = usePlaces(revision);
+  const places = usePlaces(revision);
   const hospitalEnabled = filters.includes("infrastructure");
   const hospitals = useHospitals(hospitalEnabled, revision);
   const assistance = useConfirmedLocations(assistanceSnapshot);
   const aidEnabled = filters.includes(CURRENT_AID);
-  const aid = useCurrentAid(aidEnabled);
+  const publishedNotice = usePublishedNotice(Boolean(scenario));
+  const aid = useCurrentAid(aidEnabled, Boolean(scenario));
   const matchingAid = useMemo(() => {
     if (!aidEnabled) return EMPTY;
-    const matches = aid.features.filter((f) => !aidCategories.length ||
-      f.properties.aid_types.some((type) => aidCategories.includes(type)));
+    const matches = aid.features.filter((f) =>
+      (aidKind === "all" || aidKind === f.properties.kind) &&
+      (!aidCategories.length || f.properties.aid_types.some(type => aidCategories.includes(type))));
     if (!origin) return matches;
     return matches
       .map((feature) => ({ feature, km: distanceKm(origin.coords, feature.geometry.coordinates) }))
       .sort((a, b) => a.km - b.km)
       .map(({ feature }) => feature);
-  }, [aid.features, aidCategories, aidEnabled, origin]);
+  }, [aid.features, aidCategories, aidKind, aidEnabled, origin]);
   const matchingConfirmed = useMemo(
     () =>
       assistance.features.filter(
@@ -303,11 +311,11 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
   const hazardLayers = useMemo(
     () => ({
       wildfires: hasFires ? feeds.wildfires.value?.features || EMPTY : EMPTY,
-      perimeters: hasFires ? feeds.perimeters.value?.features || EMPTY : EMPTY,
+      perimeters: hasFires ? scenario?.footprint || feeds.perimeters.value?.features || EMPTY : EMPTY,
       alerts: hasAlerts ? feeds.alerts.value?.features || EMPTY : EMPTY,
       orders: hasAlerts ? feeds.orders.value?.features || EMPTY : EMPTY,
     }),
-    [feeds, hasFires, hasAlerts],
+    [feeds, hasFires, hasAlerts, scenario?.footprint],
   );
   const alertShapes = useMemo(
     () => [...hazardLayers.orders, ...hazardLayers.alerts],
@@ -327,6 +335,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
     if (aidId) {
       setFilters((old) => old.includes(CURRENT_AID) ? old : [...old, CURRENT_AID]);
       setAidCategories([]);
+      setAidKind("all");
       setAidRemoved(false);
       setFocus(null);
       setItem({ kind: CURRENT_AID, id: aidId });
@@ -359,6 +368,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
         ? "assistance"
         : feature.properties.designation === "public-infrastructure"
           ? "infrastructure"
+          : scenario?.communities.some(f => f.id === feature.id) ? "communities"
           : hazardRows.find((row) => row.feature.id === feature.id)?.kind);
     if (!kind) {
       if (feature.geometry?.type === "Point")
@@ -388,6 +398,8 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
     item &&
     (item.kind === CURRENT_AID
       ? matchingAid
+      : item.kind === "communities"
+      ? scenario?.communities
       : item.kind === "infrastructure"
       ? hospitalMarkers
       : item.kind === "assistance"
@@ -440,24 +452,42 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
     <div className="em-page">
       <header className="em-title">
         <div>
-          <p className="eyebrow">IAP Go! · Emergency response</p>
-          <h1>Alberta emergency map</h1>
+          <h1>{scenario ? "Jasper emergency map" : "Alberta emergency map"}</h1>
         </div>
         {switcher}
       </header>
-      <NoticeBanner />
+      <PublishedNotice result={publishedNotice} simulated={Boolean(scenario)} onLocate={polygon => {
+        const xs = polygon.map(p => p[1]), ys = polygon.map(p => p[0]);
+        setItem(null);
+        focusOn({ bbox: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+      }} />
       {!online && (
         <p className="em-warning" role="status">
-          Device offline. Official reports may be out of date.
+          {scenario ? "Offline · downloaded geography only" : "Device offline. Official reports may be out of date."}
         </p>
       )}
-      <Reports feeds={feeds} refresh={requestOfficialSync} select={select} />
+      {scenario ? <section className="em-reports" aria-label="Jasper incident statistics">
+        <div className="em-metrics">
+          {[
+            ["Requests", scenario.metadata?.counts?.requests, "Exercise"],
+            ["Offers", scenario.metadata?.counts?.offers, "Exercise"],
+            ["Burned area", scenario.footprint[0]?.properties.areaHa?.toLocaleString("en-CA", { maximumFractionDigits: 0 }), "ha · NBAC 2024"],
+            ["Host communities", scenario.event?.roleCounts?.host, "2024 record"],
+          ].map(([label, value, source]) => <div className="em-metric" key={label}>
+            <div><span>{label}</span><strong>{value ?? "—"}</strong><small>{source}</small></div>
+          </div>)}
+        </div>
+        <div className="em-report-foot" aria-label="Jasper exercise notice">
+          <strong>{scenario.metadata?.incident?.status || "Jasper wildfire exercise"}</strong>
+          <span>Simulated assistance · historical geography</span>
+        </div>
+      </section> : <Reports feeds={feeds} refresh={requestOfficialSync} select={select} />}
       <div
         className="em-filters"
         role="group"
         aria-label="Emergency map layers"
       >
-        {Object.entries(MAP_FILTERS).map(([key, label]) => (
+        {Object.entries(MAP_FILTERS).filter(([key]) => !scenario || key !== "alerts").map(([key, label]) => (
           <button
             key={key}
             data-filter={key}
@@ -469,7 +499,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
             onClick={() => toggle(key)}
           >
             <Icon name={key === "infrastructure" ? "medical" : key === CURRENT_AID ? "pin" : key} size={16} />
-            {label}
+            {scenario && key === "wildfires" ? "2024 footprint" : scenario && key === CURRENT_AID ? "Exercise assistance" : label}
           </button>
         ))}
       </div>
@@ -482,7 +512,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
           <div className="em-map-heading">
             <div>
               <Icon name="map" size={20} />
-              <h2>{origin?.name || "Alberta overview"}</h2>
+              <h2>{origin?.name || (scenario ? "Jasper region" : "Alberta overview")}</h2>
             </div>
             <button
               className="em-jump"
@@ -503,7 +533,10 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
           <div className="em-map-wrap">
             <MapBoundary>
               <EmergencyCanvas
+                noticeBoundary={online ? publishedNotice.notice?.area_polygon : null}
                 communities={places.value || EMPTY}
+                scenarioBounds={scenario?.bounds}
+                historicalPlaces={scenario?.communities}
                 resources={hospitalMarkers}
                 assistance={matchingConfirmed}
                 currentAid={matchingAid}
@@ -526,10 +559,10 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
             {hasFires && (
               <span className="em-tone-wildfires">
                 <Icon name="wildfires" size={16} />
-                Reported fire
+                {scenario ? "2024 burn footprint" : "Reported fire"}
               </span>
             )}
-            {hasAlerts && (
+            {hasAlerts && !scenario && (
               <>
                 <span className="em-tone-alerts">
                   <i className="em-outline warning" />
@@ -553,6 +586,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
                 Confirmed assistance
               </span>
             )}
+            {scenario && <><span><b className="em-role-symbol">E</b> Evacuated in 2024</span><span><b className="em-role-symbol host">H</b> Historical host</span></>}
             <CurrentAidLegend features={matchingAid} />
             {origin?.device && (
               <span>
@@ -577,7 +611,10 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
               back={closeDetails}
               focus={locateCurrent}
               refresh={aid.refresh}
+              scenarioQuery={scenario?.query}
             />
+          ) : current && scenario && ["communities", "perimeters"].includes(item.kind) ? (
+            <EventFeature picked={{ feature: current }} eventId={scenario.eventId} onBack={closeDetails} />
           ) : current ? (
             <Details
               item={{ feature: current, kind: item.kind }}
@@ -591,6 +628,8 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
               {aidEnabled && (
                 <CurrentAidPanel
                   feed={aid}
+                  simulated={Boolean(scenario)}
+                  kind={aidKind} setKind={setAidKind}
                   matches={matchingAid}
                   categories={aidCategories}
                   setCategories={setAidCategories}
@@ -598,7 +637,7 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
                   removed={aidRemoved}
                 />
               )}
-              {hazardRows.length > 0 && (
+              {!scenario && hazardRows.length > 0 && (
                 <details open className="em-bulletins">
                   <summary>
                     Official reports in Alberta ({hazardRows.length})
@@ -625,31 +664,39 @@ export default function EmergencyPage({ switcher, assistanceSnapshot = null, aid
                   refresh={refresh}
                 />
               )}
-              <AssistancePanel
+              {scenario && <section className="em-archive-context">
+                {scenario.footprint.length > 0 ? <button type="button" className="em-back"
+                  onClick={() => { setFilters(old => old.includes("wildfires") ? old : [...old, "wildfires"]); select(scenario.footprint[0], "perimeters"); }}>
+                  View footprint details
+                </button> : <p>Archived footprint {scenario.archiveState === "loading" ? "loading…" : "unavailable."}</p>}
+                <CommunityRegister observations={scenario.observations} withheld={scenario.event?.unmappedCommunities || EMPTY}
+                  select={(kind, feature) => select(feature, kind)} />
+              </section>}
+              {!scenario && <AssistancePanel
                 categories={categories}
                 setCategories={setCategories}
                 snapshot={assistance}
                 matching={matchingConfirmed}
                 select={select}
-              />
-              <div className="em-road-link">
+              />}
+              {!scenario && <div className="em-road-link">
                 <Icon name="roads" size={17} />
                 <a href="https://511.alberta.ca/">
                   Road closures and conditions · 511 Alberta ↗
                 </a>
-              </div>
+              </div>}
             </>
           )}
         </section>
       </div>
       <details className="em-sources">
         <summary>Sources, coverage &amp; licences</summary>
-        <p>
+        {scenario ? <p>Burn footprint from Natural Resources Canada’s 2024 National Burned Area Composite. Community roles come from the archived Jasper study. Listings and availability are simulated.</p> : <p>
           Alberta Wildfire publishes reported incidents and perimeters. Alberta
           Emergency Alert provides bulletins. The Alberta Emergency Management
           Agency publishes municipal evacuation order boundaries. Open Source
           times above for each feed’s last retrieval.
-        </p>
+        </p>}
         <p>
           Community locations and base geography come from Natural Resources
           Canada, the Government of Alberta and OpenStreetMap. The optional

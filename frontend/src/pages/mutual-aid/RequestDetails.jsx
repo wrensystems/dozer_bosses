@@ -9,7 +9,7 @@ const priorities = ["high", "medium", "low", "unclassified"];
 function matchesSelection(record, id, historical) {
   return record?.id === Number(id)
     && record.is_demonstration === historical
-    && record.status === (historical ? "historical_demonstration" : "submitted")
+    && (historical ? record.status === "historical_demonstration" : ["submitted", "resolved"].includes(record.status))
     && typeof record.description === "string"
     && typeof record.primary_aid_type === "string"
     && Array.isArray(record.aid_types)
@@ -87,6 +87,22 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
     }
   }
 
+  async function resolve() {
+    if (saving || !window.confirm("Confirm this request is complete and remove it from active assistance?")) return;
+    setSaving("resolution");
+    onSaving?.(true);
+    try {
+      const updated = await api(path + "resolve/", { method: "POST", body: {} });
+      if (updated.status !== "resolved") throw new Error();
+      onSaved("Your request is resolved.", updated);
+    } catch {
+      setSaveError("Resolution could not be confirmed. Check the request and try again.");
+    } finally {
+      setSaving("");
+      onSaving?.(false);
+    }
+  }
+
   if (loadError) return (
     <div className="ma-feedback" role="alert">
       <p>Request details are unavailable. Reload to check this request and your access.</p>
@@ -97,6 +113,7 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
     </div>
   );
   if (!record) return <p role="status">Loading request details…</p>;
+  if (record.status === "resolved") return <p role="status">This request has been resolved by its household.</p>;
   const samePriority = priority === record.priority;
 
   return (
@@ -110,7 +127,7 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
         <p>{record.classification.priority_explanation}</p>
       </aside>}
       {!historical && <fieldset className="ma-form-fields" disabled={Boolean(saving)}>
-        <MatchList kind="request" source={record} onOffer={onOffer} />
+        <MatchList kind="request" source={record} onOffer={onOffer} onReceipt={() => setAttempt(n => n + 1)} />
       </fieldset>}
       {!historical && onGiveAid && <div className="ma-card-action">
         <button type="button" disabled={Boolean(saving)} onClick={() => onGiveAid(record)}><Icon name="hand" />Give Aid</button>
@@ -139,6 +156,7 @@ function RequestPanelContent({ id, historical, onGiveAid, onOffer, onSaved, onSa
           </button>
         </form>
       )}
+      {record.can_edit && !historical && <button className="btn-secondary" type="button" onClick={resolve} disabled={Boolean(saving)}>Resolve completed request</button>}
       {saveError && <p className="error" role="alert">{saveError}</p>}
     </div>
   );

@@ -48,6 +48,7 @@ export default function AtlasWorkspace() {
             return;
           e.preventDefault();
           window.history.pushState({}, "", links[key]);
+          window.dispatchEvent(new Event("iapgo-map-mode"));
           setSearch(window.location.search);
         }}
       >

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../utils/scenarioRouter.jsx";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { listHouseholds } from "../../api/client.js";
 
