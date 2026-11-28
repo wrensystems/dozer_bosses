@@ -35,6 +35,8 @@ def test_replay_provenance_and_public_staging_areas():
     assert len(features) == 33
     assert {f["properties"]["provider_type"] for f in features} == {"individual", "business", "organization"}
     assert client.get("/api/mutual-aid/map/").json()["features"] == []
+    assert all(f["properties"]["contact_phone"].startswith("780-555-01") for f in features)
+    assert all(f["properties"]["contact_name"] for f in features)
 
 
 def test_legacy_replay_enriches_in_place_and_preserves_participant_records():

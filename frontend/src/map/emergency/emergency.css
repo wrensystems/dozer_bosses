@@ -1055,3 +1055,12 @@
   min-width: 40px; height: 29px; border-radius: 16px; box-shadow: 0 1px 4px #263d3580, 0 0 0 3px #fff9;
 }
 .ec-symbol-aid-request .ec-count, .ec-symbol-aid-offer .ec-count { font-size: 12px; }
+
+.em-contact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 12px 10px 46px; }
+.em-contact-name { font-weight: 600; }
+.em-contact-call {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px;
+  background: #1d6b4f; color: #fff; font-weight: 700; text-decoration: none;
+}
+.em-contact-call:hover, .em-contact-call:focus-visible { background: #14513b; outline: 2px solid #14513b; outline-offset: 2px; }
+.em-contact small { flex-basis: 100%; opacity: 0.75; }
