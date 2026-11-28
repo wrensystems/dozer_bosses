@@ -1,6 +1,7 @@
 from django.utils import timezone
-from django.db import transaction
 from rest_framework import serializers
+
+from config.scenario_db import atomic_for_resident_data, in_jasper
 
 from .models import (
     Dependent,
@@ -77,11 +78,16 @@ class HouseholdSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "access_token", "updated_at"]
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def create(self, validated_data):
-        return self.update(Household.objects.create(), validated_data)
+        home = Household.objects.create()
+        if in_jasper():
+            # A synthetic townsite point; no submitted address or device position is geocoded.
+            home.latitude = 52.87 + (home.pk % 9) * 0.0005
+            home.longitude = -118.086 + (home.pk % 13) * 0.0005
+        return self.update(home, validated_data)
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def update(self, instance, validated_data):
         members = validated_data.pop("members", None)
         dependents = validated_data.pop("dependents", None)
@@ -128,11 +134,12 @@ class AdminHouseholdSummarySerializer(serializers.ModelSerializer):
 
 class EvacuationNoticeSerializer(serializers.ModelSerializer):
     response_count = serializers.IntegerField(source="responses.count", read_only=True)
+    target_count = serializers.IntegerField(source="households.count", read_only=True)
 
     class Meta:
         model = EvacuationNotice
-        fields = ["id", "title", "reason", "message", "is_active", "created_at", "ended_at", "response_count"]
-        read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count"]
+        fields = ["id", "title", "reason", "message", "is_active", "created_at", "ended_at", "response_count", "target_count"]
+        read_only_fields = ["id", "is_active", "created_at", "ended_at", "response_count", "target_count"]
         extra_kwargs = {"reason": {"required": True, "allow_blank": False}}
 
 
@@ -161,7 +168,7 @@ def _location_for(obj):
 class PublicNoticeSerializer(serializers.ModelSerializer):
     class Meta:
         model = EvacuationNotice
-        fields = ["id", "title", "reason", "message", "created_at"]
+        fields = ["id", "title", "reason", "message", "created_at", "area_polygon"]
 
 
 class AccountedForMixin(serializers.ModelSerializer):

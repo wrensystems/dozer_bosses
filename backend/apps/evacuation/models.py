@@ -6,7 +6,16 @@ from django.db import models
 from django.utils import timezone
 
 
+class CurrentHouseholdManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(retired_fixture=False)
+
+
 class Household(models.Model):
+    # Preserve old demo installation rows and their history outside operational queries.
+    retired_fixture = models.BooleanField(default=False, editable=False)
+    objects = CurrentHouseholdManager()
+
     # Residents are anonymous for now: they are identified by access_token, which the
     # client stores. owner stays optional for a future account system.
     owner = models.OneToOneField(
@@ -25,6 +34,9 @@ class Household(models.Model):
     city = models.CharField(max_length=120, blank=True)
     state = models.CharField(max_length=64, blank=True)
     postal_code = models.CharField(max_length=20, blank=True)
+    # Geocoded home position (set by admins/seed data, never by residents); used for the incident map.
+    latitude = models.FloatField(null=True, blank=True, validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.FloatField(null=True, blank=True, validators=[MinValueValidator(-180), MaxValueValidator(180)])
     survey_completed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -139,6 +151,9 @@ class EvacuationNotice(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # Optional targeting: when households is empty the notice goes to everyone (the original behaviour).
+    area_polygon = models.JSONField(null=True, blank=True, help_text="[[lat, lng], ...] drawn by the incident commander")
+    households = models.ManyToManyField(Household, blank=True, related_name="targeted_notices")
     created_at = models.DateTimeField(auto_now_add=True)
     ended_at = models.DateTimeField(null=True, blank=True)
 
@@ -147,6 +162,28 @@ class EvacuationNotice(models.Model):
 
     def __str__(self):
         return f"{self.title} ({'active' if self.is_active else 'ended'})"
+
+
+class SmsMessage(models.Model):
+    """MOCK SMS: recorded for the demo, never sent through a real provider."""
+
+    body = models.TextField()
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    area_polygon = models.JSONField(null=True, blank=True)
+    skipped_no_phone = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class SmsRecipient(models.Model):
+    message = models.ForeignKey(SmsMessage, on_delete=models.CASCADE, related_name="recipients")
+    household = models.ForeignKey(Household, null=True, on_delete=models.SET_NULL, related_name="+")
+    name = models.CharField(max_length=120, blank=True)
+    phone = models.CharField(max_length=32)
 
 
 class AccountedForMixin(models.Model):

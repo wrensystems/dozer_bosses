@@ -51,7 +51,7 @@ test.each([
 ])("staff sign in with %s controls send notice visibility across reloads", async (role, idLabel, showsNotice) => {
   const login = vi.spyOn(client, "login").mockResolvedValue({
     token: "test-token",
-    user: { username: "admin", is_staff: true },
+    user: { username: "admin", is_staff: true, is_incident_commander: showsNotice },
   });
   try {
     const { unmount } = renderAt("/admin/login");
@@ -61,8 +61,12 @@ test.each([
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
     expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
-    for (const name of ["Requests", "Users", "Announcements", "Documentation"]) {
-      expect(screen.getByRole("link", { name })).toBeInTheDocument();
+    if (showsNotice) expect(screen.getByRole("link", { name: "Send Notice" })).toHaveAttribute("href", "/admin/send-notice");
+    for (const [name, href] of Object.entries({
+      Requests: "/mutual-aid", Users: "/admin", Announcements: "/admin/notices",
+      Documentation: "https://github.com/hackathon-white-crab-70/dozer_bosses#readme",
+    })) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     }
     unmount();
     renderAt("/admin/dashboard");
@@ -72,16 +76,16 @@ test.each([
   }
 });
 
-test("existing staff session without a selected role does not show send notice", () => {
-  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+test("staff who are not incident commanders never see send notice, whatever role they pick", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true, role: "incident" }));
   renderAt("/admin/dashboard");
   expect(screen.queryByRole("link", { name: "Send Notice" })).not.toBeInTheDocument();
 });
 
-test("requests link opens the staff requests page", () => {
+test("sample requests link opens the staff requests page", () => {
   localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
   const { unmount } = renderAt("/admin/dashboard");
-  const link = screen.getByRole("link", { name: "Requests" });
+  const link = screen.getByRole("link", { name: "Sample requests" });
   expect(link).toHaveAttribute("href", "/admin/requests");
   fireEvent.click(link);
   expect(screen.getByRole("heading", { name: "Requests" })).toBeInTheDocument();
@@ -99,7 +103,7 @@ test("requests link opens the staff requests page", () => {
     "Gas", "Transportation", "Medication", "Other",
   ];
   for (const card of cards) {
-    expect(card.querySelectorAll(".request-details > span")).toHaveLength(3);
+    expect(card.querySelectorAll(".request-details-wrapper > span")).toHaveLength(3);
     for (const label of ["Category:", "Location:", "Description:"]) {
       const field = within(card).getByText(label).parentElement;
       expect(field.textContent.slice(label.length).trim()).not.toBe("");
@@ -173,7 +177,7 @@ test("status link opens the staff status page", () => {
     const cards = within(screen.getByRole("main")).getAllByRole("listitem");
     expect(cards.length).toBeGreaterThan(0);
     for (const card of cards) {
-      expect(card.querySelectorAll(".request-details > span")).toHaveLength(3);
+      expect(card.querySelectorAll(".request-details-wrapper > span")).toHaveLength(3);
       for (const label of ["Category:", "Location:", "Description:"]) {
         const field = within(card).getByText(label).parentElement;
         expect(field.textContent.slice(label.length).trim()).not.toBe("");
@@ -195,6 +199,12 @@ test("status link opens the staff status page", () => {
 test.each(["/admin/requests", "/admin/requests/incoming", "/admin/status"])("%s requires staff sign in", (path) => {
   renderAt(path);
   expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
+});
+
+test("non-commanders are redirected away from /admin/send-notice", async () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/send-notice");
+  expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
 });
 
 test("admin role determines the identification fields", () => {
@@ -231,4 +241,11 @@ test("help button is available on any page and opens a closable summary", async 
   expect(dialog.querySelectorAll("li")).toHaveLength(4);
   fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("welcome screen offers only Get started", async () => {
+  renderAt("/welcomeScreen");
+  await screen.findByRole("link", { name: "Get started" });
+  expect(screen.queryByRole("link", { name: /mutual aid/i })).toBeNull();
+  expect(screen.queryByRole("link", { name: /demonstration/i })).toBeNull();
 });

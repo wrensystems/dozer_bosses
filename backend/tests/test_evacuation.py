@@ -1,7 +1,9 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 
+from apps.accounts.permissions import IC_GROUP
 from apps.evacuation.models import EvacuationNotice
 from tests.test_households import auth_client, create_household, resident_client
 
@@ -11,7 +13,10 @@ FORM = {"needs_emergency_services": False, "has_food": True, "has_water": False,
 
 @pytest.fixture
 def admin():
-    return auth_client(get_user_model().objects.create_user("boss", password="x", is_staff=True))
+    """An Incident Commander: issuing and ending notices requires that role."""
+    user = get_user_model().objects.create_user("boss", password="x", is_staff=True)
+    user.groups.add(Group.objects.get_or_create(name=IC_GROUP)[0])
+    return auth_client(user)
 
 
 def test_no_active_notice_by_default():
@@ -59,6 +64,27 @@ def test_resident_response_saved_per_notice_and_updatable(admin):
 def test_response_requires_valid_household_token(admin):
     admin.post("/api/admin/notices/", {"title": "Flood", "reason": "r"}, format="json")
     assert APIClient().put("/api/notices/active/response/", FORM, format="json").status_code == 404
+
+
+def test_stale_check_in_cannot_be_saved_for_a_replacement_notice(admin):
+    resident = resident_client(create_household()["access_token"])
+    original = admin.post("/api/admin/notices/", {"title": "Flood", "reason": "Rising water"}, format="json").data["id"]
+    replacement = admin.post("/api/admin/notices/", {"title": "Wildfire", "reason": "Approaching fire"}, format="json").data["id"]
+    url = "/api/notices/active/response/"
+
+    rejected = resident.put(url, {**FORM, "notice": original}, format="json")
+    assert rejected.status_code == 409
+    assert resident.get(url).data is None
+    accepted = resident.put(url, {**FORM, "notice": replacement}, format="json")
+    assert accepted.status_code == 200
+    assert accepted.data["notice"] == replacement
+
+
+def test_malformed_check_in_still_returns_a_validation_error(admin):
+    resident = resident_client(create_household()["access_token"])
+    admin.post("/api/admin/notices/", {"title": "Flood", "reason": "Rising water"}, format="json")
+    res = resident.put("/api/notices/active/response/", ["notice"], format="json")
+    assert res.status_code == 400
 
 
 def test_admin_sees_responses_with_attention_flags(admin):

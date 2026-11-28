@@ -9,6 +9,9 @@ services:
       DJANGO_SUPERUSER_USERNAME: admin
       DJANGO_SUPERUSER_PASSWORD: admin12345
       DJANGO_SUPERUSER_EMAIL: admin@example.com
+      SEED_JASPER_DEMO: "1"
+      INCIDENT_COMMANDER_USERNAME: ${INCIDENT_COMMANDER_USERNAME:-commander}
+      INCIDENT_COMMANDER_PASSWORD: ${INCIDENT_COMMANDER_PASSWORD:-commander12345}
     volumes:
       - db-data:/data
   frontend:

@@ -1,0 +1,2449 @@
+{
+  "schemaVersion": 1,
+  "crs": "OGC:CRS84",
+  "bounds": [
+    -120.0014,
+    48.9967,
+    -110.0051,
+    60.0005
+  ],
+  "pathBase": "/map-data/",
+  "assets": [
+    {
+      "path": "alberta/base/backdrop.jpg",
+      "url": "/map-data/alberta/base/backdrop.jpg",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "backdrop",
+      "count": null,
+      "bounds": [
+        -130.30337988243988,
+        47.0,
+        -99.69662011756014,
+        61.400000000000006
+      ],
+      "bytes": 790126,
+      "gzipBytes": 712933,
+      "sha256": "91eb9903101583931cae7c36929ab468aaf2f107f50f4ea7884d4ce000e191f3"
+    },
+    {
+      "path": "alberta/base/boundary.geojson",
+      "url": "/map-data/alberta/base/boundary.geojson",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "boundary",
+      "count": 1,
+      "bounds": [
+        -120.0014,
+        48.9967,
+        -110.0051,
+        60.0005
+      ],
+      "bytes": 19585,
+      "gzipBytes": 5975,
+      "sha256": "3a04f8d65cb02aaa4a7db032c6f4315aab0e091f1d0e04ad168dd94e94eac244"
+    },
+    {
+      "path": "alberta/base/catalog.json",
+      "url": "/map-data/alberta/base/catalog.json",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "sourceCatalog",
+      "count": null,
+      "bounds": null,
+      "bytes": 2310,
+      "gzipBytes": 1218,
+      "sha256": "0f0ff5d7b5abb48b666dcedc3ce0b54e1d934fe9b1dc1c40e669449efe24c264"
+    },
+    {
+      "path": "alberta/base/districts.geojson",
+      "url": "/map-data/alberta/base/districts.geojson",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "districts",
+      "count": 79,
+      "bounds": [
+        -120.0014,
+        48.9971,
+        -110.005,
+        60.0005
+      ],
+      "bytes": 175214,
+      "gzipBytes": 45693,
+      "sha256": "6e6d7aee9119f04ad5f097031e1ad198843fa25838bbfe2ed6e6c6bc0861ca30"
+    },
+    {
+      "path": "alberta/base/hydro.geojson",
+      "url": "/map-data/alberta/base/hydro.geojson",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "hydro",
+      "count": 206,
+      "bounds": [
+        -120.0014,
+        48.997600000000006,
+        -110.0051,
+        60.000400000000006
+      ],
+      "bytes": 162138,
+      "gzipBytes": 41035,
+      "sha256": "36fe2d89a66c6ae6570ce44447d6fe06652c8cad354e21e04c208f169bbb33a5"
+    },
+    {
+      "path": "alberta/base/roads.geojson",
+      "url": "/map-data/alberta/base/roads.geojson",
+      "catalog": "alberta/base/catalog.json",
+      "kind": "roads",
+      "count": 396,
+      "bounds": [
+        -120.74260000000001,
+        48.9974,
+        -109.9024,
+        60.2746
+      ],
+      "bytes": 352103,
+      "gzipBytes": 75313,
+      "sha256": "3144a5b5b467faf4f834e8f49fc406f2929f9a114ff29d43037dfc4e1397dd35"
+    },
+    {
+      "path": "alberta/reference/communities.geojson",
+      "url": "/map-data/alberta/reference/communities.geojson",
+      "catalog": "alberta/reference/manifest.json",
+      "kind": "communities",
+      "count": 1653,
+      "bounds": [
+        -119.954167,
+        49.0,
+        -110.005833,
+        59.988638
+      ],
+      "bytes": 436569,
+      "gzipBytes": 40236,
+      "sha256": "c6ff67622f7ce9fda89ad2c3bc7469869602653ca009fe99b99862af253d2911"
+    },
+    {
+      "path": "alberta/reference/healthcare.geojson",
+      "url": "/map-data/alberta/reference/healthcare.geojson",
+      "catalog": "alberta/reference/manifest.json",
+      "kind": "healthcare",
+      "count": 904,
+      "bounds": [
+        -119.119011,
+        49.200973,
+        -110.005912,
+        56.732268
+      ],
+      "bytes": 325055,
+      "gzipBytes": 44282,
+      "sha256": "c454cce59c7690b48a7eb97d8b6d45b6d88fcf9ee03f12d5ae1bf9f402df0fd1"
+    },
+    {
+      "path": "alberta/reference/infrastructure.geojson",
+      "url": "/map-data/alberta/reference/infrastructure.geojson",
+      "catalog": "alberta/reference/manifest.json",
+      "kind": "infrastructure",
+      "count": 10,
+      "bounds": [
+        -118.824557,
+        49.685219,
+        -112.816239,
+        55.180939
+      ],
+      "bytes": 5821,
+      "gzipBytes": 991,
+      "sha256": "f7c32b8af2ef848b6d033d8202c3b58b113a9a5f246e433712d2bf769c38117c"
+    },
+    {
+      "path": "alberta/reference/manifest.json",
+      "url": "/map-data/alberta/reference/manifest.json",
+      "catalog": "alberta/reference/manifest.json",
+      "kind": "sourceCatalog",
+      "count": null,
+      "bounds": null,
+      "bytes": 13066,
+      "gzipBytes": 3524,
+      "sha256": "71c1fe861e37ac84a37da66b8541b48448edf2f5195c82d831e6b6b1311a8b75"
+    },
+    {
+      "path": "alberta/emergency-base/manifest.json",
+      "url": "/map-data/alberta/emergency-base/manifest.json",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "sourceCatalog",
+      "count": null,
+      "bounds": null,
+      "bytes": 21381,
+      "gzipBytes": 8585,
+      "sha256": "3036d4722ba7033a810f4326cf10cce170a2b53d8f2b36d52da496ddc8463a92"
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -110.0051,
+        49.19349,
+        -109.68287,
+        49.97044
+      ],
+      "bytes": 1455,
+      "gzipBytes": 515,
+      "sha256": "0051ba3cbbb7b7466ef3042d18e0719d4279ea732086b0f72a8be625f34325eb",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -110.0052,
+        50.25171,
+        -109.87768,
+        50.97953
+      ],
+      "bytes": 500,
+      "gzipBytes": 276,
+      "sha256": "d32e928464d0186c092386c980d15dadc07fdcb71a74f9c850864ac76d8b791c",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -110.00526,
+        51.27053,
+        -109.98414,
+        51.38973
+      ],
+      "bytes": 525,
+      "gzipBytes": 258,
+      "sha256": "97ba13b7c095f5f40bc400db9fe4ee68c9d97f7c6d6fc758e5990b4a72449852",
+      "ways": 2
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -110.00542,
+        52.11391,
+        -109.63248,
+        52.84616
+      ],
+      "bytes": 1055,
+      "gzipBytes": 434,
+      "sha256": "84b3deaa0806cd0499c1385c7bff21063067282700236c63e3a6440cf0e76950",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -110.00871,
+        53.04444,
+        -109.64683,
+        53.63552
+      ],
+      "bytes": 1257,
+      "gzipBytes": 484,
+      "sha256": "e1d6c82b34daed866108f7eda1ad7bad1739c4b18b097c9bca016de4850fde5f",
+      "ways": 7
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -110.00571,
+        54.32547,
+        -109.77753,
+        54.34062
+      ],
+      "bytes": 472,
+      "gzipBytes": 270,
+      "sha256": "c693902c74d30fd2261cb80a23806c2be3506073f638fbdb6d7c416d0ec74c44",
+      "ways": 1
+    },
+    {
+      "path": "alberta/emergency-base/roads-110w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-110w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -110.00539,
+        56.2822,
+        -109.9713,
+        56.29621
+      ],
+      "bytes": 410,
+      "gzipBytes": 244,
+      "sha256": "6384f587948663d28af2cf759970355c66b5918380bb7ac46706b72b46992381",
+      "ways": 1
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-48n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-48n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -110.21708,
+        48.9721,
+        -110.21514,
+        48.99946
+      ],
+      "bytes": 730,
+      "gzipBytes": 297,
+      "sha256": "7f67adda9c150c28fcc5526a3351278e2e452f30c2198d3f7c25fb073be39948",
+      "ways": 10
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -111.10455,
+        48.99946,
+        -110.00493,
+        50.00363
+      ],
+      "bytes": 36377,
+      "gzipBytes": 9605,
+      "sha256": "baec18d5114a23473484938d2dcf8e7a501853e1a979e372bc95a1e892e51133",
+      "ways": 443
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -111.18176,
+        49.97472,
+        -110.00499,
+        51.41588
+      ],
+      "bytes": 43125,
+      "gzipBytes": 9770,
+      "sha256": "d561d7c016133a0e19736e1743dbd256998ca301e8b7fce642aefc48f7333a38",
+      "ways": 732
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -111.60224,
+        50.93483,
+        -109.99998,
+        52.05656
+      ],
+      "bytes": 8946,
+      "gzipBytes": 2520,
+      "sha256": "d5bb3527c332eb43a7a6aeb9ecceb11d2deb4b6e805c95c7debda45bb55a2ab0",
+      "ways": 81
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -111.10017,
+        51.99093,
+        -110.00487,
+        53.00752
+      ],
+      "bytes": 22859,
+      "gzipBytes": 5895,
+      "sha256": "ed12d8b296e7968d30e3a4155288a3ab5ebaa2d01626732664207bb6e4ebdd17",
+      "ways": 321
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -111.02894,
+        52.84684,
+        -109.78413,
+        54.01334
+      ],
+      "bytes": 50603,
+      "gzipBytes": 11272,
+      "sha256": "e2bd0003101e121c122d419e2beca22b509131b33c8b02f83fe9359cf8274f0a",
+      "ways": 886
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -111.15383,
+        53.91093,
+        -110.00571,
+        55.05929
+      ],
+      "bytes": 33069,
+      "gzipBytes": 8413,
+      "sha256": "9cf1b5f974f46a492bc27d473a6e4a4b8a3470490eccc91150e9ac80195e7470",
+      "ways": 448
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -111.09874,
+        55.01205,
+        -110.33997,
+        56.00941
+      ],
+      "bytes": 13998,
+      "gzipBytes": 4091,
+      "sha256": "1735b8f194b300fb46c554d464688858d7332029c00921100afd3bd804b273a2",
+      "ways": 129
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -111.00689,
+        55.99901,
+        -110.00539,
+        56.43303
+      ],
+      "bytes": 4079,
+      "gzipBytes": 1301,
+      "sha256": "3fbdb4a699b5588fdc968a4b6674ea7776139f93e493d25b81b821631d88709e",
+      "ways": 21
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -111.02546,
+        57.21536,
+        -110.85548,
+        57.28078
+      ],
+      "bytes": 1133,
+      "gzipBytes": 410,
+      "sha256": "db4489b9fe8a5437d0049c945ac0c05b3c4d8af4f2ba2b791c3b99b5521da327",
+      "ways": 14
+    },
+    {
+      "path": "alberta/emergency-base/roads-111w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-111w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -110.95881,
+        58.0422,
+        -110.92829,
+        58.05844
+      ],
+      "bytes": 497,
+      "gzipBytes": 266,
+      "sha256": "9f1874bcd0d5860f3e0747a61ae0bab499ce56e3377269546a318ea62d371e2e",
+      "ways": 2
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-48n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-48n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -111.97361,
+        48.90818,
+        -111.25446,
+        49.02834
+      ],
+      "bytes": 1877,
+      "gzipBytes": 542,
+      "sha256": "81602183d1413d188c86d5cb94d9500679fdc62554d1427f61ce7c36cfb27e77",
+      "ways": 20
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -112.17221,
+        48.99874,
+        -110.91048,
+        49.99049
+      ],
+      "bytes": 16518,
+      "gzipBytes": 4266,
+      "sha256": "c337aa85aa90b96de33b4130fa9cb7d2b5cc94e8bc239be6cfd67ac9e39f8046",
+      "ways": 236
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -112.09749,
+        49.95351,
+        -110.84542,
+        51.27044
+      ],
+      "bytes": 26631,
+      "gzipBytes": 6497,
+      "sha256": "9240aafd4068cc6b8f42001a3951018adc839a0a1b2c67f5f7d528cdc24e5634",
+      "ways": 415
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -112.19124,
+        50.9146,
+        -111.09164,
+        52.19319
+      ],
+      "bytes": 10108,
+      "gzipBytes": 2672,
+      "sha256": "9347579c1e3940a1761b3c01d00877551c28b66b7773c16bf0fcdf71a26afd81",
+      "ways": 120
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -112.0591,
+        51.99745,
+        -110.99543,
+        53.01697
+      ],
+      "bytes": 24100,
+      "gzipBytes": 6205,
+      "sha256": "a15c670896258e51bfc70dbf8a34a186076fdea8bfd0b313a35e67a802be3eff",
+      "ways": 372
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -112.63554,
+        52.79454,
+        -110.86837,
+        53.99874
+      ],
+      "bytes": 27482,
+      "gzipBytes": 7231,
+      "sha256": "4ea2f62c76bfc2dc8f8e108bc295392a50760d40149bf983f26e96a77591b07a",
+      "ways": 340
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -112.02628,
+        53.97682,
+        -110.90538,
+        55.02739
+      ],
+      "bytes": 32390,
+      "gzipBytes": 8710,
+      "sha256": "d5b276590cf502415d946730947941e27807307c0851ddc5dd754ad5444f688e",
+      "ways": 347
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -111.99745,
+        54.97583,
+        -110.94808,
+        55.99833
+      ],
+      "bytes": 22721,
+      "gzipBytes": 6903,
+      "sha256": "657ec2e364a239f89f35036a773cab0ca071bb5699027c38eeceb2672492c21d",
+      "ways": 89
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -112.04674,
+        55.93589,
+        -110.97617,
+        57.02854
+      ],
+      "bytes": 48164,
+      "gzipBytes": 11817,
+      "sha256": "3bd1c97ba55a5841c695660d3f714cb93d822ed66acdc7de6b33a34e2a025745",
+      "ways": 705
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -111.9241,
+        56.98687,
+        -110.95881,
+        58.0422
+      ],
+      "bytes": 21730,
+      "gzipBytes": 6048,
+      "sha256": "78f12e3c1a6ecfd042ddd07dc4877633cfec70bdb54223ef73ddfd54ab6f7634",
+      "ways": 188
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -111.81663,
+        58.05844,
+        -110.92831,
+        58.98432
+      ],
+      "bytes": 10528,
+      "gzipBytes": 3137,
+      "sha256": "9396d64f1d7e3ab0f0d8f2edd9609c232d7b8960e287ec32c14f1f424120e735",
+      "ways": 32
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-59n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-59n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -111.9997,
+        58.95746,
+        -111.42978,
+        60.00549
+      ],
+      "bytes": 5166,
+      "gzipBytes": 1630,
+      "sha256": "7410bd9174b86d87869237e367b6185a6d602dfba0899a1cde0b228b0c9af4e0",
+      "ways": 28
+    },
+    {
+      "path": "alberta/emergency-base/roads-112w-60n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-112w-60n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -111.90039,
+        59.9995,
+        -111.86834,
+        60.00592
+      ],
+      "bytes": 624,
+      "gzipBytes": 284,
+      "sha256": "02cbc3e0cbd2f52a25603e2dc905a1378f085b14c39ee142f0f1d64a5bd502e0",
+      "ways": 3
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-48n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-48n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -112.78871,
+        48.95427,
+        -112.75339,
+        49.0003
+      ],
+      "bytes": 937,
+      "gzipBytes": 343,
+      "sha256": "5f880476d5fae9ec29eb4f6fc299b5ce0075064b77e97d1af92f4c7b7aa0bfef",
+      "ways": 8
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -113.08455,
+        49.0003,
+        -111.84706,
+        50.07707
+      ],
+      "bytes": 109158,
+      "gzipBytes": 25205,
+      "sha256": "59ac0709760ee3ddbcf66d19afd22eb66489734d5991a32fd7407e5cd28231e3",
+      "ways": 1911
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -113.25755,
+        49.9897,
+        -111.99052,
+        51.02625
+      ],
+      "bytes": 17013,
+      "gzipBytes": 4397,
+      "sha256": "73d12bd6e8bfbb48bf89f71bbb8a7e781bda0d1feeacce2a69f9afb0a77c7082",
+      "ways": 241
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -113.07569,
+        50.92141,
+        -112.04432,
+        52.20115
+      ],
+      "bytes": 39478,
+      "gzipBytes": 9956,
+      "sha256": "11d83062c33e5bdc8d573d9cefef719b3852091769e60a493268ec4b7c87ff2c",
+      "ways": 568
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -113.58696,
+        51.96863,
+        -111.95733,
+        53.01812
+      ],
+      "bytes": 30903,
+      "gzipBytes": 7444,
+      "sha256": "9db36a52db61ab883d6d58992130c21c8c7564b290f8df7441d499c65258253b",
+      "ways": 516
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -113.4115,
+        52.90162,
+        -112.00255,
+        54.0031
+      ],
+      "bytes": 43189,
+      "gzipBytes": 10245,
+      "sha256": "cf668d8eba910d05ff2344b9674a03cf255001dccaf4c9e74975039dfee3b612",
+      "ways": 710
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -113.11623,
+        53.89071,
+        -111.96556,
+        55.16544
+      ],
+      "bytes": 26986,
+      "gzipBytes": 7298,
+      "sha256": "3a6298f57fe152f31cd7d729ef60d24418b093043f3c88bb011615796919d91e",
+      "ways": 292
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -113.06106,
+        54.93691,
+        -111.95016,
+        55.95835
+      ],
+      "bytes": 7180,
+      "gzipBytes": 2201,
+      "sha256": "c1fe04c50eb5c14871b54e639cd634254cee4050551068f4bb1b3ecc7f70604e",
+      "ways": 46
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -112.50328,
+        56.78991,
+        -112.03682,
+        57.02173
+      ],
+      "bytes": 2686,
+      "gzipBytes": 920,
+      "sha256": "e2f4025781fd73e5892a78b9fc792f0800f9ba982cdda9357da17598a7feb565",
+      "ways": 12
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -112.90237,
+        57.02173,
+        -112.50328,
+        57.20251
+      ],
+      "bytes": 1618,
+      "gzipBytes": 601,
+      "sha256": "e9b4d4dfbcf0e99663f0c2c7c58bd0872d94fafdb07ac85e16bf6074f60efc1a",
+      "ways": 7
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-59n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-59n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -112.64844,
+        58.98432,
+        -111.81663,
+        60.0
+      ],
+      "bytes": 4285,
+      "gzipBytes": 1368,
+      "sha256": "8c0274b97d3e6071a5fa378cff8b97b51cd94763db8d663c287a2b00d4bf9d40",
+      "ways": 22
+    },
+    {
+      "path": "alberta/emergency-base/roads-113w-60n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-113w-60n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -112.71638,
+        59.99973,
+        -111.90039,
+        60.03484
+      ],
+      "bytes": 674,
+      "gzipBytes": 338,
+      "sha256": "e0ef2adc5835c841aeae2d223f1e4e25fb5ae1c78bf120d204f3e05deaef2ace",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-48n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-48n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -113.66177,
+        48.98052,
+        -113.37809,
+        49.00041
+      ],
+      "bytes": 1250,
+      "gzipBytes": 437,
+      "sha256": "56e10134bedc4e0a81ebbf533187e15c2da2da9100f782d05d70f48e4051f577",
+      "ways": 11
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -114.05335,
+        48.99907,
+        -112.97448,
+        50.00969
+      ],
+      "bytes": 45892,
+      "gzipBytes": 12168,
+      "sha256": "63aba233dfb8929f5ae4d50469e965c8c99b870a89bf2118d17d4f01639fb6f2",
+      "ways": 566
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -114.23215,
+        49.98971,
+        -112.76318,
+        51.03788
+      ],
+      "bytes": 153880,
+      "gzipBytes": 34683,
+      "sha256": "9500de7df6a8210b35e98d658c620e820b53d7e37852a35c8881584dee14e07e",
+      "ways": 2804
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -114.02485,
+        50.97951,
+        -112.98142,
+        51.99881
+      ],
+      "bytes": 211224,
+      "gzipBytes": 44707,
+      "sha256": "1dc3806da39803fde3f41b57527e56f5b7c129bea842c37210d6afa02b14277f",
+      "ways": 4255
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -114.36268,
+        51.96886,
+        -113.00158,
+        53.02521
+      ],
+      "bytes": 172214,
+      "gzipBytes": 38829,
+      "sha256": "00b8cad00642b1bbf5a495a284d037caba8299aa06512929cf9ff248b98eb539",
+      "ways": 3222
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -114.02131,
+        52.95982,
+        -112.83066,
+        54.00814
+      ],
+      "bytes": 983574,
+      "gzipBytes": 229567,
+      "sha256": "f479e9998bc786b41fec00712bf4ed4af0ea528adec977833266fe86810519d2",
+      "ways": 19767
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -114.09138,
+        53.92003,
+        -112.94342,
+        55.0284
+      ],
+      "bytes": 29658,
+      "gzipBytes": 7253,
+      "sha256": "ee76e6442679ad6937e64faeba1e4e636efb56153a53aa77b742038682c7a0b1",
+      "ways": 466
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -114.05991,
+        54.72844,
+        -112.96397,
+        56.00526
+      ],
+      "bytes": 37947,
+      "gzipBytes": 10446,
+      "sha256": "d63e3738fe9770229943bf0534f7e1cb4d05a47b0e567303a19f863b53733515",
+      "ways": 442
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -114.02341,
+        55.93493,
+        -113.10994,
+        56.98532
+      ],
+      "bytes": 11305,
+      "gzipBytes": 3372,
+      "sha256": "bc5408273481ddde73dbe87abc38e88950ccf73f08d927051eea577b5f51565b",
+      "ways": 81
+    },
+    {
+      "path": "alberta/emergency-base/roads-114w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-114w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -114.00208,
+        58.69841,
+        -113.86839,
+        58.7136
+      ],
+      "bytes": 705,
+      "gzipBytes": 305,
+      "sha256": "cd80b2e2252648a645da86be13b5a27b112b4ca89d6520facfa66b82c8d5cfde",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-49n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-49n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -114.73321,
+        49.02125,
+        -113.75488,
+        50.02887
+      ],
+      "bytes": 49937,
+      "gzipBytes": 13979,
+      "sha256": "47a18a78a6c529079975ede01c70a30e41a093ac85d0eb00409caff4a42eb9ce",
+      "ways": 368
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -115.0,
+        49.94956,
+        -113.82797,
+        51.00172
+      ],
+      "bytes": 231137,
+      "gzipBytes": 53382,
+      "sha256": "ae2f0cb5cc22df1944234f055a1afc7293022fdb9fac2921a5b037af386c2761",
+      "ways": 4073
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -115.02934,
+        50.99351,
+        -113.80795,
+        52.01358
+      ],
+      "bytes": 550504,
+      "gzipBytes": 129131,
+      "sha256": "4888c553803885916d5762bd419ba5550a480529fd11f22b075f6698028a9ebf",
+      "ways": 10693
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -115.05717,
+        51.99665,
+        -113.9568,
+        53.0
+      ],
+      "bytes": 58812,
+      "gzipBytes": 14278,
+      "sha256": "c99606343cfe9e2b37870d2fe060d6b0b86a735375c3da369ebdfd136a24a2b3",
+      "ways": 955
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -115.00433,
+        52.84389,
+        -113.8298,
+        54.04874
+      ],
+      "bytes": 86084,
+      "gzipBytes": 20751,
+      "sha256": "afe3fb95706a0cb78c813b57a93ae2b50029ff31d39fc9e92f0ff956f10f1493",
+      "ways": 1409
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -115.13886,
+        53.94852,
+        -113.851,
+        55.02043
+      ],
+      "bytes": 20034,
+      "gzipBytes": 5181,
+      "sha256": "5e4f55e5b6936ef7210d96c0ece2b51668c85d89af5d59ef36bbb820a5a787bc",
+      "ways": 267
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -115.00539,
+        55.01517,
+        -113.99232,
+        55.99377
+      ],
+      "bytes": 41112,
+      "gzipBytes": 11144,
+      "sha256": "f89cdd8501516776eaf717b7ab139e6873c88a9646b65e2c550608a902350230",
+      "ways": 501
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -114.98213,
+        55.95606,
+        -113.91819,
+        57.0097
+      ],
+      "bytes": 18405,
+      "gzipBytes": 5316,
+      "sha256": "d333d4976867c296608d00bd0af391bcc6651f555f41abe6c5962f803258d1ec",
+      "ways": 120
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -115.07719,
+        56.9323,
+        -114.38994,
+        57.34831
+      ],
+      "bytes": 6439,
+      "gzipBytes": 1992,
+      "sha256": "9bed8368a71573e9ff3b57bdfee79ebb550a560fc0a41d41ce707afe58c54da6",
+      "ways": 11
+    },
+    {
+      "path": "alberta/emergency-base/roads-115w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-115w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -115.15623,
+        58.47036,
+        -114.00208,
+        58.69841
+      ],
+      "bytes": 1884,
+      "gzipBytes": 628,
+      "sha256": "1eb6bdff6780b338956485af8ec6f06d28a4573760e5d5a9ccc00cb100586d6b",
+      "ways": 15
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-50n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-50n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -115.37327,
+        50.60694,
+        -115.0,
+        51.02877
+      ],
+      "bytes": 9380,
+      "gzipBytes": 2762,
+      "sha256": "9df0587bf6649d516940a79e44e5b795a4b643530d9edde9376b1806426fbaf8",
+      "ways": 37
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -116.00382,
+        50.99913,
+        -114.95003,
+        52.00958
+      ],
+      "bytes": 68554,
+      "gzipBytes": 18115,
+      "sha256": "c29e7a5cc72f88a8e8f0ff11a140ba9893fbd9bc78ea333bedf3222316035d2b",
+      "ways": 739
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -116.00377,
+        51.98409,
+        -114.85835,
+        53.0721
+      ],
+      "bytes": 77334,
+      "gzipBytes": 21726,
+      "sha256": "2629e80b9dbfa8898657936d6a0d24925368b01fe13de0e2081f827560d7639f",
+      "ways": 834
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -116.1077,
+        52.99436,
+        -114.97826,
+        54.03251
+      ],
+      "bytes": 72609,
+      "gzipBytes": 19742,
+      "sha256": "df33df7e1e5ef2cef1a6051f0ea095df917652a652b7dd531d429cc3ce013a12",
+      "ways": 840
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -116.01727,
+        53.96256,
+        -114.82624,
+        55.13915
+      ],
+      "bytes": 90877,
+      "gzipBytes": 25034,
+      "sha256": "71c085f7d0bc8777c90ad188461e4a21ef5a558cd52657a16f1a721aa17af39f",
+      "ways": 1139
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -116.23207,
+        54.99843,
+        -114.89243,
+        56.04638
+      ],
+      "bytes": 52418,
+      "gzipBytes": 13961,
+      "sha256": "df750d3478c19ce520498e750303597d0dbef06fe49dec9f83a77c947d4ce14c",
+      "ways": 662
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -116.08192,
+        55.97561,
+        -114.85362,
+        56.93425
+      ],
+      "bytes": 38692,
+      "gzipBytes": 10682,
+      "sha256": "243147c12419171dac94ec20d604b3306c2a1999f787102c8669812190bcc05a",
+      "ways": 393
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -115.42058,
+        56.92972,
+        -115.04664,
+        57.90701
+      ],
+      "bytes": 5444,
+      "gzipBytes": 1700,
+      "sha256": "a0b8b58b333f279dba5192341fa1d1b5532e7f980e444d6ae57c8bb1cc723b6b",
+      "ways": 33
+    },
+    {
+      "path": "alberta/emergency-base/roads-116w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-116w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -116.14409,
+        57.87929,
+        -115.1477,
+        58.59038
+      ],
+      "bytes": 4355,
+      "gzipBytes": 1362,
+      "sha256": "c59918ae1884941fc0119620b0dac5c2f3fde36c0309f2222b501eb0786301a0",
+      "ways": 38
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-51n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-51n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -116.8681,
+        51.18613,
+        -116.00154,
+        52.04526
+      ],
+      "bytes": 15917,
+      "gzipBytes": 4338,
+      "sha256": "97e0a60c04e01675317da4c7406bdae370563c4ac0aa88d897578715f99f743a",
+      "ways": 178
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.00289,
+        52.00002,
+        -115.97049,
+        53.00236
+      ],
+      "bytes": 42346,
+      "gzipBytes": 12367,
+      "sha256": "740c453ab0c348791e9409500fc1ef075b4956a8f45acd0bf6f4d7073736af5f",
+      "ways": 240
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -117.16196,
+        52.98726,
+        -115.90909,
+        54.01773
+      ],
+      "bytes": 110768,
+      "gzipBytes": 31667,
+      "sha256": "3db80d1776a6c8bf5975bd905c865a9324a421cf2da4cadb8f6cfcefbbc76b5a",
+      "ways": 941
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.16986,
+        53.99748,
+        -115.78824,
+        54.98316
+      ],
+      "bytes": 35542,
+      "gzipBytes": 10077,
+      "sha256": "ff75a74f717223fd43e0eaa6453728d2392ff5937103fb6e882d4ec7ad0b2ff3",
+      "ways": 310
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.13792,
+        54.98316,
+        -115.94911,
+        56.01268
+      ],
+      "bytes": 21327,
+      "gzipBytes": 5684,
+      "sha256": "4b7afca6f7b2bd2af02d384a9129ff56c9bc3a512593c5b558a75d561275ea3b",
+      "ways": 270
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -117.07503,
+        56.01268,
+        -115.75554,
+        56.89201
+      ],
+      "bytes": 22304,
+      "gzipBytes": 6103,
+      "sha256": "62ef5a64b3ef0b27fd64aaaf0635189fce165f2d35422b990626f42c6902efa6",
+      "ways": 243
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.01495,
+        58.01945,
+        -115.99006,
+        58.51865
+      ],
+      "bytes": 7100,
+      "gzipBytes": 1765,
+      "sha256": "4013c8c57fde61a0d989e22593442260dbb28781a93dd5aa98123c3e1d28c751",
+      "ways": 117
+    },
+    {
+      "path": "alberta/emergency-base/roads-117w-60n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-117w-60n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -116.98289,
+        59.99966,
+        -116.81673,
+        60.06716
+      ],
+      "bytes": 574,
+      "gzipBytes": 304,
+      "sha256": "aecb836e3e81828fb3e9c2a7539439093be3f310a502b25a7766f5f634bde317",
+      "ways": 1
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -118.03988,
+        52.14751,
+        -116.98225,
+        52.99937
+      ],
+      "bytes": 15999,
+      "gzipBytes": 4535,
+      "sha256": "cfe98a1c2241c9e48f42e11a47f91f5c47579f6a35a3f280d4de20a200bb1c2d",
+      "ways": 152
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -118.00275,
+        52.99891,
+        -116.95789,
+        54.00134
+      ],
+      "bytes": 97933,
+      "gzipBytes": 27747,
+      "sha256": "aa4108ad780fd00a72c38f3a242332ab2441bdf1553d2faa2391f6f6a6345258",
+      "ways": 809
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.99751,
+        53.99639,
+        -116.59097,
+        55.03223
+      ],
+      "bytes": 17556,
+      "gzipBytes": 5194,
+      "sha256": "4a1b4d01c7808e40d38dea05cd46c2620035c101628674aff1c873360af39e6e",
+      "ways": 89
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -118.02773,
+        54.99601,
+        -116.98265,
+        56.04338
+      ],
+      "bytes": 15414,
+      "gzipBytes": 3899,
+      "sha256": "e586a641a8bd3c9cb16305bea702a73e7af7cfdc10bfbfb3cb2cd3daee68f958",
+      "ways": 223
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 5,
+      "bounds": [
+        -118.01703,
+        55.94152,
+        -117.00263,
+        57.00262
+      ],
+      "bytes": 38800,
+      "gzipBytes": 9384,
+      "sha256": "49ac19412f4155f909f5f199f94ccf62e0e53794b2751f0adb738bb2bfa444c9",
+      "ways": 614
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -117.99226,
+        56.92303,
+        -116.95678,
+        58.02092
+      ],
+      "bytes": 8893,
+      "gzipBytes": 2454,
+      "sha256": "d1a7c19423982277b0caefd72f641c489beed8e1d2b9d43249ef83b2236af05f",
+      "ways": 105
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -117.91392,
+        57.99767,
+        -117.01495,
+        58.99615
+      ],
+      "bytes": 5809,
+      "gzipBytes": 1552,
+      "sha256": "37a9dec810453498709019db3bcfb6cb02d051c65e045998f482a8602f017a60",
+      "ways": 75
+    },
+    {
+      "path": "alberta/emergency-base/roads-118w-59n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-118w-59n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -117.93027,
+        58.99615,
+        -116.98289,
+        59.99966
+      ],
+      "bytes": 4951,
+      "gzipBytes": 1468,
+      "sha256": "6cc36a940b9de722eafada3180d26aee66fed3edda5413ec97ecfe6e1cb60907",
+      "ways": 54
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-52n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-52n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -118.45854,
+        52.76171,
+        -117.9876,
+        53.00488
+      ],
+      "bytes": 12121,
+      "gzipBytes": 3039,
+      "sha256": "b08696cff5799c98abb9f6b10269f190f125f30422ca5858301a2e163b6bbe5f",
+      "ways": 148
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -118.97963,
+        53.00488,
+        -117.92093,
+        53.98486
+      ],
+      "bytes": 8351,
+      "gzipBytes": 2514,
+      "sha256": "ccc2caf3d550a15162e619e6b653329da196e1189103923c6ee3b56bad69907b",
+      "ways": 44
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -119.01071,
+        53.98486,
+        -117.86183,
+        55.13898
+      ],
+      "bytes": 18626,
+      "gzipBytes": 5788,
+      "sha256": "9d11857b3c2f5d822b252ec1295d2be046c1695ff8c3e60574b5897c2a3a9630",
+      "ways": 24
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -119.12298,
+        55.01003,
+        -117.62529,
+        55.99952
+      ],
+      "bytes": 83911,
+      "gzipBytes": 17990,
+      "sha256": "616deaafa413f66328c5a14ea0d6357521657a5f231a7aec1af4ba0b695a2933",
+      "ways": 1537
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -119.00263,
+        55.99952,
+        -117.98977,
+        56.77037
+      ],
+      "bytes": 25305,
+      "gzipBytes": 6660,
+      "sha256": "bfad445fed50a0762bf4a1efed86dc5cd2210639beec3de0fbaa118109b36cfe",
+      "ways": 284
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -118.96616,
+        57.16613,
+        -117.99226,
+        57.4002
+      ],
+      "bytes": 5099,
+      "gzipBytes": 1564,
+      "sha256": "6b27f91a216aa96d22ce31d9ebc30df123868f37215cfbb3f50876d98ebecf1d",
+      "ways": 36
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -119.04332,
+        58.23527,
+        -117.91392,
+        58.99699
+      ],
+      "bytes": 17394,
+      "gzipBytes": 4642,
+      "sha256": "7c513b66bab004fbc06b860fbc1e374781c434705d083df2aa79fa8015eb3bb2",
+      "ways": 241
+    },
+    {
+      "path": "alberta/emergency-base/roads-119w-59n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-119w-59n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -118.99406,
+        58.99699,
+        -117.93027,
+        59.27925
+      ],
+      "bytes": 12690,
+      "gzipBytes": 3331,
+      "sha256": "7d1c7ae39632543d81a3bfea5b07f3ea4a92169805ff0f6f78df00ed1e044e13",
+      "ways": 199
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-53n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-53n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -119.17676,
+        53.87115,
+        -118.97963,
+        54.06641
+      ],
+      "bytes": 3634,
+      "gzipBytes": 1096,
+      "sha256": "85df3b59ec1bb94093a8065d9e6d546ac2b754d3c3f97b7718f540c70d524edd",
+      "ways": 24
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -119.52621,
+        54.06641,
+        -118.94126,
+        55.02521
+      ],
+      "bytes": 1230,
+      "gzipBytes": 430,
+      "sha256": "3fd9a7b8a9193cc842fe68811009295b0c55dbc7d53d560a19bcae4c68047ab0",
+      "ways": 6
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 4,
+      "bounds": [
+        -120.00136,
+        54.99712,
+        -118.93137,
+        55.95618
+      ],
+      "bytes": 19351,
+      "gzipBytes": 4837,
+      "sha256": "232b7c78dcb446e4dd873b4228244a4dfe605cafabd69269ae04f51aee6c557d",
+      "ways": 285
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -120.00135,
+        55.92708,
+        -118.95875,
+        56.66914
+      ],
+      "bytes": 12456,
+      "gzipBytes": 3250,
+      "sha256": "2ab03133f4db420d8e57d196cb759b1e812fbbf3c3a35d09bc496a5797522c37",
+      "ways": 167
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-57n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-57n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -119.92802,
+        57.30881,
+        -118.96616,
+        57.39188
+      ],
+      "bytes": 3451,
+      "gzipBytes": 1100,
+      "sha256": "45d322bbaf16ff4869232dc9b34b83e693b9cd0824580ad8fe06d4113d5a794d",
+      "ways": 19
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -120.00267,
+        58.25713,
+        -118.83451,
+        58.97491
+      ],
+      "bytes": 16718,
+      "gzipBytes": 4414,
+      "sha256": "ea697f31ef7699b17ff57d1d9d1c5319ae28c8df05112052a2458b79d24fd441",
+      "ways": 231
+    },
+    {
+      "path": "alberta/emergency-base/roads-120w-59n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-120w-59n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -119.37965,
+        59.03586,
+        -118.95884,
+        59.40013
+      ],
+      "bytes": 5919,
+      "gzipBytes": 1752,
+      "sha256": "62e6e1b72ed3de44df91b9d46cb03e40117c18ed9f8cf7fdeead5590a2d77dc2",
+      "ways": 54
+    },
+    {
+      "path": "alberta/emergency-base/roads-121w-54n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-121w-54n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -120.11094,
+        54.96899,
+        -119.99999,
+        54.99712
+      ],
+      "bytes": 863,
+      "gzipBytes": 381,
+      "sha256": "27ca00520c4074e3a09cd6cb16d7d14b8480033f0a0f97ea029a7b478c989610",
+      "ways": 1
+    },
+    {
+      "path": "alberta/emergency-base/roads-121w-55n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-121w-55n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 3,
+      "bounds": [
+        -120.10558,
+        55.25742,
+        -120.0005,
+        55.77718
+      ],
+      "bytes": 969,
+      "gzipBytes": 357,
+      "sha256": "7bbdc1d1d7a0f6c1d1e46d59865c80f86696771d48f742a40773eb922b3bf5bd",
+      "ways": 3
+    },
+    {
+      "path": "alberta/emergency-base/roads-121w-56n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-121w-56n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 2,
+      "bounds": [
+        -120.0307,
+        56.18826,
+        -119.95174,
+        56.31925
+      ],
+      "bytes": 606,
+      "gzipBytes": 276,
+      "sha256": "59ead1f52d0bad85a66a80c3a71f5af39032878b060ad3b0ada9aeba02dbaa99",
+      "ways": 4
+    },
+    {
+      "path": "alberta/emergency-base/roads-121w-58n.geojson",
+      "url": "/map-data/alberta/emergency-base/roads-121w-58n.geojson",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "localArterials",
+      "count": 1,
+      "bounds": [
+        -120.11158,
+        58.40837,
+        -119.86873,
+        58.64579
+      ],
+      "bytes": 762,
+      "gzipBytes": 348,
+      "sha256": "dfea5e94f1c3ce598887d763e4f79c3c3813a898c2a6ebf0e616d32d5b5df879",
+      "ways": 3
+    },
+    {
+      "path": "alberta/emergency-base/terrain.jpg",
+      "url": "/map-data/alberta/emergency-base/terrain.jpg",
+      "catalog": "alberta/emergency-base/manifest.json",
+      "kind": "emergencyTerrain",
+      "count": null,
+      "bounds": [
+        -140.13718432264537,
+        45.80205043945169,
+        -89.83152841195215,
+        63.0043425507813
+      ],
+      "bytes": 372091,
+      "gzipBytes": 364758,
+      "sha256": "b9c1f724c98379ef75f1e2adfa5b48ff4741773dcd6f710504aab9c462a2c638"
+    },
+    {
+      "path": "alberta/research/catalog.json",
+      "url": "/map-data/alberta/research/catalog.json",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "sourceCatalog",
+      "count": null,
+      "bounds": null,
+      "bytes": 10757,
+      "gzipBytes": 3671,
+      "sha256": "7fb40173d9569e3118d9c8b3acd31fb10b4fe80549d1bc135fc0b1a102dcde85"
+    },
+    {
+      "path": "alberta/research/communities.geojson",
+      "url": "/map-data/alberta/research/communities.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "researchPlaces",
+      "count": 43,
+      "bounds": [
+        -119.40028,
+        51.04583,
+        -110.16667,
+        58.71444
+      ],
+      "bytes": 17464,
+      "gzipBytes": 2167,
+      "sha256": "964c93d1fb0bf3874bcbe242e5724db7cfe6ba13f9b6f31894bee830c7392b0b"
+    },
+    {
+      "path": "alberta/research/context.json",
+      "url": "/map-data/alberta/research/context.json",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalResearch",
+      "count": 4,
+      "bounds": null,
+      "bytes": 11234,
+      "gzipBytes": 2433,
+      "sha256": "4daa9fcd072ac133f42bc3d7478fc3be67ed110a57f8bfedfb9e9dbb8594382f"
+    },
+    {
+      "path": "alberta/research/fires-2021.geojson",
+      "url": "/map-data/alberta/research/fires-2021.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalFires",
+      "count": 1342,
+      "bounds": [
+        -119.997799,
+        49.358783,
+        -110.156217,
+        59.9874
+      ],
+      "bytes": 403426,
+      "gzipBytes": 31691,
+      "sha256": "6119011c940e43db28eecd16a58cac9e20eb5d5103605932d8527cf95716a67b",
+      "year": 2021
+    },
+    {
+      "path": "alberta/research/fires-2022.geojson",
+      "url": "/map-data/alberta/research/fires-2022.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalFires",
+      "count": 1276,
+      "bounds": [
+        -119.999983,
+        49.474917,
+        -110.019883,
+        59.978167
+      ],
+      "bytes": 383171,
+      "gzipBytes": 29959,
+      "sha256": "70c98454790e81acb06c033f0eccdeb67f3470557346f931cd2631736a3da569",
+      "year": 2022
+    },
+    {
+      "path": "alberta/research/fires-2023.geojson",
+      "url": "/map-data/alberta/research/fires-2023.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalFires",
+      "count": 1132,
+      "bounds": [
+        -119.999617,
+        49.428233,
+        -110.114417,
+        59.993917
+      ],
+      "bytes": 340510,
+      "gzipBytes": 27409,
+      "sha256": "c75c81663dd5f1b706535233bc4a9be328328e0e8beff06a7d787132b57e54f0",
+      "year": 2023
+    },
+    {
+      "path": "alberta/research/fires-2024.geojson",
+      "url": "/map-data/alberta/research/fires-2024.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalFires",
+      "count": 1230,
+      "bounds": [
+        -119.999983,
+        49.389743,
+        -110.083083,
+        59.979362
+      ],
+      "bytes": 369779,
+      "gzipBytes": 29358,
+      "sha256": "61dbe63dd5d6181fcb9df5b8e44893da26f43b19a4a0bb6abe2c3533d08933e0",
+      "year": 2024
+    },
+    {
+      "path": "alberta/research/fires-2025.geojson",
+      "url": "/map-data/alberta/research/fires-2025.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalFires",
+      "count": 1277,
+      "bounds": [
+        -119.946717,
+        49.486683,
+        -110.08455,
+        59.969783
+      ],
+      "bytes": 384358,
+      "gzipBytes": 31036,
+      "sha256": "358945eff8b54ff9664c192b497943589334e7fcb8ea5445d97516464fa5cc43",
+      "year": 2025
+    },
+    {
+      "path": "alberta/research/perimeters-2023.geojson",
+      "url": "/map-data/alberta/research/perimeters-2023.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalPerimeters",
+      "count": 263,
+      "bounds": [
+        -120.0014,
+        51.30892,
+        -110.00583,
+        60.00015
+      ],
+      "bytes": 4274695,
+      "gzipBytes": 1148452,
+      "sha256": "a71d67e8b25114e252c5cf7445e02a7e0ff94fbaee1aca985a60e5b11e0ad0c8",
+      "year": 2023
+    },
+    {
+      "path": "alberta/research/perimeters-2024.geojson",
+      "url": "/map-data/alberta/research/perimeters-2024.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalPerimeters",
+      "count": 169,
+      "bounds": [
+        -119.81235,
+        50.89818,
+        -110.06485,
+        58.17911
+      ],
+      "bytes": 720328,
+      "gzipBytes": 188536,
+      "sha256": "02344f34a2014014124b1df48a8b2f54a9a97e6bb021278565e29e287e40b629",
+      "year": 2024
+    },
+    {
+      "path": "alberta/research/perimeters-2025.geojson",
+      "url": "/map-data/alberta/research/perimeters-2025.geojson",
+      "catalog": "alberta/research/catalog.json",
+      "kind": "historicalPerimeters",
+      "count": 110,
+      "bounds": [
+        -116.88947,
+        52.66104,
+        -112.00648,
+        58.59353
+      ],
+      "bytes": 687209,
+      "gzipBytes": 183077,
+      "sha256": "0074efb2f4693b893381c88ba53f2e9f2fdad696ffac18e04e8144494cc2824c",
+      "year": 2025
+    },
+    {
+      "path": "fort-mcmurray/aid.geojson",
+      "url": "/map-data/fort-mcmurray/aid.geojson",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "Simulated",
+      "count": 2,
+      "bounds": [
+        -111.4,
+        56.48,
+        -111.08,
+        56.67
+      ],
+      "bytes": 782,
+      "gzipBytes": 322,
+      "sha256": "2a54f46c53767e0febb7f534cdb74fee024b5e54e84bc215ef26f83033636070"
+    },
+    {
+      "path": "fort-mcmurray/basemap.jpg",
+      "url": "/map-data/fort-mcmurray/basemap.jpg",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "scenarioBackdrop",
+      "count": null,
+      "bounds": [
+        -112.3382161,
+        56.25,
+        -110.5117839,
+        57.35
+      ],
+      "bytes": 1200921,
+      "gzipBytes": 1200967,
+      "sha256": "597616ccd31092f3c2876edc073a9a731ef401f8c0db6df180be40215bca3543"
+    },
+    {
+      "path": "fort-mcmurray/communities.geojson",
+      "url": "/map-data/fort-mcmurray/communities.geojson",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "Reference",
+      "count": 5,
+      "bounds": [
+        -111.5997222,
+        56.4486111,
+        -111.0352778,
+        57.1811111
+      ],
+      "bytes": 1492,
+      "gzipBytes": 412,
+      "sha256": "9cc0dc5791689c2932da7a4596053a60fab3a7856bac108dcbe31de22a9c6c02"
+    },
+    {
+      "path": "fort-mcmurray/fires.geojson",
+      "url": "/map-data/fort-mcmurray/fires.geojson",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "Historical · 2024",
+      "count": 1,
+      "bounds": [
+        -111.7973,
+        56.4656,
+        -111.3913,
+        56.6268
+      ],
+      "bytes": 9623,
+      "gzipBytes": 2639,
+      "sha256": "6d5171a2edd157f039279c16a1ba2bc106531beda2a7ef8bd7f8880db13ee889"
+    },
+    {
+      "path": "fort-mcmurray/manifest.json",
+      "url": "/map-data/fort-mcmurray/manifest.json",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "sourceCatalog",
+      "count": null,
+      "bounds": null,
+      "bytes": 2594,
+      "gzipBytes": 945,
+      "sha256": "ba3fd1341ed35727fe2f203a3af3cdd7d536d80003c9b9b3f9a754f3351443cc"
+    },
+    {
+      "path": "fort-mcmurray/resources.geojson",
+      "url": "/map-data/fort-mcmurray/resources.geojson",
+      "catalog": "fort-mcmurray/manifest.json",
+      "kind": "Simulated",
+      "count": 6,
+      "bounds": [
+        -111.625,
+        56.459,
+        -111.005,
+        57.191
+      ],
+      "bytes": 1930,
+      "gzipBytes": 472,
+      "sha256": "1385b76f9e1d486b7b32a3c89c853c6fac45d9a2941efd6f4ae8281394735df4"
+    }
+  ],
+  "packs": {
+    "essentials": {
+      "assets": [
+        "alberta/base/backdrop.jpg",
+        "alberta/base/boundary.geojson",
+        "alberta/base/catalog.json",
+        "alberta/base/districts.geojson",
+        "alberta/base/hydro.geojson",
+        "alberta/base/roads.geojson",
+        "alberta/reference/communities.geojson",
+        "alberta/reference/healthcare.geojson",
+        "alberta/reference/infrastructure.geojson",
+        "alberta/reference/manifest.json",
+        "alberta/emergency-base/manifest.json",
+        "alberta/emergency-base/terrain.jpg"
+      ],
+      "bytes": 2675459,
+      "gzipBytes": 1344543
+    },
+    "full": {
+      "assets": [
+        "alberta/base/backdrop.jpg",
+        "alberta/base/boundary.geojson",
+        "alberta/base/catalog.json",
+        "alberta/base/districts.geojson",
+        "alberta/base/hydro.geojson",
+        "alberta/base/roads.geojson",
+        "alberta/reference/communities.geojson",
+        "alberta/reference/healthcare.geojson",
+        "alberta/reference/infrastructure.geojson",
+        "alberta/reference/manifest.json",
+        "alberta/emergency-base/manifest.json",
+        "alberta/emergency-base/roads-110w-49n.geojson",
+        "alberta/emergency-base/roads-110w-50n.geojson",
+        "alberta/emergency-base/roads-110w-51n.geojson",
+        "alberta/emergency-base/roads-110w-52n.geojson",
+        "alberta/emergency-base/roads-110w-53n.geojson",
+        "alberta/emergency-base/roads-110w-54n.geojson",
+        "alberta/emergency-base/roads-110w-56n.geojson",
+        "alberta/emergency-base/roads-111w-48n.geojson",
+        "alberta/emergency-base/roads-111w-49n.geojson",
+        "alberta/emergency-base/roads-111w-50n.geojson",
+        "alberta/emergency-base/roads-111w-51n.geojson",
+        "alberta/emergency-base/roads-111w-52n.geojson",
+        "alberta/emergency-base/roads-111w-53n.geojson",
+        "alberta/emergency-base/roads-111w-54n.geojson",
+        "alberta/emergency-base/roads-111w-55n.geojson",
+        "alberta/emergency-base/roads-111w-56n.geojson",
+        "alberta/emergency-base/roads-111w-57n.geojson",
+        "alberta/emergency-base/roads-111w-58n.geojson",
+        "alberta/emergency-base/roads-112w-48n.geojson",
+        "alberta/emergency-base/roads-112w-49n.geojson",
+        "alberta/emergency-base/roads-112w-50n.geojson",
+        "alberta/emergency-base/roads-112w-51n.geojson",
+        "alberta/emergency-base/roads-112w-52n.geojson",
+        "alberta/emergency-base/roads-112w-53n.geojson",
+        "alberta/emergency-base/roads-112w-54n.geojson",
+        "alberta/emergency-base/roads-112w-55n.geojson",
+        "alberta/emergency-base/roads-112w-56n.geojson",
+        "alberta/emergency-base/roads-112w-57n.geojson",
+        "alberta/emergency-base/roads-112w-58n.geojson",
+        "alberta/emergency-base/roads-112w-59n.geojson",
+        "alberta/emergency-base/roads-112w-60n.geojson",
+        "alberta/emergency-base/roads-113w-48n.geojson",
+        "alberta/emergency-base/roads-113w-49n.geojson",
+        "alberta/emergency-base/roads-113w-50n.geojson",
+        "alberta/emergency-base/roads-113w-51n.geojson",
+        "alberta/emergency-base/roads-113w-52n.geojson",
+        "alberta/emergency-base/roads-113w-53n.geojson",
+        "alberta/emergency-base/roads-113w-54n.geojson",
+        "alberta/emergency-base/roads-113w-55n.geojson",
+        "alberta/emergency-base/roads-113w-56n.geojson",
+        "alberta/emergency-base/roads-113w-57n.geojson",
+        "alberta/emergency-base/roads-113w-59n.geojson",
+        "alberta/emergency-base/roads-113w-60n.geojson",
+        "alberta/emergency-base/roads-114w-48n.geojson",
+        "alberta/emergency-base/roads-114w-49n.geojson",
+        "alberta/emergency-base/roads-114w-50n.geojson",
+        "alberta/emergency-base/roads-114w-51n.geojson",
+        "alberta/emergency-base/roads-114w-52n.geojson",
+        "alberta/emergency-base/roads-114w-53n.geojson",
+        "alberta/emergency-base/roads-114w-54n.geojson",
+        "alberta/emergency-base/roads-114w-55n.geojson",
+        "alberta/emergency-base/roads-114w-56n.geojson",
+        "alberta/emergency-base/roads-114w-58n.geojson",
+        "alberta/emergency-base/roads-115w-49n.geojson",
+        "alberta/emergency-base/roads-115w-50n.geojson",
+        "alberta/emergency-base/roads-115w-51n.geojson",
+        "alberta/emergency-base/roads-115w-52n.geojson",
+        "alberta/emergency-base/roads-115w-53n.geojson",
+        "alberta/emergency-base/roads-115w-54n.geojson",
+        "alberta/emergency-base/roads-115w-55n.geojson",
+        "alberta/emergency-base/roads-115w-56n.geojson",
+        "alberta/emergency-base/roads-115w-57n.geojson",
+        "alberta/emergency-base/roads-115w-58n.geojson",
+        "alberta/emergency-base/roads-116w-50n.geojson",
+        "alberta/emergency-base/roads-116w-51n.geojson",
+        "alberta/emergency-base/roads-116w-52n.geojson",
+        "alberta/emergency-base/roads-116w-53n.geojson",
+        "alberta/emergency-base/roads-116w-54n.geojson",
+        "alberta/emergency-base/roads-116w-55n.geojson",
+        "alberta/emergency-base/roads-116w-56n.geojson",
+        "alberta/emergency-base/roads-116w-57n.geojson",
+        "alberta/emergency-base/roads-116w-58n.geojson",
+        "alberta/emergency-base/roads-117w-51n.geojson",
+        "alberta/emergency-base/roads-117w-52n.geojson",
+        "alberta/emergency-base/roads-117w-53n.geojson",
+        "alberta/emergency-base/roads-117w-54n.geojson",
+        "alberta/emergency-base/roads-117w-55n.geojson",
+        "alberta/emergency-base/roads-117w-56n.geojson",
+        "alberta/emergency-base/roads-117w-58n.geojson",
+        "alberta/emergency-base/roads-117w-60n.geojson",
+        "alberta/emergency-base/roads-118w-52n.geojson",
+        "alberta/emergency-base/roads-118w-53n.geojson",
+        "alberta/emergency-base/roads-118w-54n.geojson",
+        "alberta/emergency-base/roads-118w-55n.geojson",
+        "alberta/emergency-base/roads-118w-56n.geojson",
+        "alberta/emergency-base/roads-118w-57n.geojson",
+        "alberta/emergency-base/roads-118w-58n.geojson",
+        "alberta/emergency-base/roads-118w-59n.geojson",
+        "alberta/emergency-base/roads-119w-52n.geojson",
+        "alberta/emergency-base/roads-119w-53n.geojson",
+        "alberta/emergency-base/roads-119w-54n.geojson",
+        "alberta/emergency-base/roads-119w-55n.geojson",
+        "alberta/emergency-base/roads-119w-56n.geojson",
+        "alberta/emergency-base/roads-119w-57n.geojson",
+        "alberta/emergency-base/roads-119w-58n.geojson",
+        "alberta/emergency-base/roads-119w-59n.geojson",
+        "alberta/emergency-base/roads-120w-53n.geojson",
+        "alberta/emergency-base/roads-120w-54n.geojson",
+        "alberta/emergency-base/roads-120w-55n.geojson",
+        "alberta/emergency-base/roads-120w-56n.geojson",
+        "alberta/emergency-base/roads-120w-57n.geojson",
+        "alberta/emergency-base/roads-120w-58n.geojson",
+        "alberta/emergency-base/roads-120w-59n.geojson",
+        "alberta/emergency-base/roads-121w-54n.geojson",
+        "alberta/emergency-base/roads-121w-55n.geojson",
+        "alberta/emergency-base/roads-121w-56n.geojson",
+        "alberta/emergency-base/roads-121w-58n.geojson",
+        "alberta/emergency-base/terrain.jpg",
+        "alberta/research/catalog.json",
+        "alberta/research/communities.geojson",
+        "alberta/research/context.json",
+        "alberta/research/fires-2021.geojson",
+        "alberta/research/fires-2022.geojson",
+        "alberta/research/fires-2023.geojson",
+        "alberta/research/fires-2024.geojson",
+        "alberta/research/fires-2025.geojson",
+        "alberta/research/perimeters-2023.geojson",
+        "alberta/research/perimeters-2024.geojson",
+        "alberta/research/perimeters-2025.geojson"
+      ],
+      "bytes": 14873975,
+      "gzipBytes": 4159851
+    },
+    "scenario": {
+      "assets": [
+        "fort-mcmurray/aid.geojson",
+        "fort-mcmurray/basemap.jpg",
+        "fort-mcmurray/communities.geojson",
+        "fort-mcmurray/fires.geojson",
+        "fort-mcmurray/manifest.json",
+        "fort-mcmurray/resources.geojson"
+      ],
+      "bytes": 1217342,
+      "gzipBytes": 1205757
+    }
+  },
+  "dynamicEndpoints": {
+    "wildfires": "/api/map/feeds/wildfires/",
+    "perimeters": "/api/map/feeds/perimeters/",
+    "alerts": "/api/map/feeds/alerts/",
+    "orders": "/api/map/feeds/orders/"
+  },
+  "version": "map-03-34c4868cf8e5095b"
+}

@@ -93,3 +93,19 @@ test("the step title is marked sticky in the questionnaire", () => {
   renderSurvey();
   expect(screen.getByText(/Step 1 of/).closest("p")).toHaveClass("sticky-title");
 });
+
+test("a completed survey swaps Review my information for Back to dashboard", async () => {
+  localStorage.setItem("evac_survey_reached", String(STEPS.length));
+  localStorage.setItem("evac_household_token", "t");
+  globalThis.fetch = vi.fn(async () => ({
+    ok: true, status: 200,
+    json: async () => ({
+      id: 1, survey_completed: true, contact_name: "Ada", phone: "7805550100", email: "a@b.co",
+      street_address: "1 Main", city: "Jasper", state: "AB", postal_code: "T0E0E0",
+      members: [{ name: "Ada", age: 40 }], dependents: [], pets: [], vehicles: [], safety_plan: {},
+    }),
+  }));
+  renderSurvey();
+  expect(await screen.findByRole("link", { name: "Back to dashboard" })).toHaveAttribute("href", "/evacueeDashboard");
+  expect(screen.queryByRole("button", { name: /review my information/i })).toBeNull();
+});

@@ -1,8 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { offlinePackBuild } from "./offlinePackBuild.mjs";
+import { mapShellBuild } from "./mapShellBuild.mjs";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), offlinePackBuild(), mapShellBuild()],
+  build: {
+    rollupOptions: {
+      input: {
+        app: "index.html",
+        map: "map/index.html",
+        mapLicences: "map/licences.html",
+      },
+    },
+  },
   server: {
     host: true,
     watch: process.env.CHOKIDAR_USEPOLLING ? { usePolling: true } : undefined,

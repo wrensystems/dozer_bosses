@@ -1,0 +1,7 @@
+.ma-location-fields { min-width: 0; margin: 0; }
+.ma-location-fields > p { margin: 0 0 .65rem; color: var(--muted); font-size: .875rem; }
+.ma-location-fields label { margin-bottom: .65rem; font-weight: 700; }
+.ma-location-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ma-location-actions button { min-height: 2.75rem; margin: 0; padding: .45rem .8rem; }
+.ma-location-fields > [role="status"] { margin: .6rem 0 0; }
+.ma-location-fields > [role="status"]:empty { margin: 0; }

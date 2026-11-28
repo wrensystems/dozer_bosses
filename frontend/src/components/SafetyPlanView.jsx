@@ -1,3 +1,4 @@
+import { storageKey } from "../utils/scenario.js";
 import React, { useState } from "react";
 import { getHouseholdToken } from "../api/client.js";
 import { petLine } from "../pages/onboarding/surveyModel.js";
@@ -6,7 +7,7 @@ import { SAFETY_SECTIONS } from "../pages/onboarding/safetyPlanSections.js";
 // Read-only, print-friendly rendering of a stored safety plan (resident evacuation stage and admin).
 const checkedKey = () => `evac_plan_checked_${getHouseholdToken() || "device"}`;
 const loadChecked = () => {
-  try { return JSON.parse(localStorage.getItem(checkedKey())) || {}; } catch { return {}; }
+  try { return JSON.parse(localStorage.getItem(storageKey(checkedKey()))) || {}; } catch { return {}; }
 };
 
 // With `checklist`, every item gets a checkbox; ticks are remembered on this device per household.
@@ -16,7 +17,7 @@ export default function SafetyPlanView({ plan, pets = [], onEdit, checklist = fa
   const toggle = (id) => {
     const next = { ...checked, [id]: !checked[id] };
     setChecked(next);
-    localStorage.setItem(checkedKey(), JSON.stringify(next));
+    localStorage.setItem(storageKey(checkedKey()), JSON.stringify(next));
   };
   const box = (id, label) => (
     checklist ? (

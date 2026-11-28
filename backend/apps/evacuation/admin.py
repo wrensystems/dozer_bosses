@@ -10,6 +10,7 @@ from .models import (
     Pet,
     SafetyPlan,
     SharedLocation,
+    SmsMessage,
     Vehicle,
 )
 
@@ -40,7 +41,7 @@ class SafetyPlanInline(admin.StackedInline):
 
 @admin.register(Household)
 class HouseholdAdmin(admin.ModelAdmin):
-    list_display = ("id", "contact_name", "street_address", "city", "survey_completed")
+    list_display = ("id", "contact_name", "street_address", "city", "latitude", "longitude", "survey_completed")
     list_filter = ("survey_completed", "city")
     search_fields = ("contact_name", "street_address")
     inlines = [MemberInline, DependentInline, VehicleInline, PetInline, SafetyPlanInline]
@@ -66,3 +67,8 @@ class SharedLocationAdmin(admin.ModelAdmin):
 @admin.register(DeviceCheckIn)
 class DeviceCheckInAdmin(admin.ModelAdmin):
     list_display = ("household", "needs_emergency_services", "mock_911_at", "needs_medical", "has_transportation", "using_evacuation_route", "updated_at")
+
+
+@admin.register(SmsMessage)
+class SmsMessageAdmin(admin.ModelAdmin):
+    list_display = ("id", "created_at", "sender", "skipped_no_phone")

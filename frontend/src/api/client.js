@@ -1,19 +1,22 @@
+import { inDemo, storageKey, demoTokenKey } from "../utils/scenario.js";
+
 const TOKEN_KEY = "evac_token";
 const HOUSEHOLD_KEY = "evac_household_token";
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const getToken = () => localStorage.getItem(storageKey(TOKEN_KEY));
 export const setToken = (t) =>
-  t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY);
+  t ? localStorage.setItem(storageKey(TOKEN_KEY), t) : localStorage.removeItem(storageKey(TOKEN_KEY));
 
-export const getHouseholdToken = () => localStorage.getItem(HOUSEHOLD_KEY);
+export const getHouseholdToken = () => localStorage.getItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY);
 export const setHouseholdToken = (t) =>
-  t ? localStorage.setItem(HOUSEHOLD_KEY, t) : localStorage.removeItem(HOUSEHOLD_KEY);
+  t ? localStorage.setItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY, t) : localStorage.removeItem(inDemo() ? demoTokenKey : HOUSEHOLD_KEY);
 
 export async function api(path, { method = "GET", body } = {}) {
   const token = getToken();
   const householdToken = getHouseholdToken();
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`/api${inDemo() ? "/demo/jasper" : ""}${path}`, {
     method,
+    credentials: "omit", cache: "no-store", redirect: "error",
     headers: {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Token ${token}` } : {}),
@@ -55,7 +58,7 @@ export async function saveMyEvacuationResponse(form) {
   try {
     return await api("/notices/active/response/", { method: "PUT", body: form });
   } catch (e) {
-    if (e.status !== 404 || !getHouseholdToken()) throw e;
+    if (e.status !== 404 || e.data?.detail !== "Household not found." || !getHouseholdToken()) throw e;
     // Stored household no longer exists server-side: register a blank one and retry once.
     setHouseholdToken(null);
     await saveMyHousehold({});
@@ -81,3 +84,8 @@ export const createNotice = (title, reason, message) =>
   api("/admin/notices/", { method: "POST", body: { title, reason, message } });
 export const deactivateNotice = (id) => api(`/admin/notices/${id}/deactivate/`, { method: "POST" });
 export const listNoticeResponses = (id) => api(`/admin/notices/${id}/responses/`);
+
+// Incident Commander only: map of geocoded homes, send a notice or MOCK SMS to a drawn area.
+export const getMapHouseholds = () => api("/admin/map/households/");
+export const sendToArea = (payload) => api("/admin/send-to-area/", { method: "POST", body: payload });
+export const listSms = () => api("/admin/sms/");
