@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "apps.accounts",
     "apps.evacuation",
+    "apps.mutual_aid",
 ]
 
 MIDDLEWARE = [
