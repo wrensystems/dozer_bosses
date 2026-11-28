@@ -26,16 +26,8 @@ export default function SafetyPlanView({ plan, pets = [], onEdit, checklist = fa
       </label>
     ) : label
   );
-  const ids = [
-    ...SAFETY_SECTIONS.flatMap((s) => s.fields.filter((f) => plan?.[f.key]).map((f) => `f:${f.key}`)),
-    ...pets.map((p, i) => `p:${p.id ?? i}`),
-  ];
-  const done = ids.filter((id) => checked[id]).length;
   return (
     <div className="safety-plan">
-      {checklist && ids.length > 0 && (
-        <p className="plan-progress" data-testid="plan-progress" aria-live="polite">{done} of {ids.length} done</p>
-      )}
       <h2 className="plan-title">{plan?.plan_title || "Safety plan"}</h2>
       {SAFETY_SECTIONS.map((section, si) => {
         const rows = section.fields.filter((f) => plan?.[f.key]);

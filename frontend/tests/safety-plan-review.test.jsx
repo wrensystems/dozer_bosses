@@ -33,14 +33,14 @@ test("/safetyPlan shows the saved plan with edit links", async () => {
   expect(localStorage.getItem("evac_survey_step")).toBe("6");
 });
 
-test("the safety plan is a checklist with progress that persists per device", async () => {
+test("the safety plan is a checklist whose ticks persist per device", async () => {
   localStorage.setItem("evac_household_token", "tok");
   const { unmount } = render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
-  const status = await screen.findByTestId("plan-progress");
-  expect(status).toHaveTextContent(/^0 of \d+ done$/);
+  await screen.findByText("Town hall");
+  expect(screen.queryByText(/ done$/)).toBeNull();
   fireEvent.click(screen.getAllByRole("checkbox")[0]);
-  expect(screen.getByTestId("plan-progress")).toHaveTextContent(/^1 of \d+ done$/);
   unmount();
   render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
-  expect(await screen.findByTestId("plan-progress")).toHaveTextContent(/^1 of \d+ done$/);
+  await screen.findByText("Town hall");
+  expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
 });
