@@ -60,35 +60,27 @@ Example historical request from `GET /api/requests/{id}/`.
 }
 ```
 
-## Staff priority updates
+## Resident submissions
 
-`PATCH /api/requests/{id}/` requires `Authorization: Token <staff-token>` and a JSON object containing only `priority`.
+`POST /api/requests/` and `POST /api/offers/` require a JSON object and `X-Household-Token: <household-access-uuid>`. The evacuation household resolver verifies the token. A staff `Authorization` header alone yields the same missing-household response.
 
-```json
-{"priority": "medium"}
-```
+The server assigns ownership to the resolved household, sets `priority` to `unclassified`, and creates a submitted entry with `is_demonstration` set to `false` and `source` set to `null`. Both endpoints accept only the fields listed below. Extra fields, including client-supplied ownership, priority, demonstration, or source fields, return `400`.
+
+| Field | Accepted values |
+| --- | --- |
+| `primary_aid_type` | Required on create. A snake_case category code up to 32 characters. |
+| `aid_types` | Requests only. An optional array of category codes. A nonempty array must contain unique values and include `primary_aid_type`. An omitted or empty array yields an array with only the primary category in the response. |
+| `description` | Optional public text up to 2,000 characters. Keep personal information, contact details, the private community label, exact addresses, and precise coordinates out of this field. |
+| `community` | Optional private text up to 120 characters. |
+| `latitude` and `longitude` | Optional private WGS84 coordinates. Supply both as finite numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180, inclusive. |
+| `aid_request` | Offers only. Omit it or send `null` for a general offer. For a direct offer, supply the positive integer ID of an existing submitted request. An unknown ID or a historical demonstration returns `400`. |
 
 | Status | Result |
 | --- | --- |
-| `200` | The updated request in the public response format |
-| `400` | Missing or invalid priority, or extra fields |
-| `401` | Missing credentials |
-| `403` | Non-staff token or an attempt to update a historical demonstration |
-| `404` | Request ID does not exist |
-
-## Resident write integration
-
-`POST /api/requests/` and `POST /api/offers/` currently return `503` and perform no writes.
-
-```json
-{"code": "household_token_unavailable", "detail": "Household-token verification is unavailable."}
-```
-
-On `louis`, the evacuation app lacks `evacuation.views.household_from_request` and the `Household.access_token` UUID field. The local `origin/main` reference contains both, including `evacuation` migration `0002_household_access_token`. Resident `PATCH` is also unavailable. The active `PATCH` endpoint is staff-only.
-
-### Intended POST inputs after integration
-
-These examples describe the intended payloads for the household-token integration. The current endpoints return the `503` response above for both. The intended credential is `X-Household-Token`. The server assigns the household from that token and rejects client-supplied ownership fields.
+| `201` | The created entry in the public response format |
+| `400` | Invalid JSON object, invalid field value, or extra fields |
+| `404` | Missing, malformed, or unknown household token. The response is `{"detail": "Household not found."}`. |
+| `415` | Unsupported request media type |
 
 Example request body for `POST /api/requests/`.
 
@@ -103,16 +95,52 @@ Example request body for `POST /api/requests/`.
 }
 ```
 
-The request category array includes the primary category. Request priority is omitted and defaults to `unclassified` after integration.
-
-Example direct offer body for `POST /api/offers/`.
+Example direct offer body for `POST /api/offers/`, where `123` is the ID of an existing submitted request.
 
 ```json
 {
   "primary_aid_type": "food_water",
   "description": "I can provide bottled water.",
-  "aid_request": 42
+  "aid_request": 123
 }
 ```
 
-A live offer takes one category in `primary_aid_type`. A direct offer supplies a submitted request ID. A general offer can omit `aid_request` or send `null`. For both endpoints, `description` is public text intended to exclude exact addresses and contact details. The optional `community` label is private. Supply WGS84 `latitude` and `longitude` together or omit both.
+## Resident request updates
+
+`PATCH /api/requests/{id}/` with `X-Household-Token: <household-access-uuid>` lets a household update its own submitted request. The JSON body must contain at least one writable request field from the submissions table. Omitted fields keep their stored values. The server validates categories against the final primary category. Send both coordinates together to change the location, or send both as `null` to clear it. Ownership and priority stay as stored.
+
+Example body that updates the public description and clears the location.
+
+```json
+{
+  "description": "We still need a ride to the reception centre.",
+  "latitude": null,
+  "longitude": null
+}
+```
+
+| Status | Result |
+| --- | --- |
+| `200` | The updated request in the public response format |
+| `400` | Empty or invalid JSON object, invalid field values, or extra fields |
+| `401` | Invalid DRF `Authorization: Token` credentials, even if a household token is present |
+| `403` | The request belongs to another household, is a historical demonstration, or the household attempted to set `priority` |
+| `404` | Missing, malformed, or unknown household token, or a request ID that does not exist. A household-token failure returns `{"detail": "Household not found."}`. |
+| `415` | Unsupported request media type |
+
+## Staff priority updates
+
+Staff use `Authorization: Token <staff-token>` on `PATCH /api/requests/{id}/` with a JSON object containing only `priority`. The accepted values are `high`, `medium`, `low`, and `unclassified`. When both headers are present, a payload with `priority` uses staff authorization, and other edits use household ownership.
+
+```json
+{"priority": "medium"}
+```
+
+| Status | Result |
+| --- | --- |
+| `200` | The updated request in the public response format |
+| `400` | Missing or invalid priority, or extra fields |
+| `401` | Invalid DRF `Authorization: Token` credentials |
+| `403` | Attempt to update a historical demonstration |
+| `404` | Request ID does not exist |
+| `415` | Unsupported request media type |
