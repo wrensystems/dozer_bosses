@@ -151,3 +151,9 @@ test("answering Yes to emergency services runs a labelled mock 911 countdown tha
     vi.useRealTimers();
   }
 });
+
+test("/evacuation without a notice shows the Edmonton / Redwater scenario, not sample/example text", async () => {
+  renderApp("/evacuation");
+  expect(await screen.findByRole("heading", { name: /Edmonton \/ Redwater/ })).toBeInTheDocument();
+  expect(screen.getByRole("alert")).not.toHaveTextContent(/\(sample\)|example:/i);
+});
