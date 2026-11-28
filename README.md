@@ -26,6 +26,8 @@ The stored safety plan follows the structure of the Government of Canada's [Make
 3. Submissions are saved per household per notice (`EvacuationResponse`; resubmitting updates it). The admin page lists responses live and highlights households that need emergency services, (for older answers) need medical attention, or lack transportation.
 4. Staff end the evacuation with **End evacuation**; residents return to the questionnaire.
 
+**If Submit on /evacuation says "We could not send your answers just yet"** your Docker containers are probably running an older backend image that lacks the check-in endpoint or migrations 0006-0009. Rebuild and restart: `docker compose up --build` (add `-d` for background); migrations are applied on start, and your data is kept.
+
 **After pulling this change run `docker compose down -v` once** (it adds migration 0003; use `down -v` only if you don't need existing data) or simply `docker compose up --build`, which applies migrations on start.
 
 ### Progress and review
