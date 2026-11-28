@@ -188,3 +188,20 @@ test("the check-in form no longer asks about medical attention and submits witho
   pick("Do you have transportation?", "Yes");
   expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
+
+test("the calm card has a box-breathing guide whose label cycles through the four phases", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    renderApp("/evacuation");
+    await screen.findByText(/no active evacuation notice/i);
+    const label = screen.getByTestId("box-breathing-label");
+    expect(label).toHaveTextContent(/Breathe in/);
+    expect(label.previousElementSibling).toHaveAttribute("aria-hidden", "true");
+    await act(async () => { await vi.advanceTimersByTimeAsync(4100); });
+    expect(label).toHaveTextContent(/Hold/);
+    await act(async () => { await vi.advanceTimersByTimeAsync(4000); });
+    expect(label).toHaveTextContent(/Breathe out/);
+  } finally {
+    vi.useRealTimers();
+  }
+});

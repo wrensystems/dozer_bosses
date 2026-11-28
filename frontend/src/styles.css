@@ -219,3 +219,16 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
   60% { transform: rotate(0); box-shadow: 0 0 0 14px rgba(183, 121, 31, 0); }
 }
 @media (prefers-reduced-motion: reduce) { .phone-icon.ringing { animation: none; } }
+.box-breathing { display: flex; align-items: center; gap: 0.9rem; margin: 0 0 0.9rem; }
+.box-breathing-visual { position: relative; flex: none; width: 3.5rem; height: 3.5rem; border: 2px solid #5f9a84; border-radius: 6px; background: #fff; }
+.box-breathing-dot { position: absolute; top: -0.45rem; left: -0.45rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: #2e7d4f; animation: box-trace 16s linear infinite; }
+.box-breathing-label { margin: 0; font-weight: 700; color: var(--ink-dark); }
+.calm-card .box-breathing-label { font-size: 1rem; }
+@keyframes box-trace {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(3.5rem, 0); }
+  50% { transform: translate(3.5rem, 3.5rem); }
+  75% { transform: translate(0, 3.5rem); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .box-breathing-dot { animation: none; } }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
+import BoxBreathing from "../components/BoxBreathing.jsx";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
 const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
@@ -114,6 +115,7 @@ export default function EvacuationStage({ notice, preview = false }) {
       <section className="calm-card" aria-label="A moment to breathe">
         <h2>Stay calm. Take a deep breath.</h2>
         <p>You have a plan, and you are not alone. Breathe in slowly, breathe out, then focus on your safety plan one step at a time.</p>
+        <BoxBreathing />
         <details className="plan-toggle">
           <summary>Open my safety plan</summary>
           <SafetyPlanView plan={plan} pets={pets} checklist />
