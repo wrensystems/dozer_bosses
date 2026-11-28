@@ -127,3 +127,22 @@ def test_location_is_saved_only_with_explicit_consent_and_exposed_to_admins(admi
     assert client.put("/api/households/me/location/", {**spot, "latitude": 200, "consent": True}, format="json").status_code == 400
     assert client.delete("/api/households/me/location/").status_code == 204
     assert client.get("/api/households/me/location/").data is None
+
+
+UI_CHECKIN = {
+    "needs_emergency_services": False, "has_food": False, "has_water": True,
+    "needs_medical": False, "has_transportation": True, "mock_911_requested": False,
+}
+
+
+def test_check_in_accepts_exact_ui_payload_and_its_own_echo():
+    """Submit sends this payload (no needs_medical question, eat/drink fields); re-submitting the echoed row must also work."""
+    client = resident_client(create_household({})["access_token"])
+    first = client.put("/api/households/me/checkin/", UI_CHECKIN, format="json")
+    assert first.status_code == 200
+    echoed = client.put("/api/households/me/checkin/", {**first.data, **UI_CHECKIN}, format="json")
+    assert echoed.status_code == 200 and echoed.data["has_water"] is True
+
+
+def test_check_in_without_a_known_household_is_404_so_the_client_can_recreate_it():
+    assert APIClient().put("/api/households/me/checkin/", UI_CHECKIN, format="json").status_code == 404
