@@ -7,4 +7,7 @@ fi
 if [ "$SEED_DEMO_DATA" = "1" ]; then
   python manage.py seed_demo
 fi
+if [ "$SEED_JASPER_DEMO" = "1" ]; then
+  python manage.py seed_jasper
+fi
 exec "$@"

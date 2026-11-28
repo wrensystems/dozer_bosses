@@ -9,6 +9,7 @@ import Done from "./pages/Done.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
+import SendNotice from "./pages/admin/SendNotice.jsx";
 import Notices from "./pages/admin/Notices.jsx";
 import EvacuationStage from "./pages/EvacuationStage.jsx";
 import Shell from "./components/Shell.jsx";
@@ -23,6 +24,12 @@ const EVACUATION_PATH = "/evacuation";
 function StaffOnly({ children }) {
   const { user } = useAuth();
   return user?.is_staff ? children : <Navigate to="/admin/login" replace />;
+}
+
+function IncidentOnly({ children }) {
+  const { user } = useAuth();
+  if (!user?.is_staff) return <Navigate to="/admin/login" replace />;
+  return user.is_incident_commander ? children : <Navigate to="/admin/dashboard" replace />;
 }
 
 export default function App() {
@@ -46,6 +53,7 @@ export default function App() {
       <Route path="/done" element={<Done />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
+      <Route path="/admin/send-notice" element={<IncidentOnly><SendNotice /></IncidentOnly>} />
       <Route path="/admin" element={<StaffOnly><HouseholdList /></StaffOnly>} />
       <Route path="/admin/notices" element={<StaffOnly><Notices /></StaffOnly>} />
       <Route path="/admin/households/:id" element={<StaffOnly><HouseholdDetail /></StaffOnly>} />

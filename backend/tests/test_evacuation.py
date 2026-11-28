@@ -1,7 +1,9 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 
+from apps.accounts.permissions import IC_GROUP
 from apps.evacuation.models import EvacuationNotice
 from tests.test_households import auth_client, create_household, resident_client
 
@@ -11,7 +13,10 @@ FORM = {"needs_emergency_services": False, "has_food": True, "has_water": False,
 
 @pytest.fixture
 def admin():
-    return auth_client(get_user_model().objects.create_user("boss", password="x", is_staff=True))
+    """An Incident Commander: issuing and ending notices requires that role."""
+    user = get_user_model().objects.create_user("boss", password="x", is_staff=True)
+    user.groups.add(Group.objects.get_or_create(name=IC_GROUP)[0])
+    return auth_client(user)
 
 
 def test_no_active_notice_by_default():

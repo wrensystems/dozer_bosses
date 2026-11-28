@@ -81,3 +81,8 @@ export const createNotice = (title, reason, message) =>
   api("/admin/notices/", { method: "POST", body: { title, reason, message } });
 export const deactivateNotice = (id) => api(`/admin/notices/${id}/deactivate/`, { method: "POST" });
 export const listNoticeResponses = (id) => api(`/admin/notices/${id}/responses/`);
+
+// Incident Commander only: map of geocoded homes, send a notice or MOCK SMS to a drawn area.
+export const getMapHouseholds = () => api("/admin/map/households/");
+export const sendToArea = (payload) => api("/admin/send-to-area/", { method: "POST", body: payload });
+export const listSms = () => api("/admin/sms/");
