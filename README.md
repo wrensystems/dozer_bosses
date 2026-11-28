@@ -17,6 +17,17 @@ frontend/   React (Vite), PWA manifest
 ## User flow
 There are no resident accounts for now: the app opens on a welcome screen at `/welcomeScreen` (`/` and unknown paths redirect there; it explains how the app helps you and your family evacuate a wildfire safely and stay informed about alerts, including social media ones, with a **Get started** button) that leads to the pre-evacuation questionnaire at `/initalSurvey` (e.g. http://localhost:3000/initalSurvey; the correctly spelled `/initialSurvey` redirects there, and direct loads/refreshes work because nginx and Vite fall back to `index.html`). Steps: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and an 8-section safety plan. The first save creates a household in the database and returns a private `access_token`, which the browser stores (localStorage) and sends as `X-Household-Token`; each later step updates that household, and returning on the same device reloads and edits it. The browser also remembers which step you were on, so reloading resumes there. The saved-plan link is per browser *and per address*: http://localhost:3000 (Docker), http://localhost:5173 (dev) and a different browser each hold their own, and clearing browser storage or wiping the database (`docker compose down -v`) loses it (you'll see a notice and start a new plan; old rows stay in the database for admins). Staff sign in at `/admin/login` to review households.
 
+### Demo scripts
+
+Two curl + python3 scripts emulate the seeded Incident Commander (`commander` / `commander12345`, created by `seed_jasper`) so you can trigger and clear the evacuation without the UI:
+
+```bash
+scripts/send-notice.sh    # sends the Jasper wildfire evacuation notice to all evacuees
+scripts/reset-notice.sh   # ends every active notice so evacuees return to normal
+```
+
+They target the Docker stack at `http://localhost:3000/api` by default. Override with `API_BASE` (dev stack: `API_BASE=http://localhost:5173/api` or `http://localhost:8000/api`), `IC_USERNAME` / `IC_PASSWORD`, and for the notice text `NOTICE_TITLE`, `NOTICE_REASON`, `NOTICE_MESSAGE`. Each prints the HTTP result and exits non-zero on a failed login or request.
+
 ### Run the Jasper 2024 demonstration
 
 Open the [Jasper assistance board](http://localhost:3000/mutual-aid?scenario=jasper-2024) in one browser profile and the [Jasper map](http://localhost:3000/map/?scenario=jasper-2024) in a second profile or private window. Both share one exercise. Each profile acts as a separate household.
