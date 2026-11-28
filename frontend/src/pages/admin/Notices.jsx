@@ -70,13 +70,13 @@ export default function Notices() {
         <>
           <h2>Responses ({responses.length})</h2>
           <div className="table-wrap"><table>
-            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Safe</th><th>Food</th><th>Water</th><th>Medical</th><th>Transport</th></tr></thead>
+            <thead><tr><th>Household</th><th>Phone</th><th>Address</th><th>Emergency services</th><th>Food</th><th>Water</th><th>Medical</th><th>Transport</th></tr></thead>
             <tbody>
               {responses.map((r) => (
                 <tr key={r.id} className={r.needs_attention ? "flag" : ""}>
                   <td><Link to={`/admin/households/${r.household_id}`}>{r.contact_name || `#${r.household_id}`}</Link></td>
                   <td>{r.phone}</td><td>{r.street_address}</td>
-                  <td>{r.is_safe ? "Yes" : "NO"}</td>
+                  <td>{r.needs_emergency_services ? (r.mock_911_at ? "YES (demo 911 call)" : "YES") : "No"}</td>
                   <td>{r.has_food ? "Yes" : "No"}</td>
                   <td>{r.has_water ? "Yes" : "No"}</td>
                   <td>{r.needs_medical ? "NEEDS HELP" : "No"}</td>

@@ -1,8 +1,10 @@
+from django.utils import timezone
 from django.db import transaction
 from rest_framework import serializers
 
 from .models import (
     Dependent,
+    DeviceCheckIn,
     EvacuationNotice,
     EvacuationResponse,
     Household,
@@ -139,14 +141,34 @@ class PublicNoticeSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "reason", "message", "created_at"]
 
 
-class EvacuationResponseSerializer(serializers.ModelSerializer):
+class MockCallMixin(serializers.ModelSerializer):
+    """`mock_911_requested` records that the demo (simulated) 911 call ran; nothing is ever dialed."""
+
+    mock_911_requested = serializers.BooleanField(write_only=True, required=False, default=False)
+
+    def _stamp(self, validated, instance=None):
+        requested = validated.pop("mock_911_requested", False)
+        if requested and validated.get("needs_emergency_services") and not (instance and instance.mock_911_at):
+            validated["mock_911_at"] = timezone.now()
+        elif validated.get("needs_emergency_services") is False:
+            validated["mock_911_at"] = None
+        return validated
+
+    def create(self, validated_data):
+        return super().create(self._stamp(validated_data))
+
+    def update(self, instance, validated_data):
+        return super().update(instance, self._stamp(validated_data, instance))
+
+
+class EvacuationResponseSerializer(MockCallMixin):
     class Meta:
         model = EvacuationResponse
         fields = [
-            "id", "notice", "is_safe", "has_food", "has_water", "needs_medical",
-            "has_transportation", "updated_at",
+            "id", "notice", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food",
+            "has_water", "needs_medical", "has_transportation", "updated_at",
         ]
-        read_only_fields = ["id", "notice", "updated_at"]
+        read_only_fields = ["id", "notice", "mock_911_at", "updated_at"]
 
 
 class AdminEvacuationResponseSerializer(EvacuationResponseSerializer):
@@ -159,4 +181,28 @@ class AdminEvacuationResponseSerializer(EvacuationResponseSerializer):
     class Meta(EvacuationResponseSerializer.Meta):
         fields = EvacuationResponseSerializer.Meta.fields + [
             "needs_attention", "household_id", "contact_name", "phone", "street_address",
+        ]
+
+
+class DeviceCheckInSerializer(MockCallMixin):
+    class Meta:
+        model = DeviceCheckIn
+        fields = [
+            "id", "needs_emergency_services", "mock_911_requested", "mock_911_at", "has_food", "has_water",
+            "needs_medical", "has_transportation", "updated_at",
+        ]
+        read_only_fields = ["id", "mock_911_at", "updated_at"]
+
+
+class AdminDeviceCheckInSerializer(DeviceCheckInSerializer):
+    needs_attention = serializers.BooleanField(read_only=True)
+    household_id = serializers.IntegerField(source="household.id", read_only=True)
+    device_id = serializers.UUIDField(source="household.access_token", read_only=True)
+    contact_name = serializers.CharField(source="household.contact_name", read_only=True)
+    phone = serializers.CharField(source="household.phone", read_only=True)
+    street_address = serializers.CharField(source="household.street_address", read_only=True)
+
+    class Meta(DeviceCheckInSerializer.Meta):
+        fields = DeviceCheckInSerializer.Meta.fields + [
+            "needs_attention", "household_id", "device_id", "contact_name", "phone", "street_address",
         ]

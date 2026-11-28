@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  getMyEvacuationResponse, getMyHousehold, saveMyEvacuationResponse,
+  getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
@@ -21,39 +21,59 @@ function YesNo({ legend, name, value, onChange }) {
 }
 
 export default function EvacuationStage({ notice, preview = false }) {
-  const [form, setForm] = useState({ is_safe: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
+  const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: null, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
+  const [noneChosen, setNoneChosen] = useState(false);
+  // DEMO ONLY: a simulated 911 call. Nothing is dialed and no telephony or API call is made.
+  const [countdown, setCountdown] = useState(null);
+  const [mockCalled, setMockCalled] = useState(false);
+
+  useEffect(() => {
+    if (countdown === null) return undefined;
+    if (countdown === 0) {
+      setCountdown(null);
+      setMockCalled(true);
+      return undefined;
+    }
+    const t = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown]);
+
+  const answerEmergency = (yes) => {
+    set({ needs_emergency_services: yes });
+    setMockCalled(false);
+    setCountdown(yes ? 5 : null);
+  };
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!preview) {
-      getMyEvacuationResponse()
-        .then((r) => {
-          if (r) {
-            setForm(r);
-            setSubmitted(true);
-          }
-        })
-        .catch(() => {});
-    }
+    (preview ? getMyCheckIn() : getMyEvacuationResponse())
+      .then((r) => {
+        if (r) {
+          setForm(r);
+          setNoneChosen(!r.has_food && !r.has_water);
+          setMockCalled(Boolean(r.mock_911_at));
+          setSubmitted(true);
+        }
+      })
+      .catch(() => {});
     getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
   }, [notice.id, preview]);
 
-  const none = !form.has_food && !form.has_water;
+  const none = noneChosen && !form.has_food && !form.has_water;
   const set = (changes) => {
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = form.is_safe !== null && form.needs_medical !== null && form.has_transportation !== null;
+  const complete = form.needs_emergency_services !== null && form.needs_medical !== null && form.has_transportation !== null;
 
   const submit = async (e) => {
     e.preventDefault();
-    if (preview) return;
     setError("");
     try {
-      setForm(await saveMyEvacuationResponse(form));
+      setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, mock_911_requested: mockCalled }));
       setSubmitted(true);
     } catch {
       setError("We could not send your answers just yet. Please try again.");
@@ -64,7 +84,7 @@ export default function EvacuationStage({ notice, preview = false }) {
     <div className="page">
       {preview && (
         <p className="preview-banner" role="status">
-          <strong>No active evacuation notice.</strong> This is a read-only preview of what you will see if one is issued.
+          <strong>No active evacuation notice.</strong> This is a sample of what you will see if one is issued. You can try the questions now; your answers are saved to this device for your admin.
         </p>
       )}
       <div className="alert" role="alert">
@@ -84,14 +104,27 @@ export default function EvacuationStage({ notice, preview = false }) {
       <h2>Let us know how you are</h2>
       <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
       <form onSubmit={submit}>
-        <fieldset className="plain" disabled={preview}>
-        <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
+        <fieldset className="plain">
+        <YesNo legend="Do you need emergency services?" name="emergency" value={form.needs_emergency_services} onChange={answerEmergency} />
+        {countdown !== null && (
+          <div className="mock-call" role="alert">
+            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one is being called.</strong></p>
+            <p>Simulating a call to 911 in <strong>{countdown}</strong> second{countdown === 1 ? "" : "s"}\u2026</p>
+            <button type="button" className="btn btn-secondary" onClick={() => setCountdown(null)}>Cancel mock call</button>
+          </div>
+        )}
+        {mockCalled && form.needs_emergency_services && (
+          <div className="mock-call mock-call-done">
+            <p className="mock-call-demo"><strong>DEMO \u2013 this is a mock call. No one was called.</strong></p>
+            <p>Simulated 911 call connected. In a real emergency, call 911 yourself.</p>
+          </div>
+        )}
         <fieldset>
           <legend>What do you have?</legend>
-          <label><input type="checkbox" checked={form.has_food} onChange={(e) => set({ has_food: e.target.checked })} />Food</label>
-          <label><input type="checkbox" checked={form.has_water} onChange={(e) => set({ has_water: e.target.checked })} />Water</label>
+          <label><input type="checkbox" checked={form.has_food} onChange={(e) => { setNoneChosen(false); set({ has_food: e.target.checked }); }} />Food</label>
+          <label><input type="checkbox" checked={form.has_water} onChange={(e) => { setNoneChosen(false); set({ has_water: e.target.checked }); }} />Water</label>
           <label>
-            <input type="checkbox" checked={none} onChange={() => set({ has_food: false, has_water: false })} />
+            <input type="checkbox" checked={none} onChange={() => { setNoneChosen(true); set({ has_food: false, has_water: false }); }} />
             None of the above
           </label>
         </fieldset>
@@ -99,7 +132,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={preview || !complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
         </fieldset>
       </form>
     </div>
