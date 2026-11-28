@@ -1,0 +1,9 @@
+{
+  "name": "Evacuation Planner",
+  "short_name": "Evacuate",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b91c1c",
+  "icons": []
+}
