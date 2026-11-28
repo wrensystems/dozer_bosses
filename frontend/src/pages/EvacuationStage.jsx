@@ -26,6 +26,7 @@ export default function EvacuationStage({ notice, preview = false }) {
   const [plan, setPlan] = useState(null);
   const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
+  const [planOpen, setPlanOpen] = useState(false);
 
   useEffect(() => {
     if (!preview) {
@@ -56,7 +57,7 @@ export default function EvacuationStage({ notice, preview = false }) {
       setForm(await saveMyEvacuationResponse(form));
       setSubmitted(true);
     } catch {
-      setError("Could not send your status. Please try again.");
+      setError("We could not send your answers just yet. Please try again.");
     }
   };
 
@@ -70,14 +71,20 @@ export default function EvacuationStage({ notice, preview = false }) {
       <div className="alert" role="alert">
         <span className="eyebrow">Evacuation alert</span>
         <h1>{notice.title}</h1>
-        {notice.reason && <p className="alert-reason"><strong>Why you are being evacuated:</strong> {notice.reason}</p>}
+        {notice.reason && <p className="alert-reason"><strong>Why you are being asked to leave:</strong> {notice.reason}</p>}
         {notice.message && <p>{notice.message}</p>}
       </div>
-      <details className="plan-toggle">
+      <section className="calm-card" aria-label="A moment to breathe">
+        <h2>Stay calm. Take a deep breath.</h2>
+        <p>You have a plan, and you are not alone. Breathe in slowly, breathe out, then focus on your safety plan one step at a time.</p>
+        <button type="button" className="btn btn-primary" onClick={() => setPlanOpen(true)}>Open my safety plan</button>
+      </section>
+      <details className="plan-toggle" open={planOpen} onToggle={(e) => setPlanOpen(e.currentTarget.open)}>
         <summary>View my safety plan</summary>
         <SafetyPlanView plan={plan} pets={pets} />
       </details>
-      <h2>Check in</h2>
+      <h2>Let us know how you are</h2>
+      <p className="muted">Answer what you can. It helps us get help to the people who need it most.</p>
       <form onSubmit={submit}>
         <fieldset className="plain" disabled={preview}>
         <YesNo legend="Are you in a safe location?" name="safe" value={form.is_safe} onChange={(v) => set({ is_safe: v })} />
@@ -93,7 +100,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you need medical attention?" name="medical" value={form.needs_medical} onChange={(v) => set({ needs_medical: v })} />
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
-        {submitted && <p role="status">Your status was sent. You can update it at any time.</p>}
+        {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
         <button className="btn btn-primary" type="submit" disabled={preview || !complete}>Submit</button>
         </fieldset>
       </form>
