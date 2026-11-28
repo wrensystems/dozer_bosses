@@ -19,33 +19,20 @@ frontend/   React (Vite), PWA manifest
 - `GET|PUT /api/households/me/` – the evacuee's full survey (nested lists are replaced on save)
 - `GET /api/admin/households/` and `/{id}/` – staff only
 
-## Run on localhost
+## Run with Docker
 
-Requires Python 3.10+ and Node 18+. Use two terminals.
+Install and start Docker Desktop, then run from the project directory:
 
-### Backend (http://localhost:8000)
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py makemigrations accounts evacuation
-python manage.py migrate
-python manage.py createsuperuser   # staff account = admin user
-python manage.py runserver
+docker compose up --build
 ```
-API: http://localhost:8000/api/ — Django admin: http://localhost:8000/django-admin/
 
-### Frontend (http://localhost:5173)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Open http://localhost:5173. Vite proxies `/api` to the backend on port 8000. Evacuees register on the login page; sign in with the superuser account to reach the admin area at http://localhost:5173/admin. On a phone on the same network, use `npm run dev -- --host` and open the printed network URL.
+Open http://localhost:5173. The backend is available at http://localhost:8000. Source changes are reflected in the containers, and the SQLite database persists in `backend/db.sqlite3`. This configuration is for local development only.
+
+Stop the containers with `docker compose down`. To create an admin account, run `docker compose exec backend python manage.py createsuperuser` while the containers are running.
 
 ### Tests
 ```bash
-cd backend && pytest
-cd frontend && npm test
+docker compose exec backend pytest
+docker compose exec frontend npm test
 ```
