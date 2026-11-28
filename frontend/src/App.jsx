@@ -1,5 +1,5 @@
-import React from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, Navigate, Route, Routes, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
@@ -10,34 +10,94 @@ import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
 import Notices from "./pages/admin/Notices.jsx";
 import EvacuationStage from "./pages/EvacuationStage.jsx";
+import MutualAidDashboard from "./pages/mutual-aid/MutualAidDashboard.jsx";
 import Shell from "./components/Shell.jsx";
 import { EVACUATION_SCENARIO } from "./config/evacuationScenario.js";
+import EvacuationNotice from "./components/EvacuationNotice.jsx";
+import { getHouseholdToken } from "./api/client.js";
 import useActiveNotice from "./hooks/useActiveNotice.js";
 
 // Spelling is intentional: this is the URL the team asked for.
 const SURVEY_PATH = "/initalSurvey";
 const WELCOME_PATH = "/welcomeScreen";
 const EVACUATION_PATH = "/evacuation";
+const MUTUAL_AID_PATH = "/mutual-aid";
 
 function StaffOnly({ children }) {
   const { user } = useAuth();
   return user?.is_staff ? children : <Navigate to="/admin/login" replace />;
 }
 
+function ActiveEvacuation({ notice, dashboardRoute }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [household, setHousehold] = useState(getHouseholdToken);
+  const [boardAccess, setBoardAccess] = useState(null);
+  const syncHousehold = useCallback(() => {
+    const current = getHouseholdToken();
+    if (current !== household) {
+      setBoardAccess(null);
+      setHousehold(current);
+    }
+  }, [household]);
+
+  useEffect(() => {
+    window.addEventListener("storage", syncHousehold);
+    return () => window.removeEventListener("storage", syncHousehold);
+  }, [syncHousehold]);
+  useEffect(() => {
+    if (!dashboardRoute) setBoardAccess(null);
+  }, [dashboardRoute]);
+
+  const openBoard = () => {
+    if (household !== getHouseholdToken()) {
+      syncHousehold();
+      return;
+    }
+    setBoardAccess(household);
+    navigate(MUTUAL_AID_PATH);
+  };
+
+  if (dashboardRoute && boardAccess && boardAccess === getHouseholdToken()) {
+    return (
+      <Shell urgent wide>
+        <EvacuationNotice notice={notice}>
+          <Link className="btn btn-secondary" to={EVACUATION_PATH}>Return to check-in</Link>
+        </EvacuationNotice>
+        <MutualAidDashboard />
+      </Shell>
+    );
+  }
+  if (pathname !== EVACUATION_PATH) return <Navigate to={EVACUATION_PATH} replace />;
+  return (
+    <Shell urgent>
+      <EvacuationStage key={household} notice={notice} household={household} onHouseholdChange={syncHousehold} onOpenMutualAid={openBoard} />
+    </Shell>
+  );
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith("/admin");
-  const notice = useActiveNotice(!isAdmin);
-  // An active notice sends residents to /evacuation regardless of route; without one /evacuation shows a read-only preview.
-  if (notice && !isAdmin) {
-    if (pathname !== EVACUATION_PATH) return <Navigate to={EVACUATION_PATH} replace />;
-    return <Shell urgent><EvacuationStage notice={notice} /></Shell>;
+  const dashboardRoute = Boolean(useMatch(MUTUAL_AID_PATH));
+  const evacuationRoute = Boolean(useMatch(EVACUATION_PATH));
+  const { notice, checkFailed } = useActiveNotice(!isAdmin);
+  if (notice && !isAdmin) return <ActiveEvacuation key={notice.id} notice={notice} dashboardRoute={dashboardRoute} />;
+  if (notice === undefined && (dashboardRoute || evacuationRoute)) {
+    return (
+      <Shell>
+        {checkFailed
+          ? <p className="error" role="alert">We couldn’t check for an evacuation notice. Check your connection. We’ll try again automatically.</p>
+          : <p role="status">Checking for an evacuation notice…</p>}
+      </Shell>
+    );
   }
   return (
-    <Shell wide={isAdmin && pathname !== "/admin/login"}>
+    <Shell wide={dashboardRoute || (isAdmin && pathname !== "/admin/login")}>
     <Routes>
       <Route path="/" element={<Navigate to={WELCOME_PATH} replace />} />
       <Route path={WELCOME_PATH} element={<Welcome />} />
+      <Route path={MUTUAL_AID_PATH} element={<MutualAidDashboard />} />
       <Route path={SURVEY_PATH} element={<Survey />} />
       <Route path="/initialSurvey" element={<Navigate to={SURVEY_PATH} replace />} />
       <Route path="/safetyPlan" element={<SafetyPlanReview />} />

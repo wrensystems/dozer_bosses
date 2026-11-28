@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
-  getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
+  getHouseholdToken, getMyCheckIn, getMyEvacuationResponse, getMyHousehold, saveMyCheckIn, saveMyEvacuationResponse,
 } from "../api/client.js";
 import BoxBreathing from "../components/BoxBreathing.jsx";
 import LocationShareDialog from "../components/LocationShareDialog.jsx";
 import SafetyPlanView from "../components/SafetyPlanView.jsx";
 
 const yesNo = (v) => (v === null ? "" : v ? "yes" : "no");
+
+const noticeChanged = "The active notice changed. Review the new notice when it appears, then check in again.";
 
 function YesNo({ legend, name, value, onChange }) {
   return (
@@ -30,7 +32,7 @@ function PhoneIcon({ ringing }) {
   );
 }
 
-export default function EvacuationStage({ notice, preview = false }) {
+export default function EvacuationStage({ notice, preview = false, household, onHouseholdChange, onOpenMutualAid }) {
   const [form, setForm] = useState({ needs_emergency_services: null, has_food: false, has_water: false, needs_medical: false, has_transportation: null });
   const [submitted, setSubmitted] = useState(false);
   const [noneChosen, setNoneChosen] = useState(false);
@@ -59,10 +61,15 @@ export default function EvacuationStage({ notice, preview = false }) {
   const [pets, setPets] = useState([]);
   const [error, setError] = useState("");
 
+  const revision = useRef(0);
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
+    let live = true;
+    const initialRevision = revision.current;
     (preview ? getMyCheckIn() : getMyEvacuationResponse())
       .then((r) => {
-        if (r) {
+        if (live && revision.current === initialRevision && r && (preview || r.notice === notice.id)) {
           setForm(r);
           setNoneChosen(!r.has_food && !r.has_water);
           setMockCalled(Boolean(r.mock_911_at));
@@ -70,25 +77,44 @@ export default function EvacuationStage({ notice, preview = false }) {
         }
       })
       .catch(() => {});
-    getMyHousehold().then((h) => { setPlan(h.safety_plan); setPets(h.pets ?? []); }).catch(() => {});
+    if (getHouseholdToken()) {
+      getMyHousehold().then((h) => {
+        if (live) { setPlan(h.safety_plan); setPets(h.pets ?? []); }
+      }).catch(() => {});
+    }
+    return () => { live = false; };
   }, [notice.id, preview]);
 
   const none = noneChosen && !form.has_food && !form.has_water;
   const set = (changes) => {
+    revision.current++;
     setSubmitted(false);
     setForm({ ...form, ...changes });
   };
-  const complete = form.needs_emergency_services !== null && form.has_transportation !== null;
+  const complete = typeof form.needs_emergency_services === "boolean" && typeof form.has_transportation === "boolean";
 
   const submit = async (e) => {
     e.preventDefault();
+    const submittedRevision = ++revision.current;
+    setSaving(true);
+    setSubmitted(false);
     setError("");
     try {
-      setForm(await (preview ? saveMyCheckIn : saveMyEvacuationResponse)({ ...form, mock_911_requested: mockCalled }));
+      const payload = { ...form, mock_911_requested: mockCalled };
+      const response = preview ? await saveMyCheckIn(payload)
+        : await saveMyEvacuationResponse({ ...payload, notice: notice.id });
+      if (revision.current !== submittedRevision) return;
+      if (!preview && response?.notice !== notice.id) {
+        setError(noticeChanged);
+        return;
+      }
+      setForm(response);
       setSubmitted(true);
       setAskLocation(true);
-    } catch {
-      setError("We could not send your answers just yet. Please try again.");
+    } catch (cause) {
+      setError(cause.status === 409 ? noticeChanged : "We could not send your answers just yet. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -154,10 +180,16 @@ export default function EvacuationStage({ notice, preview = false }) {
         <YesNo legend="Do you have transportation?" name="transport" value={form.has_transportation} onChange={(v) => set({ has_transportation: v })} />
         {error && <p className="error" role="alert">{error}</p>}
         {submitted && <p role="status">Thank you. Your answers were sent, and you can update them at any time.</p>}
-        <button className="btn btn-primary" type="submit" disabled={!complete}>Submit</button>
+        <button className="btn btn-primary" type="submit" disabled={!complete || saving}>Submit</button>
         </fieldset>
       </form>
-    {askLocation && <LocationShareDialog onClose={() => setAskLocation(false)} />}
+      {!preview && submitted && complete && household && form.notice === notice.id && (
+        <button type="button" className="btn btn-secondary" onClick={onOpenMutualAid}>Open mutual aid</button>
+      )}
+      {askLocation && <LocationShareDialog onClose={() => {
+        setAskLocation(false);
+        if (!preview && getHouseholdToken() !== household) onHouseholdChange();
+      }} />}
     </div>
   );
 }
