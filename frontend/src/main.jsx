@@ -8,7 +8,7 @@ import "./styles.css";
 
 // Dev/demo helper: /initalSurvey?demo=<token> adopts that household token (see README).
 const demo = new URLSearchParams(window.location.search).get("demo");
-if (demo) {
+if (demo && ["/initalSurvey", "/initialSurvey"].includes(window.location.pathname)) {
   setHouseholdToken(demo);
   localStorage.removeItem("evac_survey_step");
   localStorage.removeItem("evac_survey_reached");

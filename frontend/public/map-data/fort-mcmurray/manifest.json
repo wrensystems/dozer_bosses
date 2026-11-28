@@ -1,0 +1,80 @@
+{
+  "id": "fort-mcmurray",
+  "name": "Fort McMurray area",
+  "retrievedAt": "2026-11-28",
+  "basemap": {
+    "file": "basemap.jpg",
+    "bounds": [
+      [
+        56.25,
+        -112.3382161
+      ],
+      [
+        57.35,
+        -110.5117839
+      ]
+    ],
+    "source": {
+      "name": "Natural Resources Canada · Canada Base Map – Transportation",
+      "url": "https://maps-cartes.services.geo.ca/server2_serveur2/rest/services/BaseMaps/CBMT_CBCT_GEOM_3857/MapServer",
+      "license": "Open Government Licence – Canada",
+      "licenseUrl": "https://open.canada.ca/en/open-government-licence-canada"
+    }
+  },
+  "layers": {
+    "communities": {
+      "file": "communities.geojson",
+      "label": "Communities",
+      "kind": "Reference",
+      "source": {
+        "name": "Canadian Geographical Names Database",
+        "url": "https://natural-resources.canada.ca/maps-tools-publications/tools-applications/canadian-geographical-names-database",
+        "license": "Open Government Licence – Canada",
+        "licenseUrl": "https://open.canada.ca/en/open-government-licence-canada"
+      }
+    },
+    "fires": {
+      "file": "fires.geojson",
+      "label": "Wildfire perimeter",
+      "kind": "Historical · 2024",
+      "source": {
+        "name": "Alberta Wildfire · Historical Wildfires Data",
+        "url": "https://geospatial.alberta.ca/mimas/rest/services/wildfire/historical_wildfires_data/MapServer/info/iteminfo",
+        "license": "Open Government Licence – Alberta",
+        "licenseUrl": "https://open.alberta.ca/licence"
+      }
+    },
+    "resources": {
+      "file": "resources.geojson",
+      "label": "Emergency resources",
+      "kind": "Simulated",
+      "source": {
+        "name": "IAP Go! exercise fixtures",
+        "license": "Synthetic demonstration data"
+      }
+    },
+    "aid": {
+      "file": "aid.geojson",
+      "label": "Mutual aid",
+      "kind": "Simulated",
+      "source": {
+        "name": "IAP Go! exercise fixtures",
+        "license": "Synthetic demonstration data"
+      },
+      "scenarioTime": "2026-11-28T16:00:00Z"
+    }
+  },
+  "initialBounds": [
+    [
+      56.42,
+      -111.65
+    ],
+    [
+      56.82,
+      -110.98
+    ]
+  ],
+  "areaLabel": "Wood Buffalo · Alberta",
+  "coverage": "Provisional Fort McMurray demonstration region. Place names and the basemap are geographic references. The wildfire overlay is a generalized historical perimeter. Resource sites and mutual-aid requests are simulated.",
+  "attribution": "Basemap and place names © Natural Resources Canada · Wildfire geometry © Government of Alberta"
+}

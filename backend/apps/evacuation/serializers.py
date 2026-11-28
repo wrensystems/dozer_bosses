@@ -1,6 +1,7 @@
 from django.utils import timezone
-from django.db import transaction
 from rest_framework import serializers
+
+from config.scenario_db import atomic_for_resident_data
 
 from .models import (
     Dependent,
@@ -77,11 +78,11 @@ class HouseholdSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "access_token", "updated_at"]
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def create(self, validated_data):
         return self.update(Household.objects.create(), validated_data)
 
-    @transaction.atomic
+    @atomic_for_resident_data
     def update(self, instance, validated_data):
         members = validated_data.pop("members", None)
         dependents = validated_data.pop("dependents", None)

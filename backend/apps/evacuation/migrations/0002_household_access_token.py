@@ -7,9 +7,10 @@ from django.db import migrations, models
 
 def fill_tokens(apps, schema_editor):
     Household = apps.get_model("evacuation", "Household")
-    for h in Household.objects.all():
+    alias = schema_editor.connection.alias
+    for h in Household.objects.using(alias).all():
         h.access_token = uuid.uuid4()
-        h.save(update_fields=["access_token"])
+        h.save(using=alias, update_fields=["access_token"])
 
 
 class Migration(migrations.Migration):

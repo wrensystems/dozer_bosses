@@ -85,6 +85,7 @@ class AidEntry(models.Model):
     )
     is_demonstration = models.BooleanField(default=False)
     primary_aid_type = models.CharField(max_length=32)
+    aid_types = models.JSONField(default=list, blank=True)
     description = models.TextField(blank=True)
     priority = models.CharField(
         max_length=12, choices=Priority.choices, default=Priority.UNCLASSIFIED
@@ -145,12 +146,6 @@ class AidEntry(models.Model):
             "longitude": round(self.longitude, 1),
         }
 
-
-class AidRequest(AidEntry):
-    """A request for assistance."""
-
-    aid_types = models.JSONField(default=list, blank=True)
-
     def clean(self):
         super().clean()
         if not isinstance(self.aid_types, list) or any(
@@ -164,9 +159,53 @@ class AidRequest(AidEntry):
             raise ValidationError({"aid_types": "Include the primary aid type in the list."})
 
 
+class AidRequest(AidEntry):
+    """A request for assistance."""
+
+    class PrioritySource(models.TextChoices):
+        LEGACY = "legacy", "Prior assessment source unknown"
+        AUTOMATIC = "automatic", "Provisional automatic assignment"
+        STAFF = "staff", "Staff reviewed"
+
+    priority_source = models.CharField(max_length=12, choices=PrioritySource.choices, default=PrioritySource.LEGACY)
+
+
 class AidOffer(AidEntry):
     """A general offer or a direct offer associated with an aid request."""
 
+    class ProviderType(models.TextChoices):
+        INDIVIDUAL = "individual", "Individual"
+        BUSINESS = "business", "Business"
+        ORGANIZATION = "organization", "Organization"
+
+    class Availability(models.TextChoices):
+        AVAILABLE_NOW = "available_now", "Available now"
+        BY_ARRANGEMENT = "by_arrangement", "By arrangement"
+        UNAVAILABLE = "unavailable", "Unavailable"
+
+    provider_type = models.CharField(
+        max_length=16, choices=ProviderType.choices, default=ProviderType.INDIVIDUAL
+    )
+    provider_name = models.CharField(max_length=120, blank=True)
+    availability = models.CharField(
+        max_length=16, choices=Availability.choices, default=Availability.BY_ARRANGEMENT
+    )
+    capacity = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(2147483647)],
+        help_text="Number of households this offer can support.",
+    )
+    limitations = models.CharField(max_length=500, blank=True)
     aid_request = models.ForeignKey(
         AidRequest, null=True, blank=True, on_delete=models.SET_NULL, related_name="offers"
     )
+    interested_requests = models.ManyToManyField(AidRequest, blank=True, related_name="+")
+
+    def clean(self):
+        super().clean()
+        if len(self.aid_types) > 32:
+            raise ValidationError({"aid_types": "Select up to 32 aid types."})
+        if self.provider_type == self.ProviderType.INDIVIDUAL and self.provider_name:
+            raise ValidationError({"provider_name": "Individual offers do not accept a public name."})
+        is_named_provider = self.provider_type in (self.ProviderType.BUSINESS, self.ProviderType.ORGANIZATION)
+        if is_named_provider and not (self.provider_name or "").strip():
+            raise ValidationError({"provider_name": "Enter the public name of the business or organization."})

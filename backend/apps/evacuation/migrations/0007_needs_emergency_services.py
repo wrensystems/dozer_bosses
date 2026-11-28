@@ -5,7 +5,7 @@ from django.db.models import Case, When, Value, BooleanField, F
 def invert(apps, schema_editor):
     for name in ("EvacuationResponse", "DeviceCheckIn"):
         model = apps.get_model("evacuation", name)
-        model.objects.update(needs_emergency_services=Case(
+        model.objects.using(schema_editor.connection.alias).update(needs_emergency_services=Case(
             When(needs_emergency_services=True, then=Value(False)), default=Value(True), output_field=BooleanField()))
 
 

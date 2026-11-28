@@ -53,8 +53,12 @@ test.each([
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Admin Dashboard" })).toBeInTheDocument();
     expect(Boolean(screen.queryByRole("link", { name: "Send Notice" }))).toBe(showsNotice);
-    for (const name of ["Requests", "Users", "Announcements", "Documentation"]) {
-      expect(screen.getByRole("link", { name })).toBeInTheDocument();
+    if (showsNotice) expect(screen.getByRole("link", { name: "Send Notice" })).toHaveAttribute("href", "/admin/notices");
+    for (const [name, href] of Object.entries({
+      Requests: "/mutual-aid", Users: "/admin", Announcements: "/admin/notices",
+      Documentation: "https://github.com/hackathon-white-crab-70/dozer_bosses#readme",
+    })) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     }
     unmount();
     renderAt("/admin/dashboard");
