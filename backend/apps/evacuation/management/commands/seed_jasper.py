@@ -6,10 +6,10 @@ from django.core.management.base import BaseCommand
 
 from config.scenario_db import in_jasper, jasper_database
 from apps.accounts.permissions import IC_GROUP
+from apps.jasper import COMMANDER_USERNAME
 from apps.evacuation.models import Household, HouseholdMember
 
 # Public demo credentials; never seed these in production.
-COMMANDER_USERNAME = "jasper-commander"
 COMMANDER_PASSWORD = "jasper-exercise"
 MOCK_EMAIL_DOMAIN = "mock.invalid"  # marks seeded rows so re-running replaces only them
 

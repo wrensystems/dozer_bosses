@@ -45,11 +45,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-test("the welcome link opens the current board with resident actions and public card information", async () => {
+test("the mutual aid route opens the current board with resident actions and public card information", async () => {
   const fetch = serve({ current: [resident(1, { community: "Secret address", access_token: "private-token" }), past] });
   setHouseholdToken("test-household");
-  visit("/welcomeScreen");
-  fireEvent.click(screen.getByRole("link", { name: "Mutual aid dashboard" }));
+  visit("/mutual-aid");
   expect(await screen.findByText("1 current request")).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledWith("/api/requests/?is_demonstration=false", expect.objectContaining({
     headers: expect.objectContaining({ "X-Household-Token": "test-household" }), method: "GET",

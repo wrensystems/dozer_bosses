@@ -5,7 +5,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import Survey from "./pages/onboarding/Survey.jsx";
 import SafetyPlanReview from "./pages/SafetyPlanReview.jsx";
 import Welcome from "./pages/Welcome.jsx";
-import Done from "./pages/Done.jsx";
+import EvacueeDashboard from "./pages/EvacueeDashboard.jsx";
 import Dashboard from "./pages/admin/Dashboard.jsx";
 import HouseholdList from "./pages/admin/HouseholdList.jsx";
 import HouseholdDetail from "./pages/admin/HouseholdDetail.jsx";
@@ -122,7 +122,8 @@ export default function App() {
         <h1>Evacuation check-in</h1><p>No active exercise notice applies to this household.</p>
         <Link to="/mutual-aid">Open Jasper mutual aid</Link>
       </section> : <EvacuationStage notice={EVACUATION_SCENARIO} preview />} />
-      <Route path="/done" element={<Done />} />
+      <Route path="/evacueeDashboard" element={<EvacueeDashboard notice={notice} />} />
+      <Route path="/done" element={<Navigate to="/evacueeDashboard" replace />} />
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/dashboard" element={<StaffOnly><Dashboard /></StaffOnly>} />
       <Route path="/admin/send-notice" element={<IncidentOnly><SendNotice /></IncidentOnly>} />

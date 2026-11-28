@@ -25,8 +25,6 @@ export default function Welcome() {
         ))}
       </ol>
       <Link className="btn btn-primary" to="/initalSurvey">Get started</Link>
-      <Link className="btn btn-secondary" to="/mutual-aid">Mutual aid dashboard</Link>
-      <a className="btn btn-secondary" href="/mutual-aid?scenario=jasper-2024">Explore the Jasper 2024 demonstration</a>
     </div>
   );
 }

@@ -44,3 +44,17 @@ test("the safety plan is a checklist whose ticks persist per device", async () =
   await screen.findByText("Town hall");
   expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
 });
+
+test("back button reads Back to dashboard once the survey is complete", async () => {
+  household.survey_completed = true;
+  render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  const links = await screen.findAllByRole("link", { name: "Back to dashboard" });
+  expect(links[0]).toHaveAttribute("href", "/evacueeDashboard");
+  expect(screen.queryByRole("link", { name: "Back to questionnaire" })).toBeNull();
+  delete household.survey_completed;
+});
+
+test("back button stays Back to questionnaire before the survey is complete", async () => {
+  render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  expect((await screen.findAllByRole("link", { name: "Back to questionnaire" }))[0]).toHaveAttribute("href", "/initalSurvey");
+});

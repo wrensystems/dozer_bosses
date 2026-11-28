@@ -4,7 +4,8 @@ from functools import wraps
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
-from apps.evacuation.management.commands.seed_jasper import COMMANDER_USERNAME, commander, seed_households
+from apps.evacuation.management.commands.seed_jasper import commander, seed_households
+from apps.jasper import COMMANDER_USERNAME
 from apps.evacuation.models import EvacuationNotice, Household, SmsMessage
 from apps.evacuation.serializers import PublicNoticeSerializer
 from apps.mutual_aid.jasper_demo import jasper_source_metadata, seed_jasper_mutual_aid

@@ -9,13 +9,26 @@ backend/    Django + DRF API
   apps/evacuation/  Household, members, dependents, vehicles, safety plan; admin API
   tests/            pytest tests
 frontend/   React (Vite), PWA manifest
-  src/pages/        onboarding/ (questionnaire steps), Done, Login (admin only), admin/ (household review)
+  src/pages/        onboarding/ (questionnaire steps), EvacueeDashboard, Login (admin only), admin/ (household review)
   src/api, auth/    API client and auth context
   tests/            vitest tests
 ```
 
 ## User flow
 There are no resident accounts for now: the app opens on a welcome screen at `/welcomeScreen` (`/` and unknown paths redirect there; it explains how the app helps you and your family evacuate a wildfire safely and stay informed about alerts, including social media ones, with a **Get started** button) that leads to the pre-evacuation questionnaire at `/initalSurvey` (e.g. http://localhost:3000/initalSurvey; the correctly spelled `/initialSurvey` redirects there, and direct loads/refreshes work because nginx and Vite fall back to `index.html`). Steps: primary contact, residents in the home (names, ages, phone/email), home address, other family to register (children/elderly), vehicles, and an 8-section safety plan. The first save creates a household in the database and returns a private `access_token`, which the browser stores (localStorage) and sends as `X-Household-Token`; each later step updates that household, and returning on the same device reloads and edits it. The browser also remembers which step you were on, so reloading resumes there. The saved-plan link is per browser *and per address*: http://localhost:3000 (Docker), http://localhost:5173 (dev) and a different browser each hold their own, and clearing browser storage or wiping the database (`docker compose down -v`) loses it (you'll see a notice and start a new plan; old rows stay in the database for admins). Staff sign in at `/admin/login` to review households.
+
+### Demo scripts
+
+Two scripts use `curl` and `python3` to publish and clear evacuation notices in the isolated Jasper exercise. They sign in as the seeded Incident Commander (`jasper-commander` / `jasper-exercise`).
+
+```bash
+scripts/send-notice.sh    # sends the notice to every evacuee in the exercise
+scripts/reset-notice.sh   # ends every active notice in the exercise
+```
+
+The scripts use `/api/demo/jasper` on the local Docker stack by default. To use the dev stack, set `API_BASE=http://localhost:5173/api` or `API_BASE=http://localhost:8000/api`. Set `NOTICE_TITLE`, `NOTICE_REASON`, or `NOTICE_MESSAGE` to customize the notice. Each script prints the HTTP result and exits non-zero if login or a request fails.
+
+To operate on live notices, explicitly set `NOTICE_SCOPE=live`, `API_BASE` to the deployment's live API root, and `IC_USERNAME` and `IC_PASSWORD` to a provisioned Incident Commander account.
 
 ### Run the Jasper 2024 demonstration
 
@@ -39,7 +52,7 @@ On the admin dashboard, a large **Send Notice** bar is shown only to **Incident 
 - **Send evacuation notice**: creates an `EvacuationNotice` scoped to those households (`area_polygon`, `households`; unscoped notices still go to everyone). Only the targeted households' `GET /api/notices/active/` (with their `X-Household-Token`) returns it, so only they enter `/evacuation`. One notice is active at a time, so it replaces the previous one.
 - **Send mock SMS**: records an `SmsMessage` with one `SmsRecipient` per home that has a phone (household phone, else alternate); homes without one are counted in `skipped_no_phone`. This is a **mock**: no SMS provider is called, the UI shows "DEMO – mock SMS" with the recipient list and a log.
 
-API (Incident Commander only): `GET /api/admin/map/households/`, `POST /api/admin/send-to-area/` (`{polygon: [[lat, lng], ...], action: "notice"|"sms", title, reason, message}`), `GET /api/admin/sms/`. Existing databases need `docker compose up --build` (runs migration 0012 and the seed).
+API (Incident Commander only): `GET /api/admin/map/households/`, `POST /api/admin/send-to-area/` (`{polygon: [[lat, lng], ...], action: "notice"|"sms", title, reason, message}`), `GET /api/admin/sms/`. Run `docker compose up --build` to apply migrations to both the live and Jasper databases and initialize the exercise.
 
 The admin dashboard shows **Send Notice** when a staff member selects Incident Commander at sign-in. The browser remembers the selection. Notice API permissions continue to use the authenticated staff account. Existing sessions can sign out and sign in again to select a role.
 
@@ -77,7 +90,9 @@ After **Submit** on `/evacuation` a dialog asks (optionally) to share the device
 The "Other family & pets" step also registers pets (name, type, breed, count, special needs/medication, carrier needed, vet contact). They are stored per household (`Pet`, migration 0004; replaced on save like other lists), shown in the review panel, the admin household page and the printable plan during an evacuation. The evacuation status form is unchanged.
 
 ### Review my safety plan and demo data
-Once the safety plan has content and you have reached the last step (or finished), a **Review my safety plan** button appears above the stepper and on the Done page. It opens `/safetyPlan`, a read-only, printable view with an Edit button per section. Stepper circles turn dark with a check only for steps that hold data; empty or skipped steps stay white.
+Once the safety plan has content and you have reached the last step (or finished), a **Review my safety plan** button appears above the stepper and on the evacuee dashboard (Safety Plan tile). It opens `/safetyPlan`, a read-only, printable view with an Edit button per section. Stepper circles turn dark with a check only for steps that hold data; empty or skipped steps stay white.
+
+**Evacuee dashboard (`/evacueeDashboard`):** finishing the survey lands directly on this dashboard (there is no separate "plan saved" page; `/done` redirects here). Residents can open `/mutual-aid` directly or continue there after evacuation check-in. The live welcome screen and evacuee dashboard omit a direct mutual-aid link. The admin dashboard’s Requests tile still opens it. Safety Plan / Family tiles keep the review and edit shortcuts. The welcome screen only offers **Get started**; the Jasper demonstration remains reachable from the mutual aid dashboard or `/mutual-aid?scenario=jasper-2024`. Mobile-first: a "Hi <first name>!" header, a 2x2 tile grid (Requests – greyed out unless an evacuation notice is active, then links to `/evacuation`; Safety Plan; Family/Dependents with edit shortcuts back into the survey; Info on Fire/Updates – greyed out like Requests until an Incident Commander has issued a notice, then enabled and showing the notice), an Additional Services bar, and a bottom tab bar (Profile / Update Info saves contact details through the household API; Status of Home / Area; Nearby Services / Supports, a static example list of public services). When a notice is active, residents are still auto-redirected to `/evacuation`.
 
 To see a fully filled-in example, use the dev stack (`docker compose -f docker-compose.dev.yml up --build`), which seeds a demo household (`SEED_DEMO_DATA=1`; idempotent, resets the demo each start). Open http://localhost:5173/initalSurvey?demo=00000000-0000-4000-8000-00000000d3a0 then click **Review my safety plan**. Without Docker: `python manage.py seed_demo`. The production-style compose does not seed; set `SEED_DEMO_DATA: "1"` on the backend to enable it. The demo token is public, so never seed real deployments.
 

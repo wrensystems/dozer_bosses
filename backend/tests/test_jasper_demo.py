@@ -140,6 +140,7 @@ def test_historical_data_migrations_only_update_the_database_being_migrated():
 def test_exercise_commander_targeting_replacement_closure_and_credential_reset():
     public = APIClient()
     credentials = {"username": "jasper-commander", "password": "jasper-exercise"}
+    assert public.post("/api/auth/register/", credentials, format="json").status_code == 400
     assert public.post("/api/auth/login/", credentials, format="json").status_code == 400
     with CaptureQueriesContext(connections["default"]) as live_queries:
         initial = public.get(BASE + "scenario/").json()

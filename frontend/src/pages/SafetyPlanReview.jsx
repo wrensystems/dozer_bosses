@@ -20,14 +20,21 @@ export default function SafetyPlanReview() {
     localStorage.setItem(storageKey(STEP_KEY), String(BASE_STEP_COUNT + sectionIndex));
     navigate("/initalSurvey");
   };
+  const backLink = (
+    <p className="no-print">
+      {h?.survey_completed
+        ? <Link className="btn btn-secondary" to="/evacueeDashboard">Back to dashboard</Link>
+        : <Link className="btn btn-secondary" to="/initalSurvey">Back to questionnaire</Link>}
+    </p>
+  );
   return (
     <div className="page">
       <span className="eyebrow">Safety plan</span>
       <h1>Review my safety plan</h1>
-      <p className="no-print"><Link className="btn btn-secondary" to="/initalSurvey">Back to questionnaire</Link></p>
+      {backLink}
       {error && <p className="error" role="alert">{error}</p>}
       {h && <SafetyPlanView plan={h.safety_plan} pets={h.pets} onEdit={edit} checklist />}
-      <p className="no-print"><Link className="btn btn-secondary" to="/initalSurvey">Back to questionnaire</Link></p>
+      {backLink}
     </div>
   );
 }
