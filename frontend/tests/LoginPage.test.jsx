@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "../src/auth/AuthContext.jsx";
 import App from "../src/App.jsx";
@@ -16,6 +16,14 @@ function renderAt(path) {
 }
 
 beforeEach(() => localStorage.clear());
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+});
+
+afterAll(() => {
+  delete HTMLDialogElement.prototype.showModal;
+});
 
 test("app opens on the welcome screen with no login, and Get started leads to the questionnaire", async () => {
   renderAt("/");
@@ -72,6 +80,125 @@ test("staff who are not incident commanders never see send notice, whatever role
   localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true, role: "incident" }));
   renderAt("/admin/dashboard");
   expect(screen.queryByRole("link", { name: "Send Notice" })).not.toBeInTheDocument();
+});
+
+test("sample requests link opens the staff requests page", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  const { unmount } = renderAt("/admin/dashboard");
+  const link = screen.getByRole("link", { name: "Sample requests" });
+  expect(link).toHaveAttribute("href", "/admin/requests");
+  fireEvent.click(link);
+  expect(screen.getByRole("heading", { name: "Requests" })).toBeInTheDocument();
+  const main = within(screen.getByRole("main"));
+  const incoming = main.getByRole("link", { name: "Incoming" });
+  expect(incoming).toHaveAttribute("href", "/admin/requests/incoming");
+  expect(main.getByRole("link", { name: "Status" })).toHaveAttribute("href", "/admin/status");
+  fireEvent.click(incoming);
+  expect(screen.getByRole("heading", { name: "Incoming Requests" })).toBeInTheDocument();
+  expect(screen.getByText("Sample requests")).toBeInTheDocument();
+  const cards = within(screen.getByRole("main")).getAllByRole("listitem");
+  expect(cards.length).toBeGreaterThan(0);
+  const categories = [
+    "Food", "Water", "Bathroom access", "Internet access", "Shelter",
+    "Gas", "Transportation", "Medication", "Other",
+  ];
+  for (const card of cards) {
+    expect(card.querySelectorAll(".request-details-wrapper > span")).toHaveLength(3);
+    for (const label of ["Category:", "Location:", "Description:"]) {
+      const field = within(card).getByText(label).parentElement;
+      expect(field.textContent.slice(label.length).trim()).not.toBe("");
+    }
+    const category = within(card).getByText("Category:").parentElement.textContent.slice("Category:".length).trim();
+    expect(categories).toContain(category);
+  }
+  unmount();
+  renderAt("/admin/requests/incoming");
+  expect(screen.getByRole("heading", { name: "Incoming Requests" })).toBeInTheDocument();
+});
+
+test.each(["Approve", "Reject"])("%s requires a priority and removes only the selected request", (action) => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/requests/incoming");
+  const cards = within(screen.getByRole("main")).getAllByRole("listitem");
+  const selectedDetails = cards[0].textContent;
+  const remainingDetails = cards[1].textContent;
+  fireEvent.click(within(cards[0]).getByRole("button"));
+  const dialog = within(screen.getByRole("dialog", { name: "Request details" }));
+  expect(dialog.getByText("Category:").parentElement.parentElement.textContent).toBe(selectedDetails);
+  const priority = dialog.getByLabelText("Priority");
+  expect(within(priority).getAllByRole("option").map((option) => option.textContent)).toEqual([
+    "Select a priority", "High", "Medium", "Low",
+  ]);
+  fireEvent.click(dialog.getByRole("button", { name: action }));
+  expect(dialog.getByRole("alert")).toHaveTextContent("Select a priority");
+  expect(within(screen.getByRole("main")).getAllByRole("listitem")).toHaveLength(cards.length);
+  fireEvent.change(priority, { target: { value: "medium" } });
+  expect(dialog.queryByRole("alert")).toBeNull();
+  fireEvent.click(dialog.getByRole("button", { name: action }));
+  expect(screen.queryByRole("dialog", { name: "Request details" })).toBeNull();
+  const remaining = within(screen.getByRole("main")).getAllByRole("listitem");
+  expect(remaining).toHaveLength(cards.length - 1);
+  expect(remaining[0]).toHaveTextContent(remainingDetails);
+});
+
+test("cancelling request details keeps the card and resets priority", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  renderAt("/admin/requests/incoming");
+  const card = within(screen.getByRole("main")).getAllByRole("listitem")[0];
+  const button = within(card).getByRole("button");
+  fireEvent.click(button);
+  let dialog = within(screen.getByRole("dialog", { name: "Request details" }));
+  fireEvent.change(dialog.getByLabelText("Priority"), { target: { value: "high" } });
+  fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+  expect(card).toBeInTheDocument();
+  fireEvent.click(button);
+  dialog = within(screen.getByRole("dialog", { name: "Request details" }));
+  expect(dialog.getByLabelText("Priority")).toHaveValue("");
+  fireEvent(screen.getByRole("dialog", { name: "Request details" }), new Event("cancel", { cancelable: true }));
+  expect(screen.queryByRole("dialog", { name: "Request details" })).toBeNull();
+  expect(card).toBeInTheDocument();
+});
+
+test("status link opens the staff status page", () => {
+  localStorage.setItem("evac_user", JSON.stringify({ username: "admin", is_staff: true }));
+  const { unmount } = renderAt("/admin/requests");
+  fireEvent.click(screen.getByRole("link", { name: "Status" }));
+  expect(screen.getByRole("heading", { name: "Status of Requests" })).toBeInTheDocument();
+  const filters = within(screen.getByRole("group", { name: "Filter by status" }));
+  const names = ["Approved", "In progress", "Resolved"];
+  expect(filters.getAllByRole("button").map((button) => button.textContent)).toEqual(names);
+  expect(filters.getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+  const contents = [];
+  for (const name of names) {
+    fireEvent.click(filters.getByRole("button", { name }));
+    for (const other of names) {
+      expect(filters.getByRole("button", { name: other })).toHaveAttribute("aria-pressed", String(other === name));
+    }
+    const cards = within(screen.getByRole("main")).getAllByRole("listitem");
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card.querySelectorAll(".request-details-wrapper > span")).toHaveLength(3);
+      for (const label of ["Category:", "Location:", "Description:"]) {
+        const field = within(card).getByText(label).parentElement;
+        expect(field.textContent.slice(label.length).trim()).not.toBe("");
+      }
+    }
+    contents.push(cards.map((card) => card.textContent).join("|"));
+  }
+  expect(new Set(contents).size).toBe(3);
+  fireEvent.click(filters.getByRole("button", { name: "Resolved" }));
+  expect(filters.getByRole("button", { name: "Resolved" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(filters.getByRole("button", { name: "Approved" }));
+  expect(within(screen.getByRole("main")).getAllByRole("listitem").map((card) => card.textContent).join("|")).toBe(contents[0]);
+  unmount();
+  renderAt("/admin/status");
+  expect(screen.getByRole("heading", { name: "Status of Requests" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Approved" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test.each(["/admin/requests", "/admin/requests/incoming", "/admin/status"])("%s requires staff sign in", (path) => {
+  renderAt(path);
+  expect(screen.getByRole("heading", { name: /admin sign in/i })).toBeInTheDocument();
 });
 
 test("non-commanders are redirected away from /admin/send-notice", async () => {

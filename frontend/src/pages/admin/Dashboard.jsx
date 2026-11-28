@@ -18,6 +18,9 @@ export default function Dashboard() {
         <Link className="btn btn-primary dashboard-btn" to="/mutual-aid">
           Requests
         </Link>
+        <Link className="btn btn-primary dashboard-btn" to="/admin/requests">
+          Sample requests
+        </Link>
         <Link className="btn btn-primary dashboard-btn" to="/admin">
           Users
         </Link>
