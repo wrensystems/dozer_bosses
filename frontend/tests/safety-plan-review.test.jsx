@@ -28,6 +28,7 @@ test("/safetyPlan shows the saved plan with edit links", async () => {
   render(<MemoryRouter initialEntries={["/safetyPlan"]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
   expect(await screen.findByRole("heading", { name: /review my safety plan/i })).toBeInTheDocument();
   expect(await screen.findByText("Town hall")).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: /back to questionnaire/i })).toHaveLength(2);
   fireEvent.click(screen.getAllByRole("button", { name: /^Edit/ })[0]);
   expect(localStorage.getItem("evac_survey_step")).toBe("6");
 });
