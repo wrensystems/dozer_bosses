@@ -96,7 +96,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .calm-card p { margin: 0 0 0.9rem; font-size: 1.05rem; line-height: 1.5; }
 .plan-toggle { margin: 0; border: 1px solid #b7d3c8; border-radius: var(--radius); background: #fff; }
 .plan-toggle summary { padding: 0.8rem 1rem; font-weight: 700; color: var(--ink-dark); cursor: pointer; }
-.plan-toggle[open] summary { border-bottom: 1px solid #b7d3c8; }
+.plan-toggle[open] summary { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #b7d3c8; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 2px 6px rgba(23, 42, 39, 0.12); }
 .plan-toggle .safety-plan { padding: 0 1rem 1rem; }
 fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
 .alert .alert-reason { font-size: 1.05rem; }
