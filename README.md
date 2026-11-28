@@ -117,4 +117,4 @@ cd frontend && npm test
 
 ### Safety plan checklist
 
-On `/safetyPlan` and in the `/evacuation` plan dropdown, every item in the safety plan (and each pet) has a real checkbox with a "3 of 12 done" progress count. Ticks are stored in the browser (localStorage) per household, so they persist on that device; the boxes also show when printing. The admin household view stays read-only.
+On `/safetyPlan` and in the `/evacuation` plan dropdown, every item in the safety plan (and each pet) has a real checkbox. Ticks are stored in the browser (localStorage) per household, so they persist on that device; the boxes also show when printing. The admin household view stays read-only.
