@@ -10,6 +10,8 @@ from rest_framework.views import APIView
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAdminUser
 
+from apps.accounts.permissions import IsIncidentCommander
+
 from .models import DeviceCheckIn, EvacuationNotice, EvacuationResponse, Household, SharedLocation
 from .serializers import (
     AdminDeviceCheckInSerializer,
@@ -57,8 +59,17 @@ class MyHouseholdView(generics.RetrieveUpdateAPIView):
         return household_from_request(self.request)
 
 
-def active_notice():
-    return EvacuationNotice.objects.filter(is_active=True).first()
+def active_notice(request=None):
+    """The active notice visible to this caller: area-targeted notices only reach the households inside the area."""
+    notice = EvacuationNotice.objects.filter(is_active=True).first()
+    if notice and notice.households.exists():
+        try:
+            token = uuid.UUID(request.headers.get(TOKEN_HEADER, "")) if request else None
+        except ValueError:
+            token = None
+        if not token or not notice.households.filter(access_token=token).exists():
+            return None
+    return notice
 
 
 class ActiveNoticeView(APIView):
@@ -68,7 +79,7 @@ class ActiveNoticeView(APIView):
     authentication_classes = []
 
     def get(self, request):
-        notice = active_notice()
+        notice = active_notice(request)
         return Response(PublicNoticeSerializer(notice).data if notice else None)
 
 
@@ -79,7 +90,7 @@ class MyEvacuationResponseView(APIView):
     authentication_classes = []
 
     def _notice(self):
-        notice = active_notice()
+        notice = active_notice(self.request)
         if not notice:
             raise NotFound("No active evacuation notice.")
         return notice
@@ -159,6 +170,12 @@ class AdminNoticeViewSet(
     permission_classes = [IsAdminUser]
     queryset = EvacuationNotice.objects.all()
     serializer_class = EvacuationNoticeSerializer
+
+    def get_permissions(self):
+        # Reading is for any staff; issuing or ending a notice needs an Incident Commander.
+        if self.action in ("create", "deactivate"):
+            return [IsIncidentCommander()]
+        return super().get_permissions()
 
     @transaction.atomic
     def perform_create(self, serializer):
