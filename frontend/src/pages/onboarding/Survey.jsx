@@ -144,9 +144,13 @@ export default function Survey() {
         <p>Let's build your evacuation plan. Your answers are saved as you go, so you can leave and come back.</p>
       )}
       <div className="review-bar">
-        <button type="button" className="btn btn-secondary" aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)}>
-          {reviewing ? "Close review" : "Review my information"}
-        </button>
+        {data.survey_completed && canFinish && !reviewing
+          ? <Link className="btn btn-secondary" to="/evacueeDashboard">Back to dashboard</Link>
+          : (
+            <button type="button" className="btn btn-secondary" aria-pressed={reviewing} onClick={() => setReviewing(!reviewing)}>
+              {reviewing ? "Close review" : "Review my information"}
+            </button>
+          )}
         {safetyPlanFilled(data, reached) && <Link className="btn btn-primary" to="/safetyPlan">Review my safety plan</Link>}
       </div>
       <Stepper current={step} data={data} reached={reached} onSelect={goTo} stickyTitle={!reviewing} />
