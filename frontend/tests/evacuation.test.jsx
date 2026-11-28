@@ -56,6 +56,7 @@ test("an active notice switches the resident app into the evacuation stage with 
   expect(screen.getByText("Do you need emergency services?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /print safety plan/i })).toBeNull();
 });
 
 test("without a notice the resident sees the welcome screen", async () => {

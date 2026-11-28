@@ -121,7 +121,7 @@ export default function EvacuationStage({ notice, preview = false }) {
         <BoxBreathing />
         <details className="plan-toggle">
           <summary>Open my safety plan</summary>
-          <SafetyPlanView plan={plan} pets={pets} checklist />
+          <SafetyPlanView plan={plan} pets={pets} checklist showPrint={false} />
         </details>
       </section>
       <form onSubmit={submit} aria-label="Check-in questions">
