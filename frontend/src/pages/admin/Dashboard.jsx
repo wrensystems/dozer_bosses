@@ -3,15 +3,17 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext.jsx";
 
 export default function Dashboard() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <div className="page">
       <h1>Admin Dashboard</h1>
       <div className="dashboard-buttons">
-        <Link className="btn btn-primary dashboard-btn" to="/admin/send-notice">
-          Send Notice
-        </Link>
+        {user?.role === "incident" && (
+          <Link className="btn btn-primary dashboard-btn" to="/admin/send-notice">
+            Send Notice
+          </Link>
+        )}
         <Link className="btn btn-primary dashboard-btn" to="/admin/requests">
           Requests
         </Link>
