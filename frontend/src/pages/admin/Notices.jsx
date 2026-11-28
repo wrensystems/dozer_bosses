@@ -54,7 +54,7 @@ export default function Notices() {
         <div className="alert">
           <span className="eyebrow">Active evacuation</span>
           <h2>{active.title}</h2>
-          <p><strong>Why:</strong> {active.reason}</p>
+          <p>{active.reason}</p>
           {active.message && <p>{active.message}</p>}
           <button className="btn btn-danger" onClick={end}>End evacuation</button>
         </div>

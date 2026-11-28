@@ -52,6 +52,7 @@ test("an active notice switches the resident app into the evacuation stage with 
   expect(await screen.findByRole("heading", { name: "Wildfire" })).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(/evacuation alert/i);
   expect(screen.getByRole("alert")).toHaveTextContent("Fire moving toward Elm Rd");
+  expect(screen.getByRole("alert")).not.toHaveTextContent(/why you are being asked to leave/i);
   expect(screen.getByText("Do you need emergency services?")).toBeInTheDocument();
   expect(screen.getByText("Do you have transportation?")).toBeInTheDocument();
   expect(await screen.findByText("High school")).toBeInTheDocument();
