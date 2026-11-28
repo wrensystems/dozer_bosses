@@ -111,6 +111,7 @@ def test_send_validation(ic):
     assert post({"polygon": far, "action": "sms", "message": "x"}).status_code == 400
 
 
+@pytest.mark.django_db(databases=["default", "jasper"])
 def test_end_notices_command_clears_live_notice():
     EvacuationNotice.objects.create(title="Stale", reason="x", is_active=True)
     call_command("end_notices")
