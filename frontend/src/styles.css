@@ -208,3 +208,14 @@ label.valid input:not([type=checkbox]):not([type=radio]), label.valid textarea {
 .alert-details h2 { margin: 0.75rem 0 0.25rem; font-size: 1.05rem; }
 .alert-details ul { margin: 0; padding-left: 1.2rem; }
 .alert-source { margin: 0.75rem 0 0; }
+.mock-call { position: relative; }
+.phone-icon { float: right; margin: 0 0 0.25rem 0.75rem; padding: 0.4rem; box-sizing: content-box; color: #fff; background: #b7791f; border-radius: 50%; }
+.mock-call-done .phone-icon { background: #2e7d4f; }
+.phone-icon.ringing { animation: phone-ring 1s ease-in-out infinite; }
+@keyframes phone-ring {
+  0%, 100% { transform: rotate(0); box-shadow: 0 0 0 0 rgba(183, 121, 31, 0.5); }
+  10%, 30%, 50% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+  60% { transform: rotate(0); box-shadow: 0 0 0 14px rgba(183, 121, 31, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .phone-icon.ringing { animation: none; } }
