@@ -1,0 +1,57 @@
+import React from "react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import Survey from "../src/pages/onboarding/Survey.jsx";
+import { validateValue } from "../src/pages/onboarding/surveyModel.js";
+
+beforeEach(() => {
+  localStorage.clear();
+  globalThis.fetch = vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) }));
+});
+
+const renderSurvey = () => render(<MemoryRouter><Survey /></MemoryRouter>);
+
+test("validators flag bad email/phone and ignore empty values", () => {
+  expect(validateValue("email", "nope")).toMatch(/valid email/i);
+  expect(validateValue("tel", "12")).toMatch(/valid phone/i);
+  expect(validateValue("email", "a@b.co")).toBe("");
+  expect(validateValue("tel", "")).toBe("");
+});
+
+test("inline validation shows a message for an invalid email", async () => {
+  renderSurvey();
+  fireEvent.change(await screen.findByLabelText("Email"), { target: { value: "nope" } });
+  expect(screen.getByRole("alert")).toHaveTextContent(/valid email/i);
+});
+
+test("stepper marks the current step and lets you jump to any step", async () => {
+  renderSurvey();
+  const first = await screen.findByRole("button", { name: /step 1: contact/i });
+  expect(first).toHaveAttribute("aria-current", "step");
+  fireEvent.click(screen.getByRole("button", { name: /step 3: home address/i }));
+  expect(await screen.findByRole("heading", { name: /home address/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /step 3: home address/i })).toHaveAttribute("aria-current", "step");
+});
+
+test("review shows unsaved answers, flags incomplete sections, and Edit returns to that step", async () => {
+  renderSurvey();
+  fireEvent.change(await screen.findByLabelText("Primary contact name"), { target: { value: "David T" } });
+  fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
+
+  const review = screen.getByRole("region", { name: /your information/i });
+  expect(within(review).getByText("David T")).toBeInTheDocument();
+  expect(within(review).getAllByText("Needs info").length).toBeGreaterThan(0);
+  expect(within(review).getByRole("button", { name: /save & finish/i })).toBeDisabled();
+
+  fireEvent.click(within(review).getByRole("button", { name: "Edit Home address" }));
+  expect(await screen.findByRole("heading", { name: /home address/i })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: /your information/i })).toBeNull();
+});
+
+test("closing review returns to the step the resident was on", async () => {
+  renderSurvey();
+  await screen.findByLabelText("Primary contact name");
+  fireEvent.click(screen.getByRole("button", { name: /review my information/i }));
+  fireEvent.click(screen.getByRole("button", { name: /back to questionnaire/i }));
+  expect(screen.getByLabelText("Primary contact name")).toBeInTheDocument();
+});
